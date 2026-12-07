@@ -445,36 +445,36 @@
   <!-- Modal: Cloud Speichern & Laden -->
   <div class="modal-backdrop" id="cloud-modal">
     <div class="modal">
-      <h2>Backup-Code übertragen</h2>
+      <h2>Cloud-Synchronisation</h2>
 
       <div class="modal-section">
-        <h3>1. Backup-Code erstellen</h3>
+        <h3>1. Kacheln in der Cloud sichern</h3>
         <div class="form-group">
-          <label for="cloud-current-id">Dein Backup-Code</label>
+          <label for="cloud-current-id">Deine kurze Backup-ID</label>
           <div class="inline-row">
             <textarea id="cloud-current-id" rows="3" placeholder="Code wird beim Erstellen angezeigt" style="flex:1; text-transform:none; letter-spacing:normal; font-weight:400; resize:vertical;"></textarea>
             <button type="button" onclick="copyCloudId()">Kopieren</button>
           </div>
           <div class="hint-text">
-            Erstellt einen übertragbaren Code. Kopiere ihn und füge ihn auf dem anderen Gerät unter „Backup-Code laden“ ein. Es ist kein Server nötig.
+            Speichert die Kacheln online und erzeugt eine kurze ID. Gib diese ID im Tesla ein, um die Kacheln zu laden.
           </div>
         </div>
         <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <button id="cloud-save-btn" class="primary" onclick="handleCloudSave()">Backup-Code erstellen</button>
-          <button type="button" onclick="clearSavedCloudId()">Code verwerfen</button>
+          <button id="cloud-save-btn" class="primary" onclick="handleCloudSave()">In Cloud speichern</button>
+          <button type="button" onclick="clearSavedCloudId()">ID zurücksetzen</button>
         </div>
       </div>
 
       <div class="modal-section">
-        <h3>2. Kacheln mit Backup-Code laden</h3>
+        <h3>2. Kacheln per Backup-ID laden</h3>
         <div class="form-group">
-          <label for="cloud-restore-id">Backup-Code einfügen</label>
+          <label for="cloud-restore-id">Backup-ID eingeben</label>
           <div class="inline-row">
-            <textarea id="cloud-restore-id" rows="3" placeholder="TCL1-…" style="flex:1; text-transform:none; letter-spacing:normal; font-weight:400; resize:vertical;"></textarea>
+            <textarea id="cloud-restore-id" rows="3" placeholder="z. B. A7K29Q4M" style="flex:1; text-transform:none; letter-spacing:normal; font-weight:400; resize:vertical;"></textarea>
             <button id="cloud-load-btn" class="primary" onclick="handleCloudLoad()">Code laden</button>
           </div>
           <div class="hint-text">
-            Ersetzt die Kacheln auf diesem Gerät durch den Inhalt des Codes.
+            Ersetzt deine lokalen Kacheln mit dem Cloud-Stand dieser ID.
           </div>
         </div>
       </div>
@@ -506,7 +506,19 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXEMcDk-hJFfSrIHLF4Qx--Wc-sxD62ec",
+      authDomain: "cockpit-launcher.firebaseapp.com",
+      projectId: "cockpit-launcher",
+      storageBucket: "cockpit-launcher.firebasestorage.app",
+      messagingSenderId: "785984685175",
+      appId: "1:785984685175:web:4772e0962196f404f0f272"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const cloudDb = firebase.firestore();
     const STORAGE_KEY   = "tesla_cockpit_tiles_v1";
     const SYNC_ID_KEY   = "tesla_cockpit_sync_id_v1";
 
@@ -524,9 +536,10 @@
     let currentIframeUrl = "";
 
     function updateStatusInfo() {
-      const savedId = localStorage.getItem(SYNC_ID_KEY);
+      const rawSavedId = localStorage.getItem(SYNC_ID_KEY) || "";
+      const savedId = isBackupId(rawSavedId);
       const el = document.getElementById("status-info");
-      el.textContent = savedId ? "Bereit · Backup-Code vorhanden" : "Bereit · Lokaler Speicher";
+      el.textContent = savedId ? `Bereit · Cloud-ID: ${rawSavedId}` : "Bereit · Lokaler Speicher";
     }
 
     function loadTiles() {
@@ -707,8 +720,9 @@
     function openCloudModal() {
       clearCloudFeedback();
       const savedId = localStorage.getItem(SYNC_ID_KEY) || "";
-      document.getElementById("cloud-current-id").value = savedId;
-      document.getElementById("cloud-restore-id").value = savedId;
+      const validId = isBackupId(savedId) ? savedId : "";
+      document.getElementById("cloud-current-id").value = validId;
+      document.getElementById("cloud-restore-id").value = validId;
       document.getElementById("cloud-modal").classList.add("open");
     }
 
@@ -738,24 +752,16 @@
       }
     }
 
-    function encodeBackupCode(value) {
-      const bytes = new TextEncoder().encode(JSON.stringify(value));
-      let binary = "";
-      bytes.forEach(byte => binary += String.fromCharCode(byte));
-      return "TCL1-" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    const BACKUP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    function createBackupId() {
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, value => BACKUP_ALPHABET[value % BACKUP_ALPHABET.length]).join("");
     }
 
-    function decodeBackupCode(code) {
-      const normalized = code.trim().replace(/\s/g, "");
-      if (!normalized.startsWith("TCL1-")) throw new Error("Der Code ist ungültig oder stammt aus einem alten Cloud-Backup.");
-      const base64 = normalized.slice(5).replace(/-/g, "+").replace(/_/g, "/");
-      const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
-      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (!Array.isArray(parsed) || !parsed.every(tile => tile && typeof tile.name === "string" && typeof tile.url === "string" && /^https?:\/\//i.test(tile.url) && ["iframe", "direct"].includes(tile.mode))) {
-        throw new Error("Der Code enthält keine gültige Kachel-Konfiguration.");
-      }
-      return parsed;
+    function isBackupId(value) {
+      return /^[A-HJ-NP-Z2-9]{8}$/.test(value);
     }
 
     async function handleCloudSave() {
@@ -763,14 +769,31 @@
       saveBtn.disabled = true;
       clearCloudFeedback();
       try {
-        const code = encodeBackupCode(tiles);
-        document.getElementById("cloud-current-id").value = code;
-        document.getElementById("cloud-restore-id").value = code;
-        localStorage.setItem(SYNC_ID_KEY, code);
+        let backupId;
+        let saved = false;
+        for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+          backupId = createBackupId();
+          try {
+            await cloudDb.collection("backups").doc(backupId).set({
+              tiles,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            saved = true;
+          } catch (error) {
+            if (error.code !== "already-exists") throw error;
+          }
+        }
+        if (!saved) throw new Error("Bitte erneut versuchen.");
+        localStorage.setItem(SYNC_ID_KEY, backupId);
+        document.getElementById("cloud-current-id").value = backupId;
+        document.getElementById("cloud-restore-id").value = backupId;
         updateStatusInfo();
-        setCloudFeedback(`Backup-Code erstellt (${tiles.length} Kacheln). Kopiere ihn und übertrage ihn auf dein anderes Gerät.`, "ok");
+        setCloudFeedback(`Gespeichert. Deine kurze Backup-ID lautet: ${backupId}`, "ok");
       } catch (err) {
-        setCloudFeedback(err.message || "Backup-Code konnte nicht erstellt werden.", "err");
+        const message = err.code === "permission-denied"
+          ? "Firebase-Zugriff blockiert. Bitte die Firestore-Regeln wie beschrieben einrichten."
+          : (err.message || "Cloud-Speichern fehlgeschlagen.");
+        setCloudFeedback(message, "err");
       } finally {
         saveBtn.disabled = false;
       }
@@ -778,20 +801,32 @@
 
     async function handleCloudLoad() {
       const loadBtn = document.getElementById("cloud-load-btn");
-      const code = document.getElementById("cloud-restore-id").value;
+      const backupId = document.getElementById("cloud-restore-id").value.trim().toUpperCase();
+      if (!isBackupId(backupId)) {
+        setCloudFeedback("Bitte eine 8-stellige Backup-ID eingeben.", "err");
+        return;
+      }
       loadBtn.disabled = true;
       clearCloudFeedback();
       try {
-        const restoredTiles = decodeBackupCode(code);
-        tiles = restoredTiles;
+        const snapshot = await cloudDb.collection("backups").doc(backupId).get();
+        if (!snapshot.exists) throw new Error("Diese Backup-ID wurde nicht gefunden.");
+        const savedTiles = snapshot.data().tiles;
+        if (!Array.isArray(savedTiles) || !savedTiles.every(tile => tile && typeof tile.name === "string" && typeof tile.url === "string" && /^https?:\/\//i.test(tile.url) && ["iframe", "direct"].includes(tile.mode))) {
+          throw new Error("Die gespeicherte Kachel-Konfiguration ist ungültig.");
+        }
+        tiles = savedTiles;
         persistTiles();
-        localStorage.setItem(SYNC_ID_KEY, code.trim().replace(/\s/g, ""));
-        document.getElementById("cloud-current-id").value = code.trim().replace(/\s/g, "");
+        localStorage.setItem(SYNC_ID_KEY, backupId);
+        document.getElementById("cloud-current-id").value = backupId;
         renderTiles();
         updateStatusInfo();
-        setCloudFeedback(`${tiles.length} Kacheln aus dem Backup-Code geladen.`, "ok");
+        setCloudFeedback(`${tiles.length} Kacheln aus der Cloud geladen.`, "ok");
       } catch (err) {
-        setCloudFeedback(err.message || "Backup-Code konnte nicht geladen werden.", "err");
+        const message = err.code === "permission-denied"
+          ? "Firebase-Zugriff blockiert. Bitte die Firestore-Regeln wie beschrieben einrichten."
+          : (err.message || "Cloud-Laden fehlgeschlagen.");
+        setCloudFeedback(message, "err");
       } finally {
         loadBtn.disabled = false;
       }
@@ -838,6 +873,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
