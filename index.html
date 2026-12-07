@@ -12,6 +12,7 @@
       --accent: #3e6ae1;
       --accent-hover: #3457b8;
       --danger: #d9383a;
+      --success: #2ea043;
       --text-main: #f4f4f6;
       --text-muted: #9aa0a6;
       --border: #2e3138;
@@ -80,6 +81,11 @@
 
     button:active {
       transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -269,7 +275,9 @@
       border-radius: 16px;
       padding: 26px;
       width: 100%;
-      max-width: 500px;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h2 {
@@ -277,8 +285,25 @@
       font-size: 1.3rem;
     }
 
-    .form-group {
+    .modal-section {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #17181c;
       margin-bottom: 16px;
+    }
+
+    .modal-section h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
     }
 
     .form-group label {
@@ -300,6 +325,19 @@
       font-size: 1rem;
     }
 
+    .inline-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .inline-row input {
+      flex: 1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
     .hint-text {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -307,11 +345,36 @@
       line-height: 1.4;
     }
 
+    .feedback-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: rgba(46, 160, 67, 0.16);
+      border: 1px solid rgba(46, 160, 67, 0.45);
+      color: #7ee787;
+    }
+
+    .feedback-box.err {
+      background: rgba(217, 56, 58, 0.16);
+      border: 1px solid rgba(217, 56, 58, 0.45);
+      color: #ff7b72;
+    }
+
     .modal-footer {
       display: flex;
       justify-content: flex-end;
       gap: 10px;
-      margin-top: 22px;
+      margin-top: 18px;
     }
   </style>
 </head>
@@ -326,6 +389,7 @@
       <button class="primary" onclick="enterTeslaFullscreen()">⛶ Theater-Vollbild</button>
       <button onclick="openTileModal()">+ Neue Kachel</button>
       <button id="edit-toggle-btn" onclick="toggleEditMode()">✎ Bearbeiten</button>
+      <button onclick="openCloudModal()">☁ Cloud</button>
       <button onclick="openBackupModal()">⇄ Backup</button>
     </div>
   </header>
@@ -378,10 +442,55 @@
     </div>
   </div>
 
+  <!-- Modal: Cloud Speichern & Laden -->
+  <div class="modal-backdrop" id="cloud-modal">
+    <div class="modal">
+      <h2>Cloud-Synchronisation</h2>
+
+      <div class="modal-section">
+        <h3>1. Aktuelle Kacheln in der Cloud sichern</h3>
+        <div class="form-group">
+          <label for="cloud-current-id">Aktuelle Backup-ID (leer = neue ID erzeugen)</label>
+          <div class="inline-row">
+            <input type="text" id="cloud-current-id" maxlength="16" placeholder="Wird generiert..." />
+            <button type="button" onclick="copyCloudId()">Kopieren</button>
+          </div>
+          <div class="hint-text">
+            Beim Speichern wird dein aktueller Kachelstand unter dieser ID auf deinem Server abgelegt.
+          </div>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="cloud-save-btn" class="primary" onclick="handleCloudSave()">☁ In Cloud speichern</button>
+          <button type="button" onclick="clearSavedCloudId()">ID zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>2. Kacheln per Backup-ID aus der Cloud laden</h3>
+        <div class="form-group">
+          <label for="cloud-restore-id">Backup-ID eingeben</label>
+          <div class="inline-row">
+            <input type="text" id="cloud-restore-id" maxlength="16" placeholder="z. B. DEQUMIZBZ" />
+            <button id="cloud-load-btn" class="primary" onclick="handleCloudLoad()">↓ Aus Cloud laden</button>
+          </div>
+          <div class="hint-text">
+            Überschreibt deine lokal im Browser gespeicherten Kacheln mit dem Stand der angegebenen Backup-ID.
+          </div>
+        </div>
+      </div>
+
+      <div id="cloud-feedback" class="feedback-box"></div>
+
+      <div class="modal-footer">
+        <button onclick="closeCloudModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Backup Export/Import -->
   <div class="modal-backdrop" id="backup-modal">
     <div class="modal">
-      <h2>Kacheln sichern / wiederherstellen</h2>
+      <h2>Kacheln sichern / wiederherstellen (Lokal / JSON)</h2>
       <div class="form-group">
         <label for="backup-json">Konfiguration (JSON)</label>
         <textarea id="backup-json" rows="7"></textarea>
@@ -398,9 +507,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "tesla_cockpit_tiles_v1";
+    const STORAGE_KEY   = "tesla_cockpit_tiles_v1";
+    const SYNC_ID_KEY   = "tesla_cockpit_sync_id_v1";
+    const SYNC_ENDPOINT = "cloud_sync.php";
 
-    // Sinnvolle Start-Vorgaben (Mix aus Iframe-kompatiblen Diensten und Direkt-Links)
     const DEFAULT_TILES = [
       { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe" },
       { name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe" },
@@ -413,6 +523,14 @@
     let tiles = [];
     let isEditMode = false;
     let currentIframeUrl = "";
+
+    function updateStatusInfo() {
+      const savedId = localStorage.getItem(SYNC_ID_KEY);
+      const el = document.getElementById("status-info");
+      el.textContent = savedId
+        ? `Bereit · Cloud-ID: ${savedId}`
+        : "Bereit · Lokaler Speicher";
+    }
 
     function loadTiles() {
       try {
@@ -427,6 +545,7 @@
         tiles = [...DEFAULT_TILES];
       }
       renderTiles();
+      updateStatusInfo();
     }
 
     function persistTiles() {
@@ -506,7 +625,6 @@
       }
     }
 
-    // Der YouTube-Redirect-Trick für den Tesla Theater-Vollbildmodus
     function enterTeslaFullscreen() {
       const selfUrl = window.location.href.split("#")[0];
       window.location.href = "https://www.youtube.com/redirect?q=" + encodeURIComponent(selfUrl);
@@ -576,6 +694,118 @@
       }
     }
 
+    /* --- Cloud-Modal Logik --- */
+    function setCloudFeedback(message, type = "ok") {
+      const box = document.getElementById("cloud-feedback");
+      box.textContent = message;
+      box.className = `feedback-box show ${type}`;
+    }
+
+    function clearCloudFeedback() {
+      const box = document.getElementById("cloud-feedback");
+      box.textContent = "";
+      box.className = "feedback-box";
+    }
+
+    function openCloudModal() {
+      clearCloudFeedback();
+      const savedId = localStorage.getItem(SYNC_ID_KEY) || "";
+      document.getElementById("cloud-current-id").value = savedId;
+      document.getElementById("cloud-restore-id").value = savedId;
+      document.getElementById("cloud-modal").classList.add("open");
+    }
+
+    function closeCloudModal() {
+      document.getElementById("cloud-modal").classList.remove("open");
+    }
+
+    function clearSavedCloudId() {
+      localStorage.removeItem(SYNC_ID_KEY);
+      document.getElementById("cloud-current-id").value = "";
+      updateStatusInfo();
+      setCloudFeedback("Gespeicherte Cloud-ID entfernt. Beim nächsten Speichern wird eine neue ID erzeugt.", "ok");
+    }
+
+    async function copyCloudId() {
+      const idVal = document.getElementById("cloud-current-id").value.trim().toUpperCase();
+      if (!idVal) {
+        setCloudFeedback("Es liegt noch keine Backup-ID vor.", "err");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(idVal);
+        setCloudFeedback(`Backup-ID „${idVal}“ in die Zwischenablage kopiert.`, "ok");
+      } catch {
+        setCloudFeedback(`Backup-ID: ${idVal} (bitte manuell markieren und kopieren).`, "ok");
+      }
+    }
+
+    async function handleCloudSave() {
+      const saveBtn = document.getElementById("cloud-save-btn");
+      const requestedId = document.getElementById("cloud-current-id").value.trim().toUpperCase();
+
+      saveBtn.disabled = true;
+      clearCloudFeedback();
+
+      try {
+        const response = await fetch(SYNC_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: requestedId, tiles })
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.id) {
+          throw new Error(data.error || "Speichern fehlgeschlagen.");
+        }
+
+        localStorage.setItem(SYNC_ID_KEY, data.id);
+        document.getElementById("cloud-current-id").value = data.id;
+        document.getElementById("cloud-restore-id").value = data.id;
+        updateStatusInfo();
+        setCloudFeedback(`Gespeichert (${data.count ?? tiles.length} Kacheln) unter Backup-ID: ${data.id}`, "ok");
+      } catch (err) {
+        setCloudFeedback(err.message || "Netzwerkfehler beim Speichern.", "err");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function handleCloudLoad() {
+      const loadBtn = document.getElementById("cloud-load-btn");
+      const targetId = document.getElementById("cloud-restore-id").value.trim().toUpperCase();
+
+      if (!targetId) {
+        setCloudFeedback("Bitte eine Backup-ID eingeben.", "err");
+        return;
+      }
+
+      loadBtn.disabled = true;
+      clearCloudFeedback();
+
+      try {
+        const response = await fetch(`${SYNC_ENDPOINT}?id=${encodeURIComponent(targetId)}`);
+        const data = await response.json();
+
+        if (!response.ok || !Array.isArray(data.tiles)) {
+          throw new Error(data.error || "Laden fehlgeschlagen.");
+        }
+
+        tiles = data.tiles;
+        localStorage.setItem(SYNC_ID_KEY, data.id);
+        document.getElementById("cloud-current-id").value = data.id;
+        persistTiles();
+        renderTiles();
+        updateStatusInfo();
+        setCloudFeedback(`Erfolgreich ${tiles.length} Kacheln von ID „${data.id}“ geladen.`, "ok");
+      } catch (err) {
+        setCloudFeedback(err.message || "Netzwerkfehler beim Laden.", "err");
+      } finally {
+        loadBtn.disabled = false;
+      }
+    }
+
+    /* --- Lokales JSON-Backup --- */
     function openBackupModal() {
       document.getElementById("backup-json").value = JSON.stringify(tiles, null, 2);
       document.getElementById("backup-modal").classList.add("open");
@@ -613,7 +843,6 @@
       }[m]));
     }
 
-    // Start
     loadTiles();
   </script>
 </body>
