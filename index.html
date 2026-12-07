@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tesla Cockpit Launcher</title>
+  <style>
+    :root {
+      --bg-color: #121316;
+      --card-bg: #1e2025;
+      --card-hover: #292c33;
+      --accent: #3e6ae1;
+      --accent-hover: #3457b8;
+      --danger: #d9383a;
+      --text-main: #f4f4f6;
+      --text-muted: #9aa0a6;
+      --border: #2e3138;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header-Leiste */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 28px;
+      background-color: #17181c;
+      border-bottom: 1px solid var(--border);
+      gap: 15px;
+    }
+
+    .title-area h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .title-area span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    button.danger {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Kachel-Raster */
+    main {
+      flex: 1;
+      padding: 28px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .tile {
+      position: relative;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      min-height: 155px;
+      transition: background-color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .tile:hover {
+      background-color: var(--card-hover);
+      border-color: #464b55;
+    }
+
+    .tile-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-color: #2b2e36;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .tile-icon img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .tile-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .tile-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: #2a2d35;
+      color: var(--text-muted);
+    }
+
+    .tile-badge.iframe-mode {
+      color: #6ea8fe;
+      background-color: rgba(62, 106, 225, 0.15);
+    }
+
+    /* Bearbeiten-Buttons auf den Kacheln */
+    .tile-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: none;
+      gap: 6px;
+    }
+
+    body.edit-mode .tile-actions {
+      display: flex;
+    }
+
+    body.edit-mode .tile {
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+
+    /* Vollbild Iframe-Ansicht */
+    #viewer-container {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9000;
+      display: none;
+    }
+
+    #viewer-container.active {
+      display: block;
+    }
+
+    #viewer-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    /* Schwebende Zurück-Steuerung im Iframe */
+    #floating-controls {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 9999;
+      display: flex;
+      gap: 8px;
+      opacity: 0.88;
+      transition: opacity 0.2s;
+    }
+
+    #floating-controls:hover {
+      opacity: 1;
+    }
+
+    .float-btn {
+      background-color: rgba(20, 22, 27, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Modal-Fenster */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .modal h2 {
+      margin-bottom: 18px;
+      font-size: 1.3rem;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #121316;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <h1>Tesla Cockpit Launcher</h1>
+      <span id="status-info">Bereit</span>
+    </div>
+    <div class="toolbar">
+      <button class="primary" onclick="enterTeslaFullscreen()">⛶ Theater-Vollbild</button>
+      <button onclick="openTileModal()">+ Neue Kachel</button>
+      <button id="edit-toggle-btn" onclick="toggleEditMode()">✎ Bearbeiten</button>
+      <button onclick="openBackupModal()">⇄ Backup</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="tile-grid"></div>
+  </main>
+
+  <!-- Vollbild Iframe Overlay -->
+  <div id="viewer-container">
+    <div id="floating-controls">
+      <button class="float-btn" onclick="closeIframe()">← Start</button>
+      <button class="float-btn" onclick="reloadIframe()" title="Seite neu laden">↻</button>
+      <button class="float-btn" onclick="openCurrentInDirectMode()" title="Falls Seite im Iframe blockiert ist">↗ Direkt</button>
+    </div>
+    <iframe id="viewer-frame" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"></iframe>
+  </div>
+
+  <!-- Modal: Kachel hinzufügen / bearbeiten -->
+  <div class="modal-backdrop" id="tile-modal">
+    <div class="modal">
+      <h2 id="modal-title">Neue Kachel anlegen</h2>
+      <input type="hidden" id="edit-index" value="-1" />
+
+      <div class="form-group">
+        <label for="tile-name">Titel</label>
+        <input type="text" id="tile-name" placeholder="z. B. Regenradar" />
+      </div>
+
+      <div class="form-group">
+        <label for="tile-url">Webadresse (URL)</label>
+        <input type="url" id="tile-url" placeholder="https://www.wetteronline.de/regenradar" />
+      </div>
+
+      <div class="form-group">
+        <label for="tile-mode">Öffnungsmodus</label>
+        <select id="tile-mode">
+          <option value="iframe">Im Iframe öffnen (mit Zurück-Button)</option>
+          <option value="direct">Direkt öffnen (für YouTube, Netflix, Google etc.)</option>
+        </select>
+        <div class="hint-text">
+          Hinweis: Manche Webseiten verbieten aus Sicherheitsgründen die Einbettung im Iframe und bleiben weiß/grau. Nutze dann „Direkt öffnen“ oder den „↗ Direkt“-Button oben links.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button onclick="closeTileModal()">Abbrechen</button>
+        <button class="primary" onclick="saveTile()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup Export/Import -->
+  <div class="modal-backdrop" id="backup-modal">
+    <div class="modal">
+      <h2>Kacheln sichern / wiederherstellen</h2>
+      <div class="form-group">
+        <label for="backup-json">Konfiguration (JSON)</label>
+        <textarea id="backup-json" rows="7"></textarea>
+        <div class="hint-text">
+          Kopiere diesen Text zur Sicherung oder füge eine gesicherte Konfiguration ein und klicke auf „Importieren“.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="resetDefaults()">Standard wiederherstellen</button>
+        <button onclick="closeBackupModal()">Schließen</button>
+        <button class="primary" onclick="importBackup()">Importieren</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tesla_cockpit_tiles_v1";
+
+    // Sinnvolle Start-Vorgaben (Mix aus Iframe-kompatiblen Diensten und Direkt-Links)
+    const DEFAULT_TILES = [
+      { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe" },
+      { name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe" },
+      { name: "Tagesschau", url: "https://www.tagesschau.de", mode: "iframe" },
+      { name: "YouTube", url: "https://www.youtube.com", mode: "direct" },
+      { name: "ARD Mediathek", url: "https://www.ardmediathek.de", mode: "direct" },
+      { name: "ZDF Mediathek", url: "https://www.zdf.de", mode: "direct" }
+    ];
+
+    let tiles = [];
+    let isEditMode = false;
+    let currentIframeUrl = "";
+
+    function loadTiles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          tiles = JSON.parse(raw);
+        } else {
+          tiles = [...DEFAULT_TILES];
+          persistTiles();
+        }
+      } catch (e) {
+        tiles = [...DEFAULT_TILES];
+      }
+      renderTiles();
+    }
+
+    function persistTiles() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tiles));
+    }
+
+    function getFaviconUrl(siteUrl) {
+      try {
+        const domain = new URL(siteUrl).hostname;
+        return `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function renderTiles() {
+      const grid = document.getElementById("tile-grid");
+      grid.innerHTML = "";
+
+      tiles.forEach((tile, index) => {
+        const card = document.createElement("div");
+        card.className = "tile";
+        card.onclick = () => {
+          if (!isEditMode) openTile(tile);
+        };
+
+        const favicon = getFaviconUrl(tile.url);
+        const initial = tile.name.charAt(0).toUpperCase();
+
+        card.innerHTML = `
+          <div class="tile-actions">
+            <button class="mini-btn" onclick="event.stopPropagation(); openTileModal(${index})">✎</button>
+            <button class="mini-btn danger" onclick="event.stopPropagation(); deleteTile(${index})">✕</button>
+          </div>
+          <div class="tile-icon">
+            ${favicon ? `<img src="${favicon}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">` : initial}
+          </div>
+          <div class="tile-title">${escapeHtml(tile.name)}</div>
+          <div class="tile-badge ${tile.mode === 'iframe' ? 'iframe-mode' : ''}">
+            ${tile.mode === 'iframe' ? 'Iframe + Zurück' : 'Direktaufruf'}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openTile(tile) {
+      if (tile.mode === "iframe") {
+        currentIframeUrl = tile.url;
+        const container = document.getElementById("viewer-container");
+        const frame = document.getElementById("viewer-frame");
+        frame.src = tile.url;
+        container.classList.add("active");
+      } else {
+        window.location.href = tile.url;
+      }
+    }
+
+    function closeIframe() {
+      const container = document.getElementById("viewer-container");
+      const frame = document.getElementById("viewer-frame");
+      container.classList.remove("active");
+      frame.src = "about:blank";
+      currentIframeUrl = "";
+    }
+
+    function reloadIframe() {
+      const frame = document.getElementById("viewer-frame");
+      if (currentIframeUrl) {
+        frame.src = currentIframeUrl;
+      }
+    }
+
+    function openCurrentInDirectMode() {
+      if (currentIframeUrl) {
+        window.location.href = currentIframeUrl;
+      }
+    }
+
+    // Der YouTube-Redirect-Trick für den Tesla Theater-Vollbildmodus
+    function enterTeslaFullscreen() {
+      const selfUrl = window.location.href.split("#")[0];
+      window.location.href = "https://www.youtube.com/redirect?q=" + encodeURIComponent(selfUrl);
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      document.body.classList.toggle("edit-mode", isEditMode);
+      const btn = document.getElementById("edit-toggle-btn");
+      btn.textContent = isEditMode ? "✓ Fertig" : "✎ Bearbeiten";
+      btn.classList.toggle("primary", isEditMode);
+    }
+
+    function openTileModal(index = -1) {
+      const modal = document.getElementById("tile-modal");
+      document.getElementById("edit-index").value = index;
+
+      if (index >= 0) {
+        document.getElementById("modal-title").textContent = "Kachel bearbeiten";
+        document.getElementById("tile-name").value = tiles[index].name;
+        document.getElementById("tile-url").value = tiles[index].url;
+        document.getElementById("tile-mode").value = tiles[index].mode;
+      } else {
+        document.getElementById("modal-title").textContent = "Neue Kachel anlegen";
+        document.getElementById("tile-name").value = "";
+        document.getElementById("tile-url").value = "https://";
+        document.getElementById("tile-mode").value = "iframe";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeTileModal() {
+      document.getElementById("tile-modal").classList.remove("open");
+    }
+
+    function saveTile() {
+      const index = parseInt(document.getElementById("edit-index").value, 10);
+      const name = document.getElementById("tile-name").value.trim();
+      let url = document.getElementById("tile-url").value.trim();
+      const mode = document.getElementById("tile-mode").value;
+
+      if (!name || !url) {
+        alert("Bitte Titel und URL eingeben.");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        url = "https://" + url;
+      }
+
+      const entry = { name, url, mode };
+      if (index >= 0) {
+        tiles[index] = entry;
+      } else {
+        tiles.push(entry);
+      }
+
+      persistTiles();
+      renderTiles();
+      closeTileModal();
+    }
+
+    function deleteTile(index) {
+      if (confirm(`Kachel „${tiles[index].name}“ wirklich löschen?`)) {
+        tiles.splice(index, 1);
+        persistTiles();
+        renderTiles();
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById("backup-json").value = JSON.stringify(tiles, null, 2);
+      document.getElementById("backup-modal").classList.add("open");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backup-modal").classList.remove("open");
+    }
+
+    function importBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById("backup-json").value);
+        if (!Array.isArray(parsed)) throw new Error("Ungültiges Format");
+        tiles = parsed;
+        persistTiles();
+        renderTiles();
+        closeBackupModal();
+      } catch (e) {
+        alert("Fehler beim Import: Bitte gültiges JSON-Format prüfen.");
+      }
+    }
+
+    function resetDefaults() {
+      if (confirm("Alle Kacheln auf die Standardwerte zurücksetzen?")) {
+        tiles = [...DEFAULT_TILES];
+        persistTiles();
+        renderTiles();
+        document.getElementById("backup-json").value = JSON.stringify(tiles, null, 2);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Start
+    loadTiles();
+  </script>
+</body>
+</html>
