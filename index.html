@@ -521,6 +521,7 @@
     const cloudDb = firebase.firestore();
     const STORAGE_KEY   = "tesla_cockpit_tiles_v1";
     const SYNC_ID_KEY   = "tesla_cockpit_sync_id_v1";
+    const CLOUD_TILES_MIGRATION_KEY = "tesla_cockpit_cloud_tiles_v1";
 
     const DEFAULT_TILES = [
       { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe" },
@@ -528,7 +529,9 @@
       { name: "Tagesschau", url: "https://www.tagesschau.de", mode: "iframe" },
       { name: "YouTube", url: "https://www.youtube.com", mode: "direct" },
       { name: "ARD Mediathek", url: "https://www.ardmediathek.de", mode: "direct" },
-      { name: "ZDF Mediathek", url: "https://www.zdf.de", mode: "direct" }
+      { name: "ZDF Mediathek", url: "https://www.zdf.de", mode: "direct" },
+      { name: "Google Drive", url: "https://drive.google.com/drive/my-drive", mode: "direct" },
+      { name: "OneDrive", url: "https://onedrive.live.com/", mode: "direct" }
     ];
 
     let tiles = [];
@@ -547,8 +550,16 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           tiles = JSON.parse(raw);
+          if (localStorage.getItem(CLOUD_TILES_MIGRATION_KEY) !== "1") {
+            for (const tile of DEFAULT_TILES.slice(-2)) {
+              if (!tiles.some(existing => existing.url === tile.url)) tiles.push(tile);
+            }
+            localStorage.setItem(CLOUD_TILES_MIGRATION_KEY, "1");
+            persistTiles();
+          }
         } else {
           tiles = [...DEFAULT_TILES];
+          localStorage.setItem(CLOUD_TILES_MIGRATION_KEY, "1");
           persistTiles();
         }
       } catch (e) {
@@ -873,6 +884,7 @@
   </script>
 </body>
 </html>
+
 
 
 
