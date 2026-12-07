@@ -720,7 +720,8 @@
       localStorage.removeItem(SYNC_ID_KEY);
       document.getElementById("cloud-current-id").value = "";
       updateStatusInfo();
-      document.getElementById("cloud-restore-id").value = "";`r`n      setCloudFeedback("Gespeicherter Backup-Code entfernt.", "ok");
+      document.getElementById("cloud-restore-id").value = "";
+      setCloudFeedback("Gespeicherter Backup-Code entfernt.", "ok");
     }
 
     async function copyCloudId() {
@@ -837,6 +838,7 @@
   </script>
 </body>
 </html>
+
 
 
 
