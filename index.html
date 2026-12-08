@@ -432,11 +432,84 @@
     .weather-credit:hover { text-decoration:underline; }
     body.light-mode .weather-widget { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
     body.light-mode .weather-widget:hover { background:rgba(255,255,255,.9); }
+    .travel-launch { display:flex; align-items:center; gap:10px; margin:0 auto 16px; padding:10px 17px; border:1px solid rgba(255,255,255,.2); border-radius:12px; color:var(--text-main); background:rgba(255,255,255,.1); cursor:pointer; font-weight:650; }
+    .main-actions { display:flex; justify-content:center; align-items:center; gap:12px; margin:0 auto 16px; }
+    .main-actions .travel-launch { margin:0; }
+    .sos-launch { display:flex; align-items:center; gap:7px; padding:10px 15px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:var(--text-main); background:rgba(255,255,255,.09); cursor:pointer; font-weight:600; }
+    .sos-launch::before { content:""; width:7px; height:7px; border-radius:50%; background:#d98289; }
+    .sos-launch:hover { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.3); }
+    body.light-mode .sos-launch { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
+    body.light-mode .sos-launch:hover { background:rgba(255,255,255,.9); }
+    .sos-modal { max-width:560px; }
+    .sos-modal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .sos-modal-header h2 { margin:0; }
+    .sos-notice { margin-bottom:16px; padding:12px 14px; border-radius:10px; color:#fff; background:#922632; line-height:1.45; font-weight:650; }
+    .sos-links { display:grid; gap:9px; }
+    .sos-link { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 15px; border:1px solid var(--border); border-radius:11px; color:var(--text-main); background:rgba(255,255,255,.08); text-decoration:none; }
+    .sos-link:hover { background:rgba(255,255,255,.16); }
+    .sos-link.emergency { color:#fff; background:#a72b38; border-color:#d35762; font-weight:750; }
+    .sos-link.emergency:hover { background:#bd3442; }
+    .sos-link small { color:inherit; opacity:.82; text-align:right; }
+    .sos-note { margin-top:14px; color:var(--text-muted); font-size:.84rem; line-height:1.45; }
+    .sos-location { margin-top:14px; padding:13px; border:1px solid var(--border); border-radius:11px; background:rgba(255,255,255,.07); }
+    .sos-location h3 { margin:0 0 6px; font-size:1rem; }
+    .sos-location p { margin:0 0 10px; color:var(--text-muted); font-size:.82rem; line-height:1.4; }
+    .sos-location-result { display:grid; gap:8px; margin-top:10px; }
+    .sos-location-result[hidden] { display:none; }
+    .sos-location-result textarea { width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; color:var(--text-main); background:rgba(0,0,0,.12); resize:vertical; }
+    .sos-location-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .sos-location-actions a { display:inline-flex; align-items:center; padding:8px 11px; border:1px solid var(--border); border-radius:9px; color:var(--text-main); background:rgba(255,255,255,.08); text-decoration:none; }
+    .sos-checklist { margin-top:12px; padding:0 12px; border:1px solid var(--border); border-radius:10px; }
+    .sos-checklist summary { padding:11px 0; cursor:pointer; font-weight:650; }
+    .sos-checklist ul { margin:0 0 12px; padding-left:20px; color:var(--text-muted); line-height:1.5; font-size:.9rem; }
+    .tesla-europe { margin-top:16px; padding-top:12px; border-top:1px solid var(--border); }
+    .tesla-europe summary { cursor:pointer; font-weight:650; padding:7px 0; }
+    .tesla-europe-list { display:grid; gap:5px; max-height:38vh; overflow-y:auto; margin:8px 0 0; padding:0; list-style:none; }
+    .tesla-europe-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 9px; border-radius:8px; background:rgba(255,255,255,.07); font-size:.86rem; }
+    .tesla-europe-list a { color:inherit; text-align:right; text-decoration:none; white-space:nowrap; }
+    .tesla-europe-list a:hover { text-decoration:underline; }
+    body.light-mode .sos-link:not(.emergency) { color:#202938; background:rgba(255,255,255,.8); border-color:rgba(40,52,72,.25); }
+    body.light-mode .sos-link:not(.emergency):hover { background:#fff; }
+    .travel-launch:hover { background:rgba(255,255,255,.18); }
+    body.light-mode .travel-launch { color:#202938; background:rgba(255,255,255,.78); border-color:rgba(40,52,72,.25); }
+    .travel-page { position:fixed; inset:0; z-index:8500; overflow-y:auto; padding:clamp(16px,3vw,34px); background:var(--bg-color); background-image:inherit; background-attachment:fixed; color:var(--text-main); }
+    .travel-page[hidden] { display:none; }
+    .travel-page-inner { max-width:1100px; margin:0 auto; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .travel-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+    .travel-topbar h2 { font-size:clamp(1.5rem,3vw,2.1rem); }
+    .travel-topbar p { margin-top:4px; color:var(--text-muted); }
+    .travel-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .travel-card { min-width:0; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:16px; background:rgba(255,255,255,.1); backdrop-filter:blur(var(--glass-blur,14px)); box-shadow:0 12px 30px rgba(0,0,0,.12); }
+    .travel-card h3 { margin-bottom:8px; font-size:1.08rem; }
+    .travel-card p { color:var(--text-muted); font-size:.9rem; line-height:1.45; margin-bottom:12px; }
+    .travel-card input, .travel-card select { width:100%; min-width:0; margin-bottom:10px; padding:11px 12px; border:1px solid rgba(255,255,255,.2); border-radius:10px; color:var(--text-main); background:rgba(10,13,22,.3); font-size:1rem; }
+    .travel-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .travel-actions button, .travel-card button { padding:9px 12px; font-size:.88rem; }
+    body.light-mode .travel-card { border-color:rgba(40,52,72,.22); background:rgba(255,255,255,.58); }
+    body.light-mode .travel-card input, body.light-mode .travel-card select { color:#202938; background:rgba(255,255,255,.8); border-color:rgba(40,52,72,.25); }
+    .quiz-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .quiz-feedback, .weather-result { min-height:1.4em; margin:10px 0 0; font-weight:600; }
+    .wishlist { display:grid; gap:7px; padding:0; margin:12px 0 0; list-style:none; }
+    .wishlist li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,.1); }
+    .wishlist li button { padding:5px 8px; }
+    .forecast-list { display:grid; gap:7px; margin-top:10px; }
+    .forecast-day { display:flex; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,.1); }
+    .travel-credit { display:inline-block; margin-top:10px; color:var(--text-muted); font-size:.72rem; }
+    @media (max-width:700px) { .travel-card-grid { grid-template-columns:1fr; } .travel-topbar { align-items:flex-start; } .travel-topbar .travel-back { flex:none; } .quiz-options { grid-template-columns:1fr; } }
     header .toolbar { justify-self:end; }
     header .toolbar button.primary { color:var(--text-main); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); box-shadow:0 8px 24px rgba(0,0,0,.12); }
     header .toolbar button.primary:hover { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.3); }
     body.light-mode header .toolbar button.primary { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
     body.light-mode header .toolbar button.primary:hover { background:rgba(255,255,255,.9); }
+    .settings-button { min-width:46px; justify-content:center; padding:10px 12px; color:var(--text-main); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); font-size:1.15rem; }
+    .settings-button:hover, .settings-button[aria-expanded="true"] { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
+    body.light-mode .settings-button { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
+    .settings-panel { position:absolute; top:calc(100% + 10px); right:18px; z-index:50; width:min(520px,calc(100vw - 36px)); padding:12px; border:1px solid rgba(255,255,255,.2); border-radius:16px; background:rgba(20,23,36,.94); backdrop-filter:blur(22px); box-shadow:0 18px 48px rgba(0,0,0,.3); }
+    .settings-panel[hidden] { display:none; }
+    .settings-panel .control-groups { max-width:none; width:100%; margin:0; padding:0; flex-direction:column; gap:8px; }
+    .settings-panel .control-group { min-width:0; width:100%; }
+    body.light-mode .settings-panel { background:rgba(246,248,255,.96); border-color:rgba(40,52,72,.2); }
     main { padding-top:24px; }
     .tile { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); backdrop-filter:blur(var(--glass-blur, 14px)); box-shadow:0 12px 36px rgba(0,0,0,.14); transition:transform .22s ease, background .22s ease, border-color .22s ease; }
     .tile:hover { transform:translateY(-5px); background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.32); }
@@ -450,12 +523,12 @@
     .control-group-content .toolbar { justify-content:center; }
     body.light-mode .control-group { background:rgba(255,255,255,.66); border-color:rgba(40,52,72,.25); }
     body.light-mode .control-group[open] summary { border-color:rgba(40,52,72,.18); }
-    .grid { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
-    .tile { min-height:128px; padding:18px 14px 16px; border-radius:14px; }
-    .tile-icon { width:44px; height:44px; margin-bottom:10px; border-radius:11px; }
-    .tile-icon img { width:30px; height:30px; }
-    .tile-title { font-size:1rem; margin-bottom:5px; }
-    .tile-badge { font-size:.68rem; }
+    .grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+    .tile { min-height:113px; padding:16px 12px 14px; border-radius:12px; }
+    .tile-icon { width:39px; height:39px; margin-bottom:9px; border-radius:10px; }
+    .tile-icon img { width:26px; height:26px; }
+    .tile-title { font-size:.88rem; margin-bottom:4px; }
+    .tile-badge { font-size:.6rem; }
     .clock-panel { max-width:1600px; width:100%; margin:0 auto; padding:20px 28px 8px; text-align:center; }
     .clock-time { font-size:clamp(3rem, 7vw, 5rem); line-height:1; font-weight:300; letter-spacing:-.055em; font-variant-numeric:tabular-nums; text-shadow:0 6px 36px rgba(0,0,0,.24); }
     .clock-date { margin-top:6px; color:var(--text-muted); font-size:clamp(.9rem, 1.8vw, 1.05rem); font-weight:600; text-transform:capitalize; }
@@ -465,7 +538,7 @@
     .theme-picker button, .launcher-tools button { padding:9px 13px; font-size:.9rem; background:rgba(20,22,32,.34); border-color:rgba(255,255,255,.18); }
     .theme-picker button[aria-pressed="true"] { border-color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.5); }
     .tile-icon { background:rgba(255,255,255,.13); }
-    @media (max-width:700px) { header { padding:12px 16px; grid-template-columns:minmax(0,1fr) auto; gap:8px; } header .clock-panel { grid-column:1 / -1; grid-row:2; justify-self:center; padding:4px 0; gap:10px; } header .clock-time { font-size:2.2rem; } header .clock-date { font-size:.78rem; } .weather-widget { min-width:72px; padding:7px 8px; gap:5px; } .weather-symbol { font-size:1.3rem; } .weather-temp { font-size:.9rem; } .weather-description { max-width:105px; font-size:.62rem; } .weather-credit { font-size:.55rem; } header .toolbar { grid-column:2; grid-row:1; width:auto; } header .toolbar button { flex:none; padding:9px 11px; font-size:.82rem; } main,.launcher-tools { padding-left:16px; padding-right:16px; } .control-groups { padding-left:16px; padding-right:16px; flex-direction:column; } .control-group { width:100%; } .grid { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:10px; } .tile { min-height:118px; } }
+    @media (max-width:700px) { header { padding:12px 16px; grid-template-columns:minmax(0,1fr) auto; gap:8px; } header .clock-panel { grid-column:1 / -1; grid-row:2; justify-self:center; padding:4px 0; gap:10px; } header .clock-time { font-size:2.2rem; } header .clock-date { font-size:.78rem; } .weather-widget { min-width:72px; padding:7px 8px; gap:5px; } .weather-symbol { font-size:1.3rem; } .weather-temp { font-size:.9rem; } .weather-description { max-width:105px; font-size:.62rem; } .weather-credit { font-size:.55rem; } header .toolbar { grid-column:2; grid-row:1; width:auto; gap:6px; } header .toolbar button { flex:none; padding:9px 11px; font-size:.82rem; } .settings-button { min-width:40px; padding:8px 10px !important; font-size:1rem !important; } .settings-panel { top:calc(100% + 8px); right:10px; width:min(460px,calc(100vw - 20px)); } main,.launcher-tools { padding-left:16px; padding-right:16px; } .control-groups { padding-left:16px; padding-right:16px; flex-direction:column; } .control-group { width:100%; } .grid { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px; } .tile { min-height:104px; } }
     @media (max-width:700px) { .clock-panel { padding:16px 16px 6px; } .clock-time { font-size:clamp(2.8rem, 13vw, 4rem); } }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
 
@@ -492,39 +565,203 @@
       </div>
     </section>
     <div class="toolbar">
-      <button class="primary" onclick="enterTeslaFullscreen()">⛶ Theater-Vollbild</button>
+      <button class="primary" onclick="enterTeslaFullscreen()">⛶ Vollbild</button>
+      <button id="settings-button" class="settings-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen" aria-expanded="false" aria-controls="settings-panel" onclick="toggleSettings()">⚙</button>
+    </div>
+    <div id="settings-panel" class="settings-panel" hidden>
+      <section class="control-groups" aria-label="Launcher-Einstellungen">
+        <details class="control-group">
+          <summary>Darstellung</summary>
+          <div class="control-group-content">
+            <div class="theme-picker" aria-label="Hintergrund auswählen">
+              <button type="button" data-theme-choice="prism" aria-pressed="true" onclick="setTheme('prism')">Prism</button>
+              <button type="button" data-theme-choice="tide" aria-pressed="false" onclick="setTheme('tide')">Tide</button>
+              <button type="button" data-theme-choice="bloom" aria-pressed="false" onclick="setTheme('bloom')">Bloom</button>
+              <button type="button" data-theme-choice="mono" aria-pressed="false" onclick="setTheme('mono')">Mono</button>
+            </div>
+            <button type="button" id="appearance-toggle" onclick="toggleAppearance()">☼ Hell</button>
+            <button type="button" id="blur-toggle" onclick="toggleGlass()">Blur: Mittel</button>
+          </div>
+        </details>
+        <details class="control-group">
+          <summary>Kacheln &amp; Sicherung</summary>
+          <div class="control-group-content">
+            <div class="toolbar">
+              <button onclick="openTileModal()">+ Neue Kachel</button>
+              <button id="edit-toggle-btn" onclick="toggleEditMode()">✎ Bearbeiten</button>
+              <button onclick="openCloudModal()">☁ Backup-Code</button>
+              <button onclick="openBackupModal()">⇄ JSON-Backup</button>
+            </div>
+          </div>
+        </details>
+      </section>
     </div>
   </header>
 
   <main>
-    <section class="control-groups" aria-label="Launcher-Einstellungen">
-      <details class="control-group">
-        <summary>Darstellung</summary>
-        <div class="control-group-content">
-          <div class="theme-picker" aria-label="Hintergrund auswählen">
-            <button type="button" data-theme-choice="prism" aria-pressed="true" onclick="setTheme('prism')">Prism</button>
-            <button type="button" data-theme-choice="tide" aria-pressed="false" onclick="setTheme('tide')">Tide</button>
-            <button type="button" data-theme-choice="bloom" aria-pressed="false" onclick="setTheme('bloom')">Bloom</button>
-            <button type="button" data-theme-choice="mono" aria-pressed="false" onclick="setTheme('mono')">Mono</button>
-          </div>
-          <button type="button" id="appearance-toggle" onclick="toggleAppearance()">☼ Hell</button>
-          <button type="button" id="blur-toggle" onclick="toggleGlass()">Blur: Mittel</button>
-        </div>
-      </details>
-      <details class="control-group">
-        <summary>Kacheln &amp; Sicherung</summary>
-        <div class="control-group-content">
-          <div class="toolbar">
-            <button onclick="openTileModal()">+ Neue Kachel</button>
-            <button id="edit-toggle-btn" onclick="toggleEditMode()">✎ Bearbeiten</button>
-            <button onclick="openCloudModal()">☁ Cloud</button>
-            <button onclick="openBackupModal()">⇄ Backup</button>
-          </div>
-        </div>
-      </details>
-    </section>
+    <div class="main-actions">
+      <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">SOS</button>
+      <button class="travel-launch" type="button" onclick="openTravelPage()"><span aria-hidden="true">🧭</span> Unterwegs</button>
+    </div>
     <div class="grid" id="tile-grid"></div>
   </main>
+
+  <section id="travel-page" class="travel-page" aria-labelledby="travel-title" hidden>
+    <div class="travel-page-inner">
+      <div class="travel-topbar">
+        <div><h2 id="travel-title">🧭 Unterwegs</h2><p>Ideen und kleine Helfer für eure Reise</p></div>
+        <button class="travel-back" type="button" onclick="closeTravelPage()">← Zurück</button>
+      </div>
+      <div class="travel-card-grid">
+        <article class="travel-card">
+          <h3>Reiseziele entdecken</h3>
+          <p>Sehenswürdigkeiten, Zwischenstopps und Aussichtspunkte rund um euer Ziel finden.</p>
+          <label class="sr-only" for="travel-origin">Startort</label>
+          <input id="travel-origin" type="text" placeholder="Startort (optional)" />
+          <label class="sr-only" for="travel-destination">Reiseziel</label>
+          <input id="travel-destination" type="text" placeholder="Reiseziel oder Ort eingeben" />
+          <div class="travel-actions">
+            <button type="button" onclick="searchTravelPlaces('Sehenswürdigkeiten und Zwischenstopps')">Sehenswürdigkeiten</button>
+            <button type="button" onclick="searchTravelPlaces('Aussichtspunkte')">Aussichtspunkte</button>
+            <button type="button" onclick="searchTravelPlaces('schöne Zwischenstopps entlang der Route')">Zwischenstopps</button>
+          </div>
+        </article>
+        <article class="travel-card">
+          <h3>Ladestopp planen</h3>
+          <p>Ort oder Adresse des Ladestopps eingeben. Die Suche öffnet passende Orte in Google Maps.</p>
+          <label class="sr-only" for="charger-location">Ort der Ladestation</label>
+          <input id="charger-location" type="text" placeholder="Ort oder Ladestation (optional)" />
+          <div class="travel-actions">
+            <button type="button" onclick="searchStopPlaces('Restaurants')">Essen</button>
+            <button type="button" onclick="searchStopPlaces('Cafés')">Cafés</button>
+            <button type="button" onclick="searchStopPlaces('Toiletten')">Toiletten</button>
+            <button type="button" onclick="searchStopPlaces('Supermärkte')">Einkaufen</button>
+          </div>
+        </article>
+        <article class="travel-card">
+          <h3>Reisequiz</h3>
+          <p>Eine kurze Quizrunde für Fahrer und Beifahrer. Funktioniert offline.</p>
+          <div id="quiz-panel"><div id="quiz-question">Bereit für eine kleine Reiserunde?</div><div id="quiz-options" class="quiz-options"></div><div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div><button id="quiz-start" type="button" onclick="startTravelQuiz()">Quiz starten</button></div>
+        </article>
+        <article class="travel-card">
+          <h3>Musik- und Podcast-Wunschliste</h3>
+          <p>Ideen für die Fahrt sammeln. Die Liste bleibt lokal in diesem Browser.</p>
+          <form onsubmit="addTravelWish(event)">
+            <label class="sr-only" for="wish-input">Musik oder Podcast</label>
+            <input id="wish-input" type="text" maxlength="120" placeholder="Titel, Künstler oder Podcast" />
+            <button type="submit">Hinzufügen</button>
+          </form>
+          <ul id="travel-wishlist" class="wishlist"></ul>
+        </article>
+        <article class="travel-card">
+          <h3>Hotels / Pensionen / FEWO</h3>
+          <p>Unterkünfte am Reiseziel oder in der Nähe eines Zwischenstopps suchen.</p>
+          <label class="sr-only" for="stay-location">Ort für Unterkunftssuche</label>
+          <input id="stay-location" type="text" placeholder="Ort (leer = Reiseziel verwenden)" />
+          <div class="travel-actions">
+            <button type="button" onclick="searchStays('Hotels')">Hotels</button>
+            <button type="button" onclick="searchStays('Pensionen')">Pensionen</button>
+            <button type="button" onclick="searchStays('Ferienwohnungen')">FEWO</button>
+          </div>
+        </article>
+        <article class="travel-card">
+          <h3>Ankunfts-Wetter</h3>
+          <p>Wettervorschau für euer Ziel oder einen Zwischenstopp abrufen.</p>
+          <form onsubmit="loadDestinationWeather(event)">
+            <label class="sr-only" for="weather-destination">Ziel für Wettervorhersage</label>
+            <input id="weather-destination" type="text" placeholder="Zielort eingeben" />
+            <button type="submit">Wetter anzeigen</button>
+          </form>
+          <div id="destination-weather-result" class="weather-result" aria-live="polite"></div>
+          <div id="destination-weather-days" class="forecast-list"></div>
+          <a class="travel-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Wetterdaten: Open-Meteo</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div id="sos-modal" class="modal-backdrop" role="presentation" onclick="if(event.target === this) closeSosModal()">
+    <section class="modal sos-modal" role="dialog" aria-modal="true" aria-labelledby="sos-title">
+      <div class="sos-modal-header">
+        <h2 id="sos-title">🆘 SOS &amp; Hilfe</h2>
+        <button type="button" onclick="closeSosModal()" aria-label="SOS-Fenster schließen">✕</button>
+      </div>
+      <div class="sos-links">
+        <a class="sos-link emergency" href="tel:112"><span>Feuerwehr / Rettungsdienst</span><strong>112</strong></a>
+        <a class="sos-link emergency" href="tel:110"><span>Polizei</span><strong>110</strong></a>
+        <a class="sos-link" href="tel:222222"><span>ADAC-Pannenhilfe · Mobil</span><strong>22 22 22</strong></a>
+        <a class="sos-link" href="tel:+498920204000"><span>ADAC-Pannenhilfe · Inland</span><strong>089 20 20 4000</strong></a>
+        <a class="sos-link" href="tel:+4930700149725"><span>Tesla-Pannenhilfe</span><strong>+49 30 700 149 725</strong></a>
+      </div>
+      <p class="sos-note">Tesla-Pannenhilfe ist auch über die Tesla App erreichbar. Bei akuter Gefahr zuerst 112 oder 110 wählen; Pannenhilfe ist kein Rettungsdienst.</p>
+      <section class="sos-location" aria-labelledby="sos-location-title">
+        <h3 id="sos-location-title">Standort für den Notruf</h3>
+        <p>Nur nach Klick und Browserfreigabe. Die Koordinaten bleiben auf diesem Gerät, bis du sie kopierst oder die Karte öffnest.</p>
+        <button id="sos-location-button" type="button" onclick="locateSosPosition()">Standort ermitteln</button>
+        <div id="sos-location-result" class="sos-location-result" hidden>
+          <label class="sr-only" for="sos-location-text">Standortkoordinaten</label>
+          <textarea id="sos-location-text" rows="2" readonly></textarea>
+          <div class="sos-location-actions">
+            <button type="button" onclick="copySosLocation()">Koordinaten kopieren</button>
+            <a id="sos-location-map" href="#" target="_blank" rel="noopener noreferrer">In Google Maps öffnen</a>
+          </div>
+          <span id="sos-location-status" class="hint-text" aria-live="polite"></span>
+        </div>
+      </section>
+      <details class="sos-checklist">
+        <summary>Was tun bei Panne oder Unfall?</summary>
+        <ul>
+          <li>Warnblinkanlage einschalten und Warnweste anziehen.</li>
+          <li>Mitfahrende auf der verkehrsabgewandten Seite aussteigen lassen.</li>
+          <li>Auf der Autobahn hinter der Leitplanke warten; die Fahrbahn nicht betreten oder überqueren.</li>
+          <li>Warndreieck nur aufstellen, wenn das gefahrlos möglich ist.</li>
+          <li>Bei Verletzten oder akuter Gefahr 112 rufen. Bei dringendem Polizeieinsatz 110.</li>
+        </ul>
+      </details>
+      <details class="tesla-europe">
+        <summary>Tesla-Pannenhilfe Europa · Telefonnummern</summary>
+        <ul class="tesla-europe-list">
+          <li><strong>Andorra</strong><a href="tel:+31137999501">+31 (0)137 99 95 01</a></li>
+          <li><strong>Österreich</strong><a href="tel:+43720880470">+43 720 880 470</a></li>
+          <li><strong>Belgien</strong><a href="tel:+3238081782">+32 38 08 1782</a></li>
+          <li><strong>Bulgarien</strong><a href="tel:+35924929236">+359 2 492 9236</a></li>
+          <li><strong>Kroatien</strong><a href="tel:+38517776417">+385 1 7776 417</a></li>
+          <li><strong>Tschechische Republik</strong><a href="tel:+420228882612">+420 228 882 612</a></li>
+          <li><strong>Dänemark</strong><a href="tel:+4589886984">+45 89 88 69 84</a></li>
+          <li><strong>Estland</strong><a href="tel:+3726991497">+372 699 1497</a></li>
+          <li><strong>Finnland</strong><a href="tel:+358942725040">+358 9 4272 5040</a></li>
+          <li><strong>Frankreich (+ Korsika)</strong><a href="tel:+33970730850">+33 9 70 73 08 50</a></li>
+          <li><strong>Deutschland</strong><a href="tel:+4930700149725">+49 (0) 30 700 149 725</a></li>
+          <li><strong>Gibraltar</strong><a href="tel:+31137999513">+31 (0)137 99 95 13</a></li>
+          <li><strong>Griechenland</strong><a href="tel:+302111984867">+30 21 1 198 4867</a></li>
+          <li><strong>Ungarn</strong><a href="tel:+3619876737">+36 19876737</a></li>
+          <li><strong>Island</strong><a href="tel:+3545395037">+354 539 5037</a></li>
+          <li><strong>Irland</strong><a href="tel:+35315134727">+353 1 513 4727</a></li>
+          <li><strong>Italien (Sizilien/Sardinien/Vatikanstadt)</strong><a href="tel:+390694801252">+39 0 694 801252</a></li>
+          <li><strong>Lettland</strong><a href="tel:+37167859774">+371 6785 9774</a></li>
+          <li><strong>Litauen</strong><a href="tel:+37052088905">+370 5 208 8905</a></li>
+          <li><strong>Liechtenstein</strong><a href="tel:+31137999520">+31 (0)137 99 95 20</a></li>
+          <li><strong>Luxemburg</strong><a href="tel:+35227861416">+352 27 86 14 16</a></li>
+          <li><strong>Malta</strong><a href="tel:+31137998820">+31 (0)137 99 88 20</a></li>
+          <li><strong>Monaco</strong><a href="tel:+31137999524">+31 (0)137 99 95 24</a></li>
+          <li><strong>Niederlande</strong><a href="tel:+31137999525">+31 (0)137 99 95 25</a></li>
+          <li><strong>Norwegen</strong><a href="tel:+4723960285">+47 23 96 02 85</a></li>
+          <li><strong>Polen</strong><a href="tel:+48223072645">+48 22 307 26 45</a></li>
+          <li><strong>Portugal</strong><a href="tel:+351300527476">+351 300 527 476</a></li>
+          <li><strong>Rumänien</strong><a href="tel:+40317801664">+40 317 801 664</a></li>
+          <li><strong>San Marino</strong><a href="tel:+31137999531">+31 (0)137 99 95 31</a></li>
+          <li><strong>Slowakei</strong><a href="tel:+421233002643">+421 23 300 26 43</a></li>
+          <li><strong>Slowenien</strong><a href="tel:+38682880033">+386 8 288 00 33</a></li>
+          <li><strong>Spanien</strong><a href="tel:+34911982624">+34 911 982 624</a></li>
+          <li><strong>Schweden</strong><a href="tel:+46775888036">+46 77-588 80 36</a></li>
+          <li><strong>Schweiz</strong><a href="tel:+416188553021">+41 618 55 3021</a></li>
+          <li><strong>Türkei</strong><a href="tel:+902129222450">+90 (212) 922 24 50</a></li>
+          <li><strong>Großbritannien</strong><a href="tel:+441628450660">+44 (0)1628 450 660</a></li>
+        </ul>
+        <a class="travel-credit" href="https://www.tesla.com/de_de/roadside-assistance" target="_blank" rel="noopener noreferrer">Quelle: Tesla Pannenhilfe</a>
+      </details>
+    </section>
+  </div>
 
   <!-- Vollbild Iframe Overlay -->
   <div id="viewer-container">
@@ -733,6 +970,284 @@
       }, {enableHighAccuracy:false, maximumAge:900000, timeout:12000});
     }
 
+    function toggleSettings() {
+      const panel = document.getElementById("settings-panel");
+      const button = document.getElementById("settings-button");
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      button.setAttribute("aria-label", panel.hidden ? "Einstellungen öffnen" : "Einstellungen schließen");
+    }
+
+    function closeSettings() {
+      const panel = document.getElementById("settings-panel");
+      const button = document.getElementById("settings-button");
+      panel.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "Einstellungen öffnen");
+    }
+
+    function openSosModal() {
+      document.getElementById("sos-modal").classList.add("open");
+    }
+
+    function closeSosModal() {
+      document.getElementById("sos-modal").classList.remove("open");
+    }
+
+    function locateSosPosition() {
+      const button = document.getElementById("sos-location-button");
+      const result = document.getElementById("sos-location-result");
+      const status = document.getElementById("sos-location-status");
+      const coordsText = document.getElementById("sos-location-text");
+      const mapLink = document.getElementById("sos-location-map");
+      result.hidden = false;
+      coordsText.value = "";
+      mapLink.removeAttribute("href");
+      if (!navigator.geolocation) {
+        status.textContent = "Standort ist in diesem Browser nicht verfügbar.";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Standort wird abgefragt…";
+      navigator.geolocation.getCurrentPosition(position => {
+        const latitude = position.coords.latitude.toFixed(5);
+        const longitude = position.coords.longitude.toFixed(5);
+        const coords = `${latitude}, ${longitude}`;
+        coordsText.value = `Koordinaten: ${coords}\nGenauigkeit: etwa ${Math.round(position.coords.accuracy)} m`;
+        mapLink.href = `https://maps.google.com/?q=${latitude},${longitude}`;
+        status.textContent = "Standort bereit. Du kannst die Koordinaten vorlesen oder kopieren.";
+        button.disabled = false;
+      }, error => {
+        status.textContent = error.code === 1
+          ? "Standortfreigabe abgelehnt. Du kannst die Berechtigung in den Browser-Einstellungen erlauben."
+          : "Standort konnte nicht ermittelt werden. Bitte erneut versuchen oder den Ort telefonisch nennen.";
+        button.disabled = false;
+      }, {enableHighAccuracy:false, maximumAge:60000, timeout:12000});
+    }
+
+    async function copySosLocation() {
+      const text = document.getElementById("sos-location-text");
+      const status = document.getElementById("sos-location-status");
+      if (!text.value) return;
+      try {
+        await navigator.clipboard.writeText(text.value);
+        status.textContent = "Standort in die Zwischenablage kopiert.";
+      } catch {
+        text.focus();
+        text.select();
+        status.textContent = "Koordinaten markiert. Du kannst sie jetzt manuell kopieren.";
+      }
+    }
+
+    function openTravelPage() {
+      const page = document.getElementById("travel-page");
+      page.hidden = false;
+      document.body.style.overflow = "hidden";
+      renderTravelWishlist();
+      document.getElementById("travel-title").focus();
+    }
+
+    function closeTravelPage() {
+      document.getElementById("travel-page").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    function openMapSearch(query) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function searchTravelPlaces(category) {
+      const destination = document.getElementById("travel-destination").value.trim();
+      const origin = document.getElementById("travel-origin").value.trim();
+      if (!destination) {
+        document.getElementById("travel-destination").focus();
+        return;
+      }
+      const route = origin ? `von ${origin} nach ${destination}` : `nahe ${destination}`;
+      openMapSearch(`${category} ${route}`);
+    }
+
+    function searchStopPlaces(category) {
+      const location = document.getElementById("charger-location").value.trim();
+      openMapSearch(location ? `${category} nahe Ladestation ${location}` : `${category} nahe Supercharger in meiner Nähe`);
+    }
+
+    function searchStays(category) {
+      const location = document.getElementById("stay-location").value.trim() || document.getElementById("travel-destination").value.trim();
+      if (!location) {
+        document.getElementById("stay-location").focus();
+        return;
+      }
+      openMapSearch(`${category} in ${location}`);
+    }
+
+    const TRAVEL_WISHLIST_KEY = "tesla_cockpit_travel_wishlist_v1";
+    function getTravelWishlist() {
+      try {
+        const items = JSON.parse(localStorage.getItem(TRAVEL_WISHLIST_KEY) || "[]");
+        return Array.isArray(items) ? items.filter(item => typeof item === "string") : [];
+      } catch { return []; }
+    }
+
+    function renderTravelWishlist() {
+      const list = document.getElementById("travel-wishlist");
+      list.replaceChildren();
+      getTravelWishlist().forEach((item, index) => {
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = item;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Entfernen";
+        remove.setAttribute("aria-label", `${item} entfernen`);
+        remove.addEventListener("click", () => {
+          const items = getTravelWishlist();
+          items.splice(index, 1);
+          localStorage.setItem(TRAVEL_WISHLIST_KEY, JSON.stringify(items));
+          renderTravelWishlist();
+        });
+        row.append(label, remove);
+        list.appendChild(row);
+      });
+    }
+
+    function addTravelWish(event) {
+      event.preventDefault();
+      const input = document.getElementById("wish-input");
+      const value = input.value.trim();
+      if (!value) return;
+      const items = getTravelWishlist();
+      items.push(value);
+      localStorage.setItem(TRAVEL_WISHLIST_KEY, JSON.stringify(items));
+      input.value = "";
+      renderTravelWishlist();
+      input.focus();
+    }
+
+    const TRAVEL_QUIZ = [
+      {question:"Welche Stadt liegt an der Elbe?", answers:["Dresden", "Freiburg", "Augsburg"], correct:0},
+      {question:"Welches Land hat die Hauptstadt Ljubljana?", answers:["Slowenien", "Slowakei", "Kroatien"], correct:0},
+      {question:"Wie heißt der höchste Berg Deutschlands?", answers:["Brocken", "Zugspitze", "Watzmann"], correct:1},
+      {question:"Welche Stadt ist für ihre Schwebebahn bekannt?", answers:["Wuppertal", "Mainz", "Rostock"], correct:0},
+      {question:"An welchem Meer liegt die Insel Rügen?", answers:["Nordsee", "Ostsee", "Mittelmeer"], correct:1},
+      {question:"In welchem Land liegt der Gardasee?", answers:["Italien", "Österreich", "Frankreich"], correct:0},
+      {question:"Welche Stadt liegt am Rhein?", answers:["Köln", "Leipzig", "Erfurt"], correct:0}
+    ];
+    let travelQuizState = {questions:[], index:0, score:0, answered:false};
+
+    function startTravelQuiz() {
+      travelQuizState = {questions:[...TRAVEL_QUIZ].sort(() => Math.random() - .5).slice(0,5), index:0, score:0, answered:false};
+      showTravelQuizQuestion();
+    }
+
+    function showTravelQuizQuestion() {
+      const question = travelQuizState.questions[travelQuizState.index];
+      document.getElementById("quiz-question").textContent = `Frage ${travelQuizState.index + 1} von ${travelQuizState.questions.length}: ${question.question}`;
+      document.getElementById("quiz-feedback").textContent = "";
+      const options = document.getElementById("quiz-options");
+      options.replaceChildren();
+      question.answers.forEach((answer, answerIndex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = answer;
+        button.addEventListener("click", () => answerTravelQuiz(answerIndex));
+        options.appendChild(button);
+      });
+      const next = document.getElementById("quiz-start");
+      next.textContent = "Weiter";
+      next.disabled = true;
+      next.onclick = nextTravelQuiz;
+      travelQuizState.answered = false;
+    }
+
+    function answerTravelQuiz(answerIndex) {
+      if (travelQuizState.answered) return;
+      travelQuizState.answered = true;
+      const question = travelQuizState.questions[travelQuizState.index];
+      const correct = answerIndex === question.correct;
+      if (correct) travelQuizState.score++;
+      document.getElementById("quiz-feedback").textContent = correct ? "Richtig!" : `Leider falsch – richtig ist: ${question.answers[question.correct]}`;
+      document.querySelectorAll("#quiz-options button").forEach(button => { button.disabled = true; });
+      const next = document.getElementById("quiz-start");
+      next.disabled = false;
+      next.textContent = travelQuizState.index === travelQuizState.questions.length - 1 ? "Ergebnis" : "Weiter";
+    }
+
+    function nextTravelQuiz() {
+      if (!travelQuizState.questions.length) return startTravelQuiz();
+      if (travelQuizState.index < travelQuizState.questions.length - 1) {
+        travelQuizState.index++;
+        showTravelQuizQuestion();
+        return;
+      }
+      document.getElementById("quiz-question").textContent = `Runde beendet: ${travelQuizState.score} von ${travelQuizState.questions.length} richtig.`;
+      document.getElementById("quiz-options").replaceChildren();
+      document.getElementById("quiz-feedback").textContent = "";
+      const button = document.getElementById("quiz-start");
+      button.textContent = "Nochmal spielen";
+      button.disabled = false;
+      button.onclick = startTravelQuiz;
+      travelQuizState.questions = [];
+    }
+
+    async function loadDestinationWeather(event) {
+      event.preventDefault();
+      const place = document.getElementById("weather-destination").value.trim();
+      const result = document.getElementById("destination-weather-result");
+      const days = document.getElementById("destination-weather-days");
+      days.replaceChildren();
+      if (!place) {
+        result.textContent = "Bitte zuerst einen Zielort eingeben.";
+        return;
+      }
+      result.textContent = "Wetter wird gesucht…";
+      try {
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({name:place,count:"1",language:"de",format:"json"})}`;
+        const geoResponse = await fetch(geoUrl);
+        if (!geoResponse.ok) throw new Error("Ortssuche gerade nicht erreichbar.");
+        const geoData = await geoResponse.json();
+        const location = geoData.results?.[0];
+        if (!location) throw new Error("Ort nicht gefunden. Bitte Ort oder Postleitzahl prüfen.");
+        const forecastParams = new URLSearchParams({
+          latitude:location.latitude, longitude:location.longitude,
+          current:"temperature_2m,weather_code",
+          daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+          forecast_days:"3", timezone:"auto"
+        });
+        const forecastResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${forecastParams}`);
+        if (!forecastResponse.ok) throw new Error("Wetterdienst gerade nicht erreichbar.");
+        const forecast = await forecastResponse.json();
+        const [icon, condition] = weatherInfoForCode(forecast.current.weather_code);
+        result.textContent = `${location.name}${location.country ? `, ${location.country}` : ""}: jetzt ${icon} ${Math.round(forecast.current.temperature_2m)}°C · ${condition}`;
+        forecast.daily.time.forEach((date, index) => {
+          const [dayIcon, dayCondition] = weatherInfoForCode(forecast.daily.weather_code[index]);
+          const row = document.createElement("div");
+          row.className = "forecast-day";
+          const dateText = new Intl.DateTimeFormat("de-DE", {weekday:"short", day:"numeric", month:"short"}).format(new Date(`${date}T12:00:00`));
+          const label = document.createElement("span");
+          label.textContent = `${dateText} · ${dayIcon} ${dayCondition}`;
+          const values = document.createElement("strong");
+          const rain = forecast.daily.precipitation_probability_max[index];
+          values.textContent = `${Math.round(forecast.daily.temperature_2m_min[index])}° / ${Math.round(forecast.daily.temperature_2m_max[index])}°${typeof rain === "number" ? ` · ${Math.round(rain)}% Regen` : ""}`;
+          row.append(label, values);
+          days.appendChild(row);
+        });
+      } catch (error) {
+        result.textContent = error.message || "Wetter konnte nicht geladen werden.";
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !document.getElementById("travel-page").hidden) closeTravelPage();
+      if (event.key === "Escape" && !document.getElementById("settings-panel").hidden) closeSettings();
+      if (event.key === "Escape") closeSosModal();
+    });
+    document.addEventListener("click", event => {
+      const panel = document.getElementById("settings-panel");
+      if (!panel.hidden && !panel.contains(event.target) && !event.target.closest("#settings-button")) closeSettings();
+    });
+
     function updateStatusInfo() {
       const savedId = localStorage.getItem(SYNC_ID_KEY);
       const el = document.getElementById("status-info");
@@ -772,7 +1287,34 @@
       const grid = document.getElementById("tile-grid");
       grid.innerHTML = "";
 
+      function makeFixedTile(name, url, mode, badge, fallbackIcon, accessibleName = name) {
+        const card = document.createElement("div");
+        card.className = "tile fixed-tile";
+        card.setAttribute("role", "link");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `${accessibleName} öffnen`);
+        const favicon = fallbackIcon === "🚦" ? "" : getFaviconUrl(url);
+        const iconMarkup = favicon
+          ? `<img src="${favicon}" alt="${escapeHtml(name)}" onerror="this.style.display='none'; this.parentElement.textContent='${escapeHtml(fallbackIcon)}';">`
+          : escapeHtml(fallbackIcon);
+        card.innerHTML = `<div class="tile-icon">${iconMarkup}</div><div class="tile-title">${escapeHtml(name)}</div><div class="tile-badge">${escapeHtml(badge)}</div>`;
+        card.onclick = () => openTile({name, url, mode});
+        card.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            card.click();
+          }
+        };
+        return card;
+      }
+
+      grid.appendChild(makeFixedTile("Verkehrsinfo", "https://maps.adac.de/verkehr", "direct", "Stau & Baustellen", "🚦"));
+      grid.appendChild(makeFixedTile("Windy Wetter", "https://embed.windy.com", "iframe", "Iframe + Zurück", "W"));
+      grid.appendChild(makeFixedTile("ABRP Routenplaner", "https://abetterrouteplanner.com", "iframe", "Iframe + Zurück", "A"));
+      grid.appendChild(makeFixedTile("MAPS (Google)", "https://maps.google.com/", "direct", "Karte & Navigation", "M", "Google Maps"));
+
       tiles.forEach((tile, index) => {
+        if (["Windy Wetter", "ABRP Routenplaner"].includes(tile.name)) return;
         const card = document.createElement("div");
         card.className = "tile";
         card.onclick = () => {
