@@ -6,186 +6,671 @@
   <title>Tesla Cockpit Launcher</title>
   <style>
     :root {
-      --bg-color: #121316;
-      --card-bg: #1e2025;
-      --card-hover: #292c33;
+      --bg-base: #0b0d14;
+      --bg-gradient:
+        radial-gradient(ellipse at 16% 10%, rgba(78, 108, 255, 0.34), transparent 44%),
+        radial-gradient(ellipse at 84% 82%, rgba(0, 212, 185, 0.22), transparent 42%),
+        linear-gradient(145deg, #0b0d14 0%, #141829 52%, #0c0f18 100%);
+      --surface-header: rgba(12, 15, 24, 0.72);
+      --surface-card: rgba(255, 255, 255, 0.065);
+      --surface-card-hover: rgba(255, 255, 255, 0.12);
+      --surface-elevated: rgba(18, 22, 34, 0.92);
+      --surface-input: rgba(8, 10, 18, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --border-highlight: rgba(255, 255, 255, 0.22);
+      --text-main: #f5f7fb;
+      --text-muted: #9aa4b8;
       --accent: #3e6ae1;
-      --accent-hover: #3457b8;
+      --accent-hover: #2f58c8;
       --danger: #d9383a;
       --success: #2ea043;
-      --text-main: #f4f4f6;
-      --text-muted: #9aa0a6;
-      --border: #2e3138;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --glass-blur: 18px;
+    }
+
+    /* Themes (Dark) */
+    body[data-theme="prism"] {
+      --bg-base: #0c0e1a;
+      --bg-gradient:
+        radial-gradient(ellipse at 14% 12%, rgba(88, 96, 255, 0.38), transparent 44%),
+        radial-gradient(ellipse at 85% 80%, rgba(0, 214, 182, 0.24), transparent 42%),
+        linear-gradient(145deg, #0c0e1a 0%, #161830 55%, #0c0f19 100%);
+    }
+
+    body[data-theme="tide"] {
+      --bg-base: #061219;
+      --bg-gradient:
+        radial-gradient(ellipse at 18% 15%, rgba(0, 196, 214, 0.34), transparent 46%),
+        radial-gradient(ellipse at 84% 82%, rgba(34, 108, 224, 0.36), transparent 44%),
+        linear-gradient(145deg, #061219 0%, #0d2536 58%, #0a1420 100%);
+    }
+
+    body[data-theme="bloom"] {
+      --bg-base: #160d16;
+      --bg-gradient:
+        radial-gradient(ellipse at 15% 14%, rgba(244, 78, 138, 0.34), transparent 44%),
+        radial-gradient(ellipse at 84% 80%, rgba(255, 166, 72, 0.24), transparent 42%),
+        linear-gradient(145deg, #160d16 0%, #29192e 58%, #10121b 100%);
+    }
+
+    body[data-theme="mono"] {
+      --bg-base: #0e0f12;
+      --bg-gradient:
+        radial-gradient(ellipse at 78% 12%, rgba(255, 255, 255, 0.09), transparent 42%),
+        linear-gradient(145deg, #0e0f12 0%, #1b1d22 58%, #101114 100%);
+    }
+
+    /* Light Mode */
+    body.light-mode {
+      --bg-base: #e7ecf7;
+      --surface-header: rgba(255, 255, 255, 0.72);
+      --surface-card: rgba(255, 255, 255, 0.68);
+      --surface-card-hover: rgba(255, 255, 255, 0.9);
+      --surface-elevated: rgba(250, 252, 255, 0.95);
+      --surface-input: rgba(255, 255, 255, 0.85);
+      --border-subtle: rgba(25, 35, 55, 0.14);
+      --border-strong: rgba(25, 35, 55, 0.28);
+      --border-highlight: rgba(255, 255, 255, 0.9);
+      --text-main: #141824;
+      --text-muted: #4b5568;
+      --shadow-card: 0 8px 24px rgba(20, 30, 55, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-modal: 0 24px 60px rgba(20, 30, 55, 0.22);
+    }
+
+    body.light-mode[data-theme="prism"] {
+      --bg-gradient:
+        radial-gradient(ellipse at 14% 12%, rgba(92, 102, 255, 0.28), transparent 44%),
+        radial-gradient(ellipse at 85% 80%, rgba(0, 185, 162, 0.22), transparent 42%),
+        linear-gradient(145deg, #e5e8ff 0%, #efeaff 55%, #e3f5f2 100%);
+    }
+
+    body.light-mode[data-theme="tide"] {
+      --bg-gradient:
+        radial-gradient(ellipse at 18% 15%, rgba(0, 168, 190, 0.28), transparent 46%),
+        radial-gradient(ellipse at 84% 82%, rgba(45, 118, 224, 0.24), transparent 44%),
+        linear-gradient(145deg, #dcf3f7 0%, #e4efff 58%, #e2f6f8 100%);
+    }
+
+    body.light-mode[data-theme="bloom"] {
+      --bg-gradient:
+        radial-gradient(ellipse at 15% 14%, rgba(255, 92, 148, 0.24), transparent 44%),
+        radial-gradient(ellipse at 84% 80%, rgba(255, 172, 78, 0.22), transparent 42%),
+        linear-gradient(145deg, #ffebf2 0%, #fff1e2 58%, #fff4f6 100%);
+    }
+
+    body.light-mode[data-theme="mono"] {
+      --bg-gradient:
+        radial-gradient(ellipse at 78% 12%, rgba(255, 255, 255, 0.85), transparent 42%),
+        linear-gradient(145deg, #e2e5ec 0%, #f2f3f7 58%, #e0e3eb 100%);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: var(--bg-color);
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
     }
 
-    /* Header-Leiste */
+    body.no-glass .tile,
+    body.no-glass header,
+    body.no-glass .settings-panel,
+    body.no-glass .travel-card,
+    body.no-glass .car-app,
+    body.no-glass .ai-app,
+    body.no-glass .modal {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    svg.ui-icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ==================== HEADER ==================== */
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      padding: 20px 28px;
-      background-color: #17181c;
-      border-bottom: 1px solid var(--border);
-      gap: 15px;
+      gap: 14px;
+      padding: 14px 26px;
+      background: var(--surface-header);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .title-area {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(175, 42, 60, 0.24), rgba(110, 24, 38, 0.18));
+      border: 1px solid rgba(215, 75, 92, 0.32);
+      color: #e88a96;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    body.light-mode .brand-mark {
+      background: linear-gradient(145deg, rgba(190, 48, 66, 0.14), rgba(150, 32, 48, 0.10));
+      border-color: rgba(185, 45, 64, 0.28);
+      color: #a82436;
+    }
+
+    .title-copy {
+      min-width: 0;
     }
 
     .title-area h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      font-size: 1.2rem;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .title-area span {
-      font-size: 0.85rem;
+      display: block;
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 1px;
     }
 
-    .toolbar {
+    /* Uhr & Wetter im Header */
+    .clock-panel {
+      justify-self: center;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      align-items: center;
+      gap: 18px;
+      padding: 4px 12px;
+    }
+
+    .clock-stack {
+      text-align: center;
+    }
+
+    .clock-time {
+      display: block;
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      line-height: 1;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    .weather-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .weather-widget {
+      min-width: 104px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.1s;
+    }
+
+    .weather-widget:hover {
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .weather-symbol {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .weather-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .weather-temp {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .weather-description {
+      max-width: 135px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .weather-credit {
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding-left: 2px;
+      opacity: 0.8;
+    }
+
+    .weather-credit:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    /* Toolbar oben rechts */
+    .toolbar {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     button {
-      background-color: var(--card-bg);
+      background: var(--surface-card);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 550;
       cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      transition: background 0.16s, border-color 0.16s, transform 0.1s, box-shadow 0.16s;
     }
 
-    button:active {
+    button:hover:not(:disabled) {
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active:not(:disabled) {
       transform: scale(0.97);
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     button.primary {
-      background-color: var(--accent);
-      border-color: var(--accent);
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.2);
       color: #fff;
+      box-shadow: 0 6px 18px rgba(62, 106, 225, 0.3);
     }
 
-    button.primary:hover {
-      background-color: var(--accent-hover);
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: rgba(255, 255, 255, 0.35);
     }
 
     button.danger {
-      background-color: var(--danger);
-      border-color: var(--danger);
+      background: var(--danger);
+      border-color: rgba(255, 255, 255, 0.2);
       color: #fff;
     }
 
-    /* Kachel-Raster */
-    main {
-      flex: 1;
-      padding: 28px;
-      max-width: 1600px;
-      width: 100%;
-      margin: 0 auto;
+    header .toolbar button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 10px 13px;
     }
 
+    header .toolbar button.primary {
+      background: var(--surface-card);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+      box-shadow: none;
+    }
+
+    header .toolbar button.primary:hover {
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .settings-button[aria-expanded="true"] {
+      background: var(--accent) !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
+      color: #fff !important;
+    }
+
+    /* Einstellungen-Popover */
+    .settings-panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 26px;
+      z-index: 60;
+      width: min(640px, calc(100vw - 32px));
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-modal);
+    }
+
+    .settings-panel[hidden] {
+      display: none;
+    }
+
+    .control-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-group {
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      background: var(--surface-card);
+      overflow: hidden;
+    }
+
+    .control-group summary {
+      padding: 12px 15px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .control-group summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .control-group[open] summary {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .control-group[open] summary::after {
+      content: "−";
+    }
+
+    .control-group-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .theme-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .theme-picker button,
+    .control-group-content > button {
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      border-radius: 10px;
+    }
+
+    .theme-picker button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .settings-panel .control-group-content > .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+      gap: 8px;
+    }
+
+    .settings-panel .control-group-content > .toolbar button {
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .edit-confirm {
+      background: var(--success) !important;
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      color: #fff !important;
+    }
+
+    /* ==================== HAUPTBEREICH & AKTIONS-LEISTE ==================== */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 22px 26px 34px;
+    }
+
+    .main-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .travel-launch {
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      box-shadow: var(--shadow-card);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+
+    .travel-launch:hover {
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .sos-launch {
+      padding: 11px 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(210, 75, 92, 0.55);
+      background: var(--surface-card);
+      color: var(--text-main);
+      font-weight: 650;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      box-shadow: var(--shadow-card);
+    }
+
+    .sos-launch .sos-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .sos-launch:hover {
+      background: var(--surface-card-hover);
+      border-color: rgba(225, 90, 108, 0.8);
+    }
+
+    /* ==================== KACHEL-RASTER ==================== */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 16px;
     }
 
     .tile {
       position: relative;
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px 18px 22px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-top-color: var(--border-highlight);
+      border-radius: 18px;
+      padding: 20px 14px 16px;
+      min-height: 132px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       cursor: pointer;
-      min-height: 155px;
-      transition: background-color 0.15s, border-color 0.15s;
       user-select: none;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      box-shadow: var(--shadow-card);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
     }
 
     .tile:hover {
-      background-color: var(--card-hover);
-      border-color: #464b55;
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .tile:active {
+      transform: scale(0.97);
     }
 
     .tile-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background-color: #2b2e36;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 11px;
       overflow: hidden;
-      font-size: 1.5rem;
-      font-weight: bold;
+      font-size: 1.35rem;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    body.light-mode .tile-icon {
+      background: rgba(255, 255, 255, 0.85);
     }
 
     .tile-icon img {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       object-fit: contain;
+      border-radius: 6px;
     }
 
     .tile-title {
-      font-size: 1.15rem;
+      font-size: 0.94rem;
       font-weight: 600;
       margin-bottom: 6px;
+      line-height: 1.25;
       word-break: break-word;
     }
 
     .tile-badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background-color: #2a2d35;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text-muted);
     }
 
-    .tile-badge.iframe-mode {
-      color: #6ea8fe;
-      background-color: rgba(62, 106, 225, 0.15);
+    body.light-mode .tile-badge {
+      background: rgba(25, 35, 55, 0.08);
     }
 
-    /* Bearbeiten-Buttons auf den Kacheln */
+    .tile-badge.iframe-mode {
+      color: #7eb0ff;
+      background: rgba(62, 106, 225, 0.2);
+    }
+
+    body.light-mode .tile-badge.iframe-mode {
+      color: #1e4ec4;
+      background: rgba(62, 106, 225, 0.15);
+    }
+
+    /* Bearbeiten-Modus */
     .tile-actions {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 8px;
+      right: 8px;
       display: none;
       gap: 6px;
     }
@@ -194,18 +679,341 @@
       display: flex;
     }
 
-    body.edit-mode .tile {
+    body.edit-mode .tile:not(.fixed-tile) {
       border-style: dashed;
       border-color: var(--accent);
     }
 
     .mini-btn {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      min-width: 32px;
+      min-height: 32px;
     }
 
-    /* Vollbild Iframe-Ansicht */
+    /* ==================== SUB-PAGES (CAR, KI, UNTERWEGS) ==================== */
+    .car-page,
+    .ai-page,
+    .travel-page {
+      position: fixed;
+      inset: 0;
+      z-index: 8500;
+      overflow-y: auto;
+      padding: clamp(18px, 3vw, 34px);
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+    }
+
+    .car-page { z-index: 8600; }
+    .ai-page { z-index: 8601; }
+
+    .car-page[hidden],
+    .ai-page[hidden],
+    .travel-page[hidden] {
+      display: none;
+    }
+
+    .car-inner,
+    .ai-inner,
+    .travel-page-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .car-topbar,
+    .ai-topbar,
+    .travel-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .car-topbar h2,
+    .ai-topbar h2,
+    .travel-topbar h2 {
+      font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .car-topbar p,
+    .ai-topbar p,
+    .travel-topbar p {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .car-grid,
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+    }
+
+    .car-app,
+    .ai-app {
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 18px 14px;
+      border: 1px solid var(--border-subtle);
+      border-top-color: var(--border-highlight);
+      border-radius: 20px;
+      color: var(--text-main);
+      text-decoration: none;
+      background: var(--surface-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s, background 0.18s, border-color 0.18s;
+    }
+
+    .car-app:hover,
+    .ai-app:hover {
+      background: var(--surface-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .car-app:active,
+    .ai-app:active {
+      transform: scale(0.97);
+    }
+
+    .car-app[hidden] {
+      display: none;
+    }
+
+    .car-icon,
+    .ai-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-subtle);
+      font-size: 1.8rem;
+    }
+
+    .car-app strong,
+    .ai-app strong {
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .car-settings,
+    .ai-settings {
+      margin-top: 26px;
+      padding: 16px 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      background: var(--surface-card);
+    }
+
+    .car-settings summary,
+    .ai-settings summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .car-settings summary::-webkit-details-marker,
+    .ai-settings summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .car-settings summary::after,
+    .ai-settings summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--text-muted);
+    }
+
+    .car-settings[open] summary::after,
+    .ai-settings[open] summary::after {
+      content: "−";
+    }
+
+    .car-settings-content,
+    .ai-settings-content {
+      padding-top: 14px;
+    }
+
+    .car-settings label,
+    .ai-settings label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px 8px 0;
+      min-width: 185px;
+      cursor: pointer;
+    }
+
+    .car-settings input[type="checkbox"],
+    .ai-settings input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent);
+    }
+
+    .car-add-form,
+    .ai-add-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .car-add-form input,
+    .ai-add-form input {
+      min-width: 190px;
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    /* Unterwegs-Karten */
+    .travel-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .travel-card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border-subtle);
+      border-top-color: var(--border-highlight);
+      border-radius: 18px;
+      background: var(--surface-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      box-shadow: var(--shadow-card);
+    }
+
+    .travel-card h3 {
+      margin-bottom: 6px;
+      font-size: 1.1rem;
+      font-weight: 650;
+    }
+
+    .travel-card p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .travel-card input,
+    .travel-card select {
+      width: 100%;
+      min-width: 0;
+      margin-bottom: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      color: var(--text-main);
+      background: var(--surface-input);
+      font-size: 0.96rem;
+    }
+
+    .travel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .travel-actions button,
+    .travel-card button {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .quiz-feedback,
+    .weather-result {
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .wishlist {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 12px 0 0;
+      list-style: none;
+    }
+
+    .wishlist li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .wishlist li button {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .forecast-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .forecast-day {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+    }
+
+    .travel-credit {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    /* ==================== IFRAME VIEWER ==================== */
     #viewer-container {
       position: fixed;
       inset: 0;
@@ -225,7 +1033,6 @@
       background: #fff;
     }
 
-    /* Schwebende Zurück-Steuerung im Iframe */
     #floating-controls {
       position: fixed;
       top: 14px;
@@ -233,7 +1040,7 @@
       z-index: 9999;
       display: flex;
       gap: 8px;
-      opacity: 0.88;
+      opacity: 0.92;
       transition: opacity 0.2s;
     }
 
@@ -242,22 +1049,25 @@
     }
 
     .float-btn {
-      background-color: rgba(20, 22, 27, 0.9);
+      background: rgba(14, 17, 26, 0.88);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 11px 16px;
+      border-radius: 13px;
+      font-size: 0.95rem;
       font-weight: 600;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
-    /* Modal-Fenster */
+    /* ==================== MODALS ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(5, 7, 12, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 10000;
       display: none;
       align-items: center;
@@ -270,31 +1080,33 @@
     }
 
     .modal {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px;
       width: 100%;
-      max-width: 540px;
+      max-width: 550px;
       max-height: 90vh;
       overflow-y: auto;
+      box-shadow: var(--shadow-modal);
     }
 
     .modal h2 {
-      margin-bottom: 18px;
-      font-size: 1.3rem;
+      margin-bottom: 16px;
+      font-size: 1.28rem;
+      font-weight: 650;
     }
 
     .modal-section {
       padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #17181c;
-      margin-bottom: 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--surface-card);
+      margin-bottom: 14px;
     }
 
     .modal-section h3 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-bottom: 10px;
     }
 
@@ -309,7 +1121,8 @@
     .form-group label {
       display: block;
       margin-bottom: 6px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 500;
       color: var(--text-muted);
     }
 
@@ -317,12 +1130,12 @@
     .form-group select,
     .form-group textarea {
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #121316;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-input);
       color: var(--text-main);
-      font-size: 1rem;
+      font-size: 0.96rem;
     }
 
     .inline-row {
@@ -331,39 +1144,28 @@
       align-items: center;
     }
 
-    .inline-row input {
-      flex: 1;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 600;
-    }
-
     .hint-text {
       font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 6px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .feedback-box {
       margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.88rem;
       display: none;
       line-height: 1.4;
     }
 
-    .feedback-box.show {
-      display: block;
-    }
-
+    .feedback-box.show { display: block; }
     .feedback-box.ok {
       background: rgba(46, 160, 67, 0.16);
       border: 1px solid rgba(46, 160, 67, 0.45);
-      color: #7ee787;
+      color: #56d364;
     }
-
     .feedback-box.err {
       background: rgba(217, 56, 58, 0.16);
       border: 1px solid rgba(217, 56, 58, 0.45);
@@ -375,249 +1177,264 @@
       justify-content: flex-end;
       gap: 10px;
       margin-top: 18px;
+      flex-wrap: wrap;
     }
-    /* Fullify-inspirierte Launcher-Ansicht */
-    body {
-      --text-main: #f7f8fb;
-      --text-muted: #c1c6d0;
-      background: #10131d;
-      background-image: radial-gradient(ellipse at 18% 12%, rgba(80, 110, 255, .35), transparent 42%),
-                        radial-gradient(ellipse at 82% 78%, rgba(181, 75, 255, .28), transparent 38%),
-                        linear-gradient(135deg, #10131d, #171b2c 55%, #10131d);
-      background-attachment: fixed;
-      transition: background .35s ease, color .25s ease;
-    }
-    body[data-theme="tide"] { background-image: radial-gradient(ellipse at 20% 20%, rgba(0, 194, 212, .35), transparent 45%), radial-gradient(ellipse at 85% 80%, rgba(32, 99, 210, .4), transparent 42%), linear-gradient(135deg,#07141c,#102b3b 60%,#10131d); }
-    body[data-theme="bloom"] { background-image: radial-gradient(ellipse at 15% 15%, rgba(255, 91, 145, .35), transparent 43%), radial-gradient(ellipse at 82% 78%, rgba(255, 177, 80, .25), transparent 40%), linear-gradient(135deg,#1b101a,#302033 60%,#11131c); }
-    body[data-theme="prism"] { background-image: radial-gradient(ellipse at 15% 18%, rgba(89, 95, 255, .4), transparent 42%), radial-gradient(ellipse at 80% 75%, rgba(0, 218, 183, .28), transparent 40%), linear-gradient(135deg,#111323,#1b1b38 55%,#11131c); }
-    body[data-theme="mono"] { background-image: radial-gradient(ellipse at 75% 15%, rgba(255,255,255,.12), transparent 40%), linear-gradient(135deg,#101113,#25272b 60%,#111214); }
-    body.light-mode { --text-main:#171a22; --text-muted:#414957; --border:rgba(255,255,255,.65); --card-bg:rgba(255,255,255,.62); --card-hover:rgba(255,255,255,.82); background-image:radial-gradient(ellipse at 18% 12%,rgba(106,152,255,.45),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(255,161,205,.36),transparent 38%),linear-gradient(135deg,#e8f1ff,#f7eafd 55%,#eff6ff); }
-    body.light-mode[data-theme="prism"] { background-image:radial-gradient(ellipse at 15% 18%,rgba(89,95,255,.3),transparent 42%),radial-gradient(ellipse at 80% 75%,rgba(0,190,170,.24),transparent 40%),linear-gradient(135deg,#e9eaff,#f1efff 55%,#e9f8f6); }
-    body.light-mode[data-theme="tide"] { background-image:radial-gradient(ellipse at 20% 20%,rgba(0,160,180,.28),transparent 45%),radial-gradient(ellipse at 85% 80%,rgba(32,99,210,.26),transparent 42%),linear-gradient(135deg,#e4f7fa,#e7f2ff 60%,#effcff); }
-    body.light-mode[data-theme="bloom"] { background-image:radial-gradient(ellipse at 15% 15%,rgba(255,91,145,.27),transparent 43%),radial-gradient(ellipse at 82% 78%,rgba(255,177,80,.23),transparent 40%),linear-gradient(135deg,#fff0f5,#fff4e9 60%,#fff8f1); }
-    body.light-mode[data-theme="mono"] { background-image:radial-gradient(ellipse at 75% 15%,rgba(255,255,255,.75),transparent 40%),linear-gradient(135deg,#e7e8eb,#f5f5f6 60%,#e5e6e8); }
-    body.light-mode[data-theme="prism"] { background-image:radial-gradient(ellipse at 15% 18%,rgba(84,91,255,.46),transparent 42%),radial-gradient(ellipse at 80% 75%,rgba(0,177,154,.38),transparent 40%),linear-gradient(135deg,#d9dcff,#e5ddff 55%,#d6f2ec); }
-    body.light-mode[data-theme="tide"] { background-image:radial-gradient(ellipse at 20% 20%,rgba(0,151,171,.46),transparent 45%),radial-gradient(ellipse at 85% 80%,rgba(32,99,210,.4),transparent 42%),linear-gradient(135deg,#c8f0f3,#d5e8ff 60%,#d2f3f5); }
-    body.light-mode[data-theme="bloom"] { background-image:radial-gradient(ellipse at 15% 15%,rgba(255,69,132,.42),transparent 43%),radial-gradient(ellipse at 82% 78%,rgba(255,157,48,.36),transparent 40%),linear-gradient(135deg,#ffe0eb,#ffe9d0 60%,#ffedf1); }
-    body.light-mode[data-theme="mono"] { background-image:radial-gradient(ellipse at 75% 15%,rgba(255,255,255,.8),transparent 40%),linear-gradient(135deg,#d8dbe2,#f0f1f5 60%,#d6dae2); }
-    body.light-mode header { background:rgba(255,255,255,.48); }
-    body.light-mode .modal-section { background:rgba(255,255,255,.42); }
-    body.light-mode .tile { border-color:rgba(40,52,72,.25); box-shadow:0 12px 30px rgba(28,38,64,.12); }
-    body.light-mode[data-theme="prism"] .tile { background:rgba(113,119,255,.19); border-color:rgba(75,78,190,.28); }
-    body.light-mode[data-theme="tide"] .tile { background:rgba(41,174,185,.2); border-color:rgba(26,116,137,.3); }
-    body.light-mode[data-theme="bloom"] .tile { background:rgba(255,112,159,.18); border-color:rgba(183,64,111,.28); }
-    body.light-mode[data-theme="mono"] .tile { background:rgba(132,142,160,.17); border-color:rgba(68,76,91,.25); }
-    body.light-mode .tile:hover { border-color:rgba(40,52,72,.48); background:rgba(255,255,255,.82); }
-    body.light-mode .tile-icon { background:rgba(255,255,255,.72); }
-    body.light-mode .tile-badge { color:#263246; background:#dfe5ee; }
-    body.light-mode .tile-badge.iframe-mode { color:#174ea6; background:#d6e5ff; }
-    body.light-mode .toolbar button, body.light-mode .theme-picker button, body.light-mode .launcher-tools button { color:#202938; background:rgba(255,255,255,.78); border-color:rgba(40,52,72,.3); }
-    body.light-mode .theme-picker button[aria-pressed="true"] { border-color:#243b63; box-shadow:0 0 0 1px rgba(36,59,99,.35); }
-    header { position:sticky; top:0; z-index:20; display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,auto) minmax(0,1fr); align-items:center; background:rgba(14,16,24,.58); backdrop-filter:blur(18px); border-color:rgba(255,255,255,.12); }
-    header .title-area { justify-self:start; }
-    header .clock-panel { justify-self:center; width:auto; padding:0 14px; }
-    header .clock-panel { display:flex; align-items:center; justify-content:center; gap:18px; }
-    .clock-stack { text-align:center; }
-    header .clock-time { font-size:clamp(2rem,3.2vw,2.8rem); }
-    header .clock-date { margin-top:2px; font-size:.82rem; }
-    .weather-block { display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .weather-widget { min-width:90px; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 11px; border:1px solid rgba(255,255,255,.16); border-radius:12px; color:var(--text-main); background:rgba(255,255,255,.09); cursor:pointer; }
-    .weather-widget:hover { background:rgba(255,255,255,.16); }
-    .weather-widget:disabled { opacity:.7; cursor:wait; }
-    .weather-symbol { font-size:1.55rem; line-height:1; }
-    .weather-copy { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
-    .weather-temp { font-size:1rem; line-height:1; font-weight:700; }
-    .weather-description { max-width:142px; overflow:hidden; color:var(--text-muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
-    .weather-credit { color:var(--text-muted); font-size:.6rem; text-decoration:none; }
-    .weather-credit:hover { text-decoration:underline; }
-    body.light-mode .weather-widget { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
-    body.light-mode .weather-widget:hover { background:rgba(255,255,255,.9); }
-    .travel-launch { display:flex; align-items:center; gap:10px; margin:0 auto 16px; padding:10px 17px; border:1px solid rgba(255,255,255,.2); border-radius:12px; color:var(--text-main); background:rgba(255,255,255,.1); cursor:pointer; font-weight:650; }
-    .main-actions { display:flex; justify-content:center; align-items:center; gap:12px; margin:0 auto 16px; }
-    .main-actions .travel-launch { margin:0; }
-    .tesla-car-launch { }
-    .ai-launch { }
-    .ai-page { position:fixed; inset:0; z-index:8601; overflow-y:auto; padding:clamp(16px,3vw,34px); background:#10131d; background-image:inherit; background-attachment:fixed; color:var(--text-main); }
-    .ai-page[hidden] { display:none; }
-    .ai-inner { max-width:1100px; margin:0 auto; }
-    .ai-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
-    .ai-topbar p { margin-top:5px; color:var(--text-muted); }
-    .ai-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; }
-    .ai-app { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; border:1px solid rgba(255,255,255,.2); border-radius:20px; color:var(--text-main); text-decoration:none; background:rgba(255,255,255,.11); backdrop-filter:blur(var(--glass-blur,18px)); box-shadow:0 12px 30px rgba(0,0,0,.15); transition:transform .15s,background .15s; }
-    .ai-app:hover { transform:translateY(-3px); background:rgba(255,255,255,.19); }
-    .ai-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:18px; background:rgba(255,255,255,.14); font-size:2rem; }
-    .ai-settings { margin-top:24px; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:18px; background:rgba(255,255,255,.08); }
-    .ai-settings summary { cursor:pointer; font-weight:650; list-style:none; }
-    .ai-settings-content { padding-top:14px; }
-    .ai-settings label { display:flex; align-items:center; gap:10px; padding:9px 0; }
-    .ai-settings input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); }
-    .ai-add-form { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-    .ai-add-form input { min-width:180px; flex:1; padding:11px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,.2); color:var(--text-main); }
-    .car-page { position:fixed; inset:0; z-index:8600; overflow-y:auto; padding:clamp(16px,3vw,34px); background:#10131d; background-image:inherit; background-attachment:fixed; color:var(--text-main); }
-    .car-page[hidden] { display:none; }
-    .car-inner { max-width:1100px; margin:0 auto; }
-    .car-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
-    .car-topbar p { margin-top:5px; color:var(--text-muted); }
-    .car-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; }
-    .car-app { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; border:1px solid rgba(255,255,255,.2); border-radius:20px; color:var(--text-main); text-decoration:none; background:rgba(255,255,255,.11); backdrop-filter:blur(var(--glass-blur,18px)); box-shadow:0 12px 30px rgba(0,0,0,.15); transition:transform .15s,background .15s; }
-    .car-app:hover { transform:translateY(-3px); background:rgba(255,255,255,.19); }
-    .car-app[hidden] { display:none; }
-    .car-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:18px; background:rgba(255,255,255,.14); font-size:2rem; }
-    .car-app strong { font-size:1.04rem; }
-    .car-settings { margin-top:24px; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:18px; background:rgba(255,255,255,.08); }
-    .car-settings h3 { margin-bottom:12px; }
-    .car-settings summary { cursor:pointer; font-weight:650; list-style:none; }
-    .car-settings summary::-webkit-details-marker { display:none; }
-    .car-settings summary::after { content:"＋"; float:right; color:var(--text-muted); }
-    .car-settings[open] summary::after { content:"−"; }
-    .car-settings-content { padding-top:14px; }
-    .car-settings label { display:flex; align-items:center; gap:10px; padding:9px 0; color:var(--text-main); }
-    .car-settings input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); }
-    .car-add-form { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
-    .car-add-form input { min-width:180px; flex:1; padding:11px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,.2); color:var(--text-main); }
-    @media(max-width:600px){.main-actions{flex-wrap:wrap}.car-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.car-topbar{align-items:flex-start}}
-    .sos-launch { display:flex; align-items:center; gap:7px; padding:10px 15px; border:1px solid rgba(239,68,68,.55); border-radius:12px; color:var(--text-main); background:rgba(255,255,255,.09); cursor:pointer; font-weight:600; }
-    .sos-launch::before { content:""; width:7px; height:7px; border-radius:50%; background:#d98289; }
-    .sos-launch:hover { background:rgba(255,255,255,.16); border-color:rgba(239,68,68,.8); }
-    body.light-mode .sos-launch { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(220,38,38,.55); }
-    body.light-mode .sos-launch:hover { background:rgba(255,255,255,.9); border-color:rgba(220,38,38,.8); }
-    .sos-modal { max-width:560px; }
-    .sos-modal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-    .sos-modal-header h2 { margin:0; }
-    .sos-notice { margin-bottom:16px; padding:12px 14px; border-radius:10px; color:#fff; background:#922632; line-height:1.45; font-weight:650; }
-    .sos-links { display:grid; gap:9px; }
-    .sos-link { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 15px; border:1px solid var(--border); border-radius:11px; color:var(--text-main); background:rgba(255,255,255,.08); text-decoration:none; }
-    .sos-link:hover { background:rgba(255,255,255,.16); }
-    .sos-link.emergency { color:#fff; background:#a72b38; border-color:#d35762; font-weight:750; }
-    .sos-link.emergency:hover { background:#bd3442; }
-    .sos-link small { color:inherit; opacity:.82; text-align:right; }
-    .sos-note { margin-top:14px; color:var(--text-muted); font-size:.84rem; line-height:1.45; }
-    .sos-location { margin-top:14px; padding:13px; border:1px solid var(--border); border-radius:11px; background:rgba(255,255,255,.07); }
-    .sos-location h3 { margin:0 0 6px; font-size:1rem; }
-    .sos-location p { margin:0 0 10px; color:var(--text-muted); font-size:.82rem; line-height:1.4; }
-    .sos-location-result { display:grid; gap:8px; margin-top:10px; }
-    .sos-location-result[hidden] { display:none; }
-    .sos-location-result textarea { width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; color:var(--text-main); background:rgba(0,0,0,.12); resize:vertical; }
-    .sos-location-actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .sos-location-actions a { display:inline-flex; align-items:center; padding:8px 11px; border:1px solid var(--border); border-radius:9px; color:var(--text-main); background:rgba(255,255,255,.08); text-decoration:none; }
-    .sos-checklist { margin-top:12px; padding:0 12px; border:1px solid var(--border); border-radius:10px; }
-    .sos-checklist summary { padding:11px 0; cursor:pointer; font-weight:650; }
-    .sos-checklist ul { margin:0 0 12px; padding-left:20px; color:var(--text-muted); line-height:1.5; font-size:.9rem; }
-    .tesla-europe { margin-top:16px; padding-top:12px; border-top:1px solid var(--border); }
-    .tesla-europe summary { cursor:pointer; font-weight:650; padding:7px 0; }
-    .tesla-europe-list { display:grid; gap:5px; max-height:38vh; overflow-y:auto; margin:8px 0 0; padding:0; list-style:none; }
-    .tesla-europe-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 9px; border-radius:8px; background:rgba(255,255,255,.07); font-size:.86rem; }
-    .tesla-europe-list a { color:inherit; text-align:right; text-decoration:none; white-space:nowrap; }
-    .tesla-europe-list a:hover { text-decoration:underline; }
-    body.light-mode .sos-link:not(.emergency) { color:#202938; background:rgba(255,255,255,.8); border-color:rgba(40,52,72,.25); }
-    body.light-mode .sos-link:not(.emergency):hover { background:#fff; }
-    .travel-launch:hover { background:rgba(255,255,255,.18); }
-    body.light-mode .travel-launch { color:#202938; background:rgba(255,255,255,.78); border-color:rgba(40,52,72,.25); }
-    .travel-page { position:fixed; inset:0; z-index:8500; overflow-y:auto; padding:clamp(16px,3vw,34px); background:var(--bg-color); background-image:inherit; background-attachment:fixed; color:var(--text-main); }
-    .travel-page[hidden] { display:none; }
-    .travel-page-inner { max-width:1100px; margin:0 auto; }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    .travel-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
-    .travel-topbar h2 { font-size:clamp(1.5rem,3vw,2.1rem); }
-    .travel-topbar p { margin-top:4px; color:var(--text-muted); }
-    .travel-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .travel-card { min-width:0; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:16px; background:rgba(255,255,255,.1); backdrop-filter:blur(var(--glass-blur,14px)); box-shadow:0 12px 30px rgba(0,0,0,.12); }
-    .travel-card h3 { margin-bottom:8px; font-size:1.08rem; }
-    .travel-card p { color:var(--text-muted); font-size:.9rem; line-height:1.45; margin-bottom:12px; }
-    .travel-card input, .travel-card select { width:100%; min-width:0; margin-bottom:10px; padding:11px 12px; border:1px solid rgba(255,255,255,.2); border-radius:10px; color:var(--text-main); background:rgba(10,13,22,.3); font-size:1rem; }
-    .travel-actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .travel-actions button, .travel-card button { padding:9px 12px; font-size:.88rem; }
-    body.light-mode .travel-card { border-color:rgba(40,52,72,.22); background:rgba(255,255,255,.58); }
-    body.light-mode .travel-card input, body.light-mode .travel-card select { color:#202938; background:rgba(255,255,255,.8); border-color:rgba(40,52,72,.25); }
-    .quiz-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
-    .quiz-feedback, .weather-result { min-height:1.4em; margin:10px 0 0; font-weight:600; }
-    .wishlist { display:grid; gap:7px; padding:0; margin:12px 0 0; list-style:none; }
-    .wishlist li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,.1); }
-    .wishlist li button { padding:5px 8px; }
-    .forecast-list { display:grid; gap:7px; margin-top:10px; }
-    .forecast-day { display:flex; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,.1); }
-    .travel-credit { display:inline-block; margin-top:10px; color:var(--text-muted); font-size:.72rem; }
-    @media (max-width:700px) { .travel-card-grid { grid-template-columns:1fr; } .travel-topbar { align-items:flex-start; } .travel-topbar .travel-back { flex:none; } .quiz-options { grid-template-columns:1fr; } }
-    header .toolbar { justify-self:end; }
-    header .toolbar button.primary { color:var(--text-main); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); box-shadow:0 8px 24px rgba(0,0,0,.12); }
-    header .toolbar button.primary:hover { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.3); }
-    body.light-mode header .toolbar button.primary { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
-    body.light-mode header .toolbar button.primary:hover { background:rgba(255,255,255,.9); }
-    header .toolbar button.primary.edit-confirm { color:#fff; background:rgba(35,158,80,.92); border-color:rgba(72,210,120,.8); box-shadow:0 0 0 1px rgba(72,210,120,.22),0 6px 18px rgba(26,140,68,.22); }
-    header .toolbar button.primary.edit-confirm:hover { background:rgba(29,133,67,.98); border-color:#6be095; }
-    body.light-mode header .toolbar button.primary.edit-confirm { color:#fff; background:rgba(35,158,80,.92); border-color:rgba(26,125,61,.65); }
-    .settings-button { min-width:46px; justify-content:center; padding:10px 12px; color:var(--text-main); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); font-size:1.15rem; }
-    .settings-button:hover, .settings-button[aria-expanded="true"] { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
-    body.light-mode .settings-button { color:#202938; background:rgba(255,255,255,.72); border-color:rgba(40,52,72,.25); }
-    .settings-panel { position:absolute; top:calc(100% + 10px); right:18px; z-index:50; width:min(680px,calc(100vw - 36px)); padding:12px; border:1px solid rgba(255,255,255,.2); border-radius:16px; background:rgba(20,23,36,.76); backdrop-filter:blur(22px); box-shadow:0 18px 48px rgba(0,0,0,.3); }
-    .settings-panel[hidden] { display:none; }
-    .settings-panel .control-groups { max-width:none; width:100%; margin:0; padding:0; flex-direction:column; gap:8px; }
-    .settings-panel .control-group { min-width:0; width:100%; }
-    .settings-panel .control-group-content > .toolbar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); flex-wrap:nowrap; width:100%; gap:8px; }
-    .settings-panel .control-group-content > .toolbar button { min-width:0; justify-content:center; padding:9px 6px; font-size:.88rem; white-space:nowrap; }
-    body.light-mode .settings-panel { background:rgba(246,248,255,.78); border-color:rgba(40,52,72,.2); }
-    main { padding-top:24px; }
-    .tile { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.16); backdrop-filter:blur(var(--glass-blur, 14px)); box-shadow:0 12px 36px rgba(0,0,0,.14); transition:transform .22s ease, background .22s ease, border-color .22s ease; }
-    .tile:hover { transform:translateY(-5px); background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.32); }
-    body.no-glass .tile, body.no-glass header { backdrop-filter:none; }
-    .launcher-tools { max-width:1600px; width:100%; margin:0 auto; padding:24px 28px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; }
-    .control-groups { max-width:1600px; width:100%; margin:0 auto; padding:4px 28px 18px; display:flex; justify-content:center; gap:12px; }
-    .control-group { min-width:220px; border:1px solid rgba(255,255,255,.2); border-radius:12px; background:rgba(15,18,28,.26); backdrop-filter:blur(12px); }
-    .control-group summary { padding:10px 14px; cursor:pointer; font-size:.92rem; font-weight:600; color:var(--text-main); }
-    .control-group[open] summary { border-bottom:1px solid rgba(255,255,255,.14); }
-    .control-group-content { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:10px; }
-    .control-group-content .toolbar { justify-content:center; }
-    body.light-mode .control-group { background:rgba(255,255,255,.66); border-color:rgba(40,52,72,.25); }
-    body.light-mode .control-group[open] summary { border-color:rgba(40,52,72,.18); }
-    .grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
-    .tile { min-height:113px; padding:16px 12px 14px; border-radius:12px; }
-    .tile-icon { width:39px; height:39px; margin-bottom:9px; border-radius:10px; }
-    .tile-icon img { width:26px; height:26px; }
-    .tile-title { font-size:.88rem; margin-bottom:4px; }
-    .tile-badge { font-size:.6rem; }
-    .clock-panel { max-width:1600px; width:100%; margin:0 auto; padding:20px 28px 8px; text-align:center; }
-    .clock-time { font-size:clamp(3rem, 7vw, 5rem); line-height:1; font-weight:300; letter-spacing:-.055em; font-variant-numeric:tabular-nums; text-shadow:0 6px 36px rgba(0,0,0,.24); }
-    .clock-date { margin-top:6px; color:var(--text-muted); font-size:clamp(.9rem, 1.8vw, 1.05rem); font-weight:600; text-transform:capitalize; }
-    .launcher-tools input { flex:1 1 220px; min-width:180px; padding:12px 15px; border:1px solid rgba(255,255,255,.2); border-radius:12px; color:var(--text-main); background:rgba(15,18,28,.32); font-size:1rem; outline:none; }
-    .launcher-tools input::placeholder { color:var(--text-muted); }
-    .theme-picker { display:flex; flex-wrap:wrap; gap:7px; }
-    .theme-picker button, .launcher-tools button { padding:9px 13px; font-size:.9rem; background:rgba(20,22,32,.34); border-color:rgba(255,255,255,.18); }
-    .theme-picker button[aria-pressed="true"] { border-color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.5); }
-    .tile-icon { background:rgba(255,255,255,.13); }
-    @media (max-width:700px) { header { padding:12px 16px; grid-template-columns:minmax(0,1fr) auto; gap:8px; } header .clock-panel { grid-column:1 / -1; grid-row:2; justify-self:center; padding:4px 0; gap:10px; } header .clock-time { font-size:2.2rem; } header .clock-date { font-size:.78rem; } .weather-widget { min-width:72px; padding:7px 8px; gap:5px; } .weather-symbol { font-size:1.3rem; } .weather-temp { font-size:.9rem; } .weather-description { max-width:105px; font-size:.62rem; } .weather-credit { font-size:.55rem; } header .toolbar { grid-column:2; grid-row:1; width:auto; gap:6px; } header .toolbar button { flex:none; padding:9px 11px; font-size:.82rem; } .settings-button { min-width:40px; padding:8px 10px !important; font-size:1rem !important; } .settings-panel { top:calc(100% + 8px); right:10px; width:min(460px,calc(100vw - 20px)); } main,.launcher-tools { padding-left:16px; padding-right:16px; } .control-groups { padding-left:16px; padding-right:16px; flex-direction:column; } .control-group { width:100%; } .grid { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px; } .tile { min-height:104px; } }
-    @media (max-width:700px) { .clock-panel { padding:16px 16px 6px; } .clock-time { font-size:clamp(2.8rem, 13vw, 4rem); } }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
 
+    /* SOS Modal */
+    .sos-modal { max-width: 560px; }
+    .sos-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .sos-modal-header h2 { margin: 0; }
+
+    .sos-links {
+      display: grid;
+      gap: 9px;
+    }
+
+    .sos-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      color: var(--text-main);
+      background: var(--surface-card);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .sos-link:hover {
+      background: var(--surface-card-hover);
+    }
+
+    .sos-link.emergency {
+      color: #fff;
+      background: linear-gradient(135deg, #b82938, #921d2a);
+      border-color: rgba(255, 130, 145, 0.45);
+      font-weight: 700;
+    }
+
+    .sos-link.emergency:hover {
+      background: linear-gradient(135deg, #cc2e3f, #a32130);
+    }
+
+    .sos-note {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .sos-location {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      background: var(--surface-card);
+    }
+
+    .sos-location h3 { margin: 0 0 6px; font-size: 0.98rem; }
+    .sos-location p { margin: 0 0 10px; color: var(--text-muted); font-size: 0.82rem; line-height: 1.4; }
+
+    .sos-location-result { display: grid; gap: 8px; margin-top: 10px; }
+    .sos-location-result[hidden] { display: none; }
+    .sos-location-result textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      color: var(--text-main);
+      background: var(--surface-input);
+      resize: vertical;
+    }
+
+    .sos-location-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sos-location-actions a {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-main);
+      background: var(--surface-card);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+
+    .sos-checklist,
+    .tesla-europe {
+      margin-top: 12px;
+      padding: 0 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--surface-card);
+    }
+
+    .sos-checklist summary,
+    .tesla-europe summary {
+      padding: 12px 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .sos-checklist ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-size: 0.88rem;
+    }
+
+    .tesla-europe-list {
+      display: grid;
+      gap: 6px;
+      max-height: 36vh;
+      overflow-y: auto;
+      margin: 4px 0 10px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tesla-europe-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.85rem;
+    }
+
+    .tesla-europe-list a {
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .tesla-europe-list a:hover { text-decoration: underline; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 760px) {
+      header {
+        padding: 12px 16px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      header .clock-panel {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        padding: 4px 0;
+        gap: 12px;
+      }
+
+      header .toolbar {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .settings-panel {
+        right: 16px;
+      }
+
+      .settings-panel .control-group-content > .toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      main {
+        padding: 16px 16px 28px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+        gap: 12px;
+      }
+
+      .tile {
+        min-height: 116px;
+        padding: 16px 10px 14px;
+      }
+
+      .travel-card-grid,
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+
+      .car-grid,
+      .ai-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="title-area">
-      <h1>Tesla Cockpit Launcher</h1>
-      <span id="status-info">Bereit</span>
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <path d="M4 5h16M12 5v15M7 9l5 3 5-3" />
+        </svg>
+      </div>
+      <div class="title-copy">
+        <h1>Tesla Cockpit</h1>
+        <span id="status-info">Bereit</span>
+      </div>
     </div>
-    <section class="clock-panel" aria-label="Uhrzeit und Datum">
+
+    <section class="clock-panel" aria-label="Uhrzeit, Datum und Wetter">
       <div class="weather-block">
         <button id="weather-widget" class="weather-widget" type="button" onclick="loadLocalWeather()" title="Wetter für deinen Standort laden">
           <span id="weather-symbol" class="weather-symbol" aria-hidden="true">⌖</span>
-          <span class="weather-copy"><span id="weather-temp" class="weather-temp">Wetter</span><span id="weather-description" class="weather-description">Standort laden</span></span>
+          <span class="weather-copy">
+            <span id="weather-temp" class="weather-temp">Wetter</span>
+            <span id="weather-description" class="weather-description">Standort laden</span>
+          </span>
         </button>
-        <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Wetterdaten: Open-Meteo</a>
+        <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
       </div>
       <div class="clock-stack">
         <time id="local-time" class="clock-time" aria-live="off"></time>
         <div id="local-date" class="clock-date"></div>
       </div>
     </section>
+
     <div class="toolbar">
-      <button class="primary" onclick="enterTeslaFullscreen()" aria-label="Vollbild öffnen" title="Vollbild öffnen">⛶</button>
-      <button id="settings-button" class="settings-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen" aria-expanded="false" aria-controls="settings-panel" onclick="toggleSettings()">⚙</button>
+      <button class="primary" onclick="enterTeslaFullscreen()" aria-label="Vollbild öffnen" title="Vollbild öffnen">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+      </button>
+      <button id="settings-button" class="settings-button" type="button" aria-label="Einstellungen öffnen" title="Einstellungen" aria-expanded="false" aria-controls="settings-panel" onclick="toggleSettings()">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
     </div>
+
     <div id="settings-panel" class="settings-panel" hidden>
       <section class="control-groups" aria-label="Launcher-Einstellungen">
-        <details class="control-group">
-          <summary>Darstellung</summary>
+        <details class="control-group" open>
+          <summary>Darstellung &amp; Ambiente</summary>
           <div class="control-group-content">
             <div class="theme-picker" aria-label="Hintergrund auswählen">
               <button type="button" data-theme-choice="prism" aria-pressed="true" onclick="setTheme('prism')">Prism</button>
@@ -629,7 +1446,7 @@
             <button type="button" id="blur-toggle" onclick="toggleGlass()">Blur: Mittel</button>
           </div>
         </details>
-        <details class="control-group">
+        <details class="control-group" open>
           <summary>Kacheln &amp; Sicherung</summary>
           <div class="control-group-content">
             <div class="toolbar">
@@ -646,18 +1463,45 @@
 
   <main>
     <div class="main-actions">
-      <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">SOS</button>
-      <button class="travel-launch" type="button" onclick="openTravelPage()"><span aria-hidden="true">🧭</span> Unterwegs</button>
-      <button class="travel-launch tesla-car-launch" type="button" onclick="openTeslaCar()"><span aria-hidden="true">🚘</span> Tesla CAR</button>
-      <button class="travel-launch ai-launch" type="button" onclick="openAiPage()"><span aria-hidden="true">✦</span> KI Seiten</button>
+      <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">
+        <span class="sos-dot" aria-hidden="true"></span>
+        <span>SOS</span>
+      </button>
+      <button class="travel-launch" type="button" onclick="openTravelPage()">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+        <span>Unterwegs</span>
+      </button>
+      <button class="travel-launch tesla-car-launch" type="button" onclick="openTeslaCar()">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <path d="M5 17h14v-5l-2-5H7l-2 5v5z" />
+          <circle cx="7.5" cy="17" r="1.5" />
+          <circle cx="16.5" cy="17" r="1.5" />
+          <path d="M5 12h14" />
+        </svg>
+        <span>Tesla CAR</span>
+      </button>
+      <button class="travel-launch ai-launch" type="button" onclick="openAiPage()">
+        <svg class="ui-icon" viewBox="0 0 24 24">
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+        </svg>
+        <span>KI Seiten</span>
+      </button>
     </div>
+
     <div class="grid" id="tile-grid"></div>
   </main>
 
+  <!-- ==================== TESLA CAR SEITE ==================== -->
   <section id="tesla-car-page" class="car-page" aria-labelledby="tesla-car-title" hidden>
     <div class="car-inner">
       <div class="car-topbar">
-        <div><h2 id="tesla-car-title">🚘 Tesla CAR</h2><p>Deine Apps für unterwegs – direkt erreichbar vom Cockpit.</p></div>
+        <div>
+          <h2 id="tesla-car-title">Tesla CAR</h2>
+          <p>Deine Apps für unterwegs – direkt erreichbar vom Cockpit.</p>
+        </div>
         <button type="button" onclick="closeTeslaCar()">← Zurück</button>
       </div>
       <div class="car-grid" id="car-app-grid">
@@ -671,8 +1515,8 @@
         <a class="car-app" data-car-app="maps" href="https://maps.google.com/"><span class="car-icon">🗺️</span><strong>Google Maps</strong></a>
         <a class="car-app" data-car-app="supercharger" href="https://www.tesla.com/findus"><span class="car-icon">🔴</span><strong>Tesla Supercharger</strong></a>
         <a class="car-app" data-car-app="plugshare" href="https://www.plugshare.com/"><span class="car-icon">🔌</span><strong>PlugShare</strong></a>
-        <a class="car-app" data-car-app="abrp" href="https://abetterrouteplanner.com/"><span class="car-icon">🧭</span><strong>ABRP</strong></a>
-        <a class="car-app" data-car-app="goingelectric" href="https://www.goingelectric.de/stromtankstellen/"><span class="car-icon">⚡</span><strong>GoingElectric</strong></a>
+        <a class="car-app" data-car-app="abrp" href="https://abetterrouteplanner.com/"><span class="car-icon">🛣️</span><strong>ABRP</strong></a>
+        <a class="car-app" data-car-app="goingelectric" href="https://www.goingelectric.de/stromtankstellen/"><span class="car-icon">🔋</span><strong>GoingElectric</strong></a>
         <a class="car-app" data-car-app="evdatabase" href="https://ev-database.org/cheatsheet/charging-speed-charge-comparison"><span class="car-icon">📊</span><strong>EV Database</strong></a>
         <a class="car-app" data-car-app="teslamanual" href="https://www.tesla.com/ownersmanual/"><span class="car-icon">📖</span><strong>Tesla Handbuch</strong></a>
         <a class="car-app" data-car-app="teslasupport" href="https://www.tesla.com/de_de/support"><span class="car-icon">🛠️</span><strong>Tesla Support</strong></a>
@@ -681,31 +1525,56 @@
         <a class="car-app" data-car-app="teslafi" href="https://www.teslafi.com/"><span class="car-icon">📈</span><strong>TeslaFi</strong></a>
       </div>
       <details class="car-settings">
-        <summary id="car-settings-title">⚙️ Apps einrichten</summary>
+        <summary id="car-settings-title">Apps einrichten</summary>
         <div class="car-settings-content">
-        <p>Wähle, welche Apps auf der Tesla-CAR-Seite angezeigt werden.</p>
-        <div id="car-app-toggles"></div>
-        <form class="car-add-form" onsubmit="addCarApp(event)">
-          <input id="car-custom-name" type="text" placeholder="Name der App" maxlength="32" aria-label="Name der App" required />
-          <input id="car-custom-url" type="url" placeholder="https://…" aria-label="Webadresse der App" required />
-          <button type="submit">＋ App hinzufügen</button>
-        </form>
-        <p class="hint-text">Eigene Web-Apps werden lokal in diesem Browser gespeichert.</p>
-              </div>
+          <p class="hint-text" style="margin-bottom: 10px;">Wähle, welche Apps auf der Tesla-CAR-Seite angezeigt werden.</p>
+          <div id="car-app-toggles"></div>
+          <form class="car-add-form" onsubmit="addCarApp(event)">
+            <input id="car-custom-name" type="text" placeholder="Name der App" maxlength="32" aria-label="Name der App" required />
+            <input id="car-custom-url" type="url" placeholder="https://…" aria-label="Webadresse der App" required />
+            <button type="submit" class="primary">+ App hinzufügen</button>
+          </form>
+          <p class="hint-text">Eigene Web-Apps werden lokal in diesem Browser gespeichert.</p>
+        </div>
       </details>
     </div>
   </section>
+
+  <!-- ==================== KI SEITEN ==================== -->
   <section id="ai-page" class="ai-page" aria-labelledby="ai-title" hidden>
     <div class="ai-inner">
-      <div class="ai-topbar"><div><h2 id="ai-title">✦ KI Seiten</h2><p>Deine KI-Dienste – direkt erreichbar vom Cockpit.</p></div><button type="button" onclick="closeAiPage()">← Zurück</button></div>
+      <div class="ai-topbar">
+        <div>
+          <h2 id="ai-title">KI Seiten</h2>
+          <p>Deine KI-Dienste – direkt erreichbar vom Cockpit.</p>
+        </div>
+        <button type="button" onclick="closeAiPage()">← Zurück</button>
+      </div>
       <div class="ai-grid" id="ai-app-grid"></div>
-      <details class="ai-settings"><summary>⚙️ KI-Seiten einrichten</summary><div class="ai-settings-content"><p>Wähle die angezeigten Dienste oder füge eigene Seiten hinzu.</p><div id="ai-app-toggles"></div><form class="ai-add-form" onsubmit="addAiApp(event)"><input id="ai-custom-name" type="text" placeholder="Name der KI-Seite" maxlength="32" required><input id="ai-custom-url" type="url" placeholder="https://…" required><button type="submit">＋ Seite hinzufügen</button></form><p class="hint-text">Eigene Seiten werden lokal in diesem Browser gespeichert.</p></div></details>
+      <details class="ai-settings">
+        <summary>KI-Seiten einrichten</summary>
+        <div class="ai-settings-content">
+          <p class="hint-text" style="margin-bottom: 10px;">Wähle die angezeigten Dienste oder füge eigene Seiten hinzu.</p>
+          <div id="ai-app-toggles"></div>
+          <form class="ai-add-form" onsubmit="addAiApp(event)">
+            <input id="ai-custom-name" type="text" placeholder="Name der KI-Seite" maxlength="32" required />
+            <input id="ai-custom-url" type="url" placeholder="https://…" required />
+            <button type="submit" class="primary">+ Seite hinzufügen</button>
+          </form>
+          <p class="hint-text">Eigene Seiten werden lokal in diesem Browser gespeichert.</p>
+        </div>
+      </details>
     </div>
   </section>
+
+  <!-- ==================== UNTERWEGS SEITE ==================== -->
   <section id="travel-page" class="travel-page" aria-labelledby="travel-title" hidden>
     <div class="travel-page-inner">
       <div class="travel-topbar">
-        <div><h2 id="travel-title">🧭 Unterwegs</h2><p>Ideen und kleine Helfer für eure Reise</p></div>
+        <div>
+          <h2 id="travel-title" tabindex="-1">Unterwegs</h2>
+          <p>Ideen und kleine Helfer für eure Reise</p>
+        </div>
         <button class="travel-back" type="button" onclick="closeTravelPage()">← Zurück</button>
       </div>
       <div class="travel-card-grid">
@@ -737,7 +1606,12 @@
         <article class="travel-card">
           <h3>Reisequiz</h3>
           <p>Eine kurze Quizrunde für Fahrer und Beifahrer. Funktioniert offline.</p>
-          <div id="quiz-panel"><div id="quiz-question">Bereit für eine kleine Reiserunde?</div><div id="quiz-options" class="quiz-options"></div><div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div><button id="quiz-start" type="button" onclick="startTravelQuiz()">Quiz starten</button></div>
+          <div id="quiz-panel">
+            <div id="quiz-question">Bereit für eine kleine Reiserunde?</div>
+            <div id="quiz-options" class="quiz-options"></div>
+            <div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+            <button id="quiz-start" type="button" onclick="startTravelQuiz()">Quiz starten</button>
+          </div>
         </article>
         <article class="travel-card">
           <h3>Musik- und Podcast-Wunschliste</h3>
@@ -776,10 +1650,11 @@
     </div>
   </section>
 
+  <!-- ==================== SOS MODAL ==================== -->
   <div id="sos-modal" class="modal-backdrop" role="presentation" onclick="if(event.target === this) closeSosModal()">
     <section class="modal sos-modal" role="dialog" aria-modal="true" aria-labelledby="sos-title">
       <div class="sos-modal-header">
-        <h2 id="sos-title">🆘 SOS &amp; Hilfe</h2>
+        <h2 id="sos-title">SOS &amp; Pannenhilfe</h2>
         <button type="button" onclick="closeSosModal()" aria-label="SOS-Fenster schließen">✕</button>
       </div>
       <div class="sos-links">
@@ -789,10 +1664,10 @@
         <a class="sos-link" href="tel:+498920204000"><span>ADAC-Pannenhilfe · Inland</span><strong>089 20 20 4000</strong></a>
         <a class="sos-link" href="tel:+4930700149725"><span>Tesla-Pannenhilfe</span><strong>+49 30 700 149 725</strong></a>
       </div>
-      <p class="sos-note">Tesla-Pannenhilfe ist auch über die Tesla App erreichbar. Bei akuter Gefahr zuerst 112 oder 110 wählen; Pannenhilfe ist kein Rettungsdienst.</p>
+      <p class="sos-note">Tesla-Pannenhilfe ist auch über die Tesla App erreichbar. Bei akuter Gefahr zuerst 112 oder 110 wählen.</p>
       <section class="sos-location" aria-labelledby="sos-location-title">
         <h3 id="sos-location-title">Standort für den Notruf</h3>
-        <p>Nur nach Klick und Browserfreigabe. Die Koordinaten bleiben auf diesem Gerät, bis du sie kopierst oder die Karte öffnest.</p>
+        <p>Nur nach Klick und Browserfreigabe. Die Koordinaten bleiben lokal auf diesem Gerät.</p>
         <button id="sos-location-button" type="button" onclick="locateSosPosition()">Standort ermitteln</button>
         <div id="sos-location-result" class="sos-location-result" hidden>
           <label class="sr-only" for="sos-location-text">Standortkoordinaten</label>
@@ -809,9 +1684,9 @@
         <ul>
           <li>Warnblinkanlage einschalten und Warnweste anziehen.</li>
           <li>Mitfahrende auf der verkehrsabgewandten Seite aussteigen lassen.</li>
-          <li>Auf der Autobahn hinter der Leitplanke warten; die Fahrbahn nicht betreten oder überqueren.</li>
+          <li>Auf der Autobahn hinter der Leitplanke warten; Fahrbahn nicht betreten.</li>
           <li>Warndreieck nur aufstellen, wenn das gefahrlos möglich ist.</li>
-          <li>Bei Verletzten oder akuter Gefahr 112 rufen. Bei dringendem Polizeieinsatz 110.</li>
+          <li>Bei Verletzten oder akuter Gefahr 112 rufen.</li>
         </ul>
       </details>
       <details class="tesla-europe">
@@ -854,12 +1729,11 @@
           <li><strong>Türkei</strong><a href="tel:+902129222450">+90 (212) 922 24 50</a></li>
           <li><strong>Großbritannien</strong><a href="tel:+441628450660">+44 (0)1628 450 660</a></li>
         </ul>
-        <a class="travel-credit" href="https://www.tesla.com/de_de/roadside-assistance" target="_blank" rel="noopener noreferrer">Quelle: Tesla Pannenhilfe</a>
       </details>
     </section>
   </div>
 
-  <!-- Vollbild Iframe Overlay -->
+  <!-- ==================== VOLLBILD IFRAME VIEWER ==================== -->
   <div id="viewer-container">
     <div id="floating-controls">
       <button class="float-btn" onclick="closeIframe()">← Start</button>
@@ -869,7 +1743,7 @@
     <iframe id="viewer-frame" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"></iframe>
   </div>
 
-  <!-- Modal: Kachel hinzufügen / bearbeiten -->
+  <!-- ==================== MODAL: KACHEL HINZUFÜGEN / BEARBEITEN ==================== -->
   <div class="modal-backdrop" id="tile-modal">
     <div class="modal">
       <h2 id="modal-title">Neue Kachel anlegen</h2>
@@ -903,7 +1777,7 @@
     </div>
   </div>
 
-  <!-- Modal: Cloud Speichern & Laden -->
+  <!-- ==================== MODAL: BACKUP-CODE ==================== -->
   <div class="modal-backdrop" id="cloud-modal">
     <div class="modal">
       <h2>Backup-Code übertragen</h2>
@@ -913,11 +1787,11 @@
         <div class="form-group">
           <label for="cloud-current-id">Dein Backup-Code</label>
           <div class="inline-row">
-            <textarea id="cloud-current-id" rows="3" placeholder="Code wird beim Erstellen angezeigt" style="flex:1; text-transform:none; letter-spacing:normal; font-weight:400; resize:vertical;"></textarea>
+            <textarea id="cloud-current-id" rows="3" placeholder="Code wird beim Erstellen angezeigt" style="flex:1; resize:vertical;"></textarea>
             <button type="button" onclick="copyCloudId()">Kopieren</button>
           </div>
           <div class="hint-text">
-            Erstellt einen übertragbaren Code. Kopiere ihn und füge ihn auf dem anderen Gerät unter „Backup-Code laden“ ein. Es ist kein Server nötig.
+            Erstellt einen übertragbaren Code. Kopiere ihn und füge ihn auf dem anderen Gerät unter „Backup-Code laden“ ein.
           </div>
         </div>
         <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -931,7 +1805,7 @@
         <div class="form-group">
           <label for="cloud-restore-id">Backup-Code einfügen</label>
           <div class="inline-row">
-            <textarea id="cloud-restore-id" rows="3" placeholder="TCL1-…" style="flex:1; text-transform:none; letter-spacing:normal; font-weight:400; resize:vertical;"></textarea>
+            <textarea id="cloud-restore-id" rows="3" placeholder="TCL1-…" style="flex:1; resize:vertical;"></textarea>
             <button id="cloud-load-btn" class="primary" onclick="handleCloudLoad()">Code laden</button>
           </div>
           <div class="hint-text">
@@ -948,10 +1822,10 @@
     </div>
   </div>
 
-  <!-- Modal: Backup Export/Import -->
+  <!-- ==================== MODAL: JSON-BACKUP ==================== -->
   <div class="modal-backdrop" id="backup-modal">
     <div class="modal">
-      <h2>Kacheln sichern / wiederherstellen (Lokal / JSON)</h2>
+      <h2>Kacheln sichern / wiederherstellen (JSON)</h2>
       <div class="form-group">
         <label for="backup-json">Konfiguration (JSON)</label>
         <textarea id="backup-json" rows="7"></textarea>
@@ -968,8 +1842,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY   = "tesla_cockpit_tiles_v1";
-    const SYNC_ID_KEY   = "tesla_cockpit_sync_id_v1";
+    const STORAGE_KEY    = "tesla_cockpit_tiles_v1";
+    const SYNC_ID_KEY    = "tesla_cockpit_sync_id_v1";
+    const APPEARANCE_KEY = "tesla_cockpit_appearance_v1";
 
     const DEFAULT_TILES = [
       { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe" },
@@ -983,7 +1858,6 @@
     let tiles = [];
     let isEditMode = false;
     let currentIframeUrl = "";
-    const APPEARANCE_KEY = "tesla_cockpit_appearance_v1";
 
     function applyAppearance() {
       let saved = {};
@@ -992,30 +1866,52 @@
       document.body.dataset.theme = theme;
       document.body.classList.toggle("light-mode", saved.mode === "light");
       document.body.classList.toggle("no-glass", saved.blur === "off");
-      document.body.style.setProperty("--glass-blur", saved.blur === "high" ? "36px" : saved.blur === "medium" ? "18px" : saved.blur === "low" ? "8px" : "0px");
-      document.querySelectorAll("[data-theme-choice]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme)));
+      document.body.style.setProperty(
+        "--glass-blur",
+        saved.blur === "high" ? "32px" : saved.blur === "low" ? "8px" : saved.blur === "off" ? "0px" : "18px"
+      );
+      document.querySelectorAll("[data-theme-choice]").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === theme));
+      });
       document.getElementById("appearance-toggle").textContent = saved.mode === "light" ? "☾ Dunkel" : "☼ Hell";
-      document.getElementById("blur-toggle").textContent = `Blur: ${{off:"Aus",low:"Niedrig",high:"Hoch"}[saved.blur] || "Mittel"}`;
+      document.getElementById("blur-toggle").textContent = `Blur: ${{ off: "Aus", low: "Niedrig", high: "Hoch" }[saved.blur] || "Mittel"}`;
     }
-    function getAppearance() { try { return JSON.parse(localStorage.getItem(APPEARANCE_KEY) || "{}"); } catch { return {}; } }
-    function saveAppearance(update) { localStorage.setItem(APPEARANCE_KEY, JSON.stringify({...getAppearance(), ...update})); applyAppearance(); }
-    function setTheme(theme) { saveAppearance({theme}); }
-    function toggleAppearance() { saveAppearance({mode:getAppearance().mode === "light" ? "dark" : "light"}); }
-    function toggleGlass() { const levels = ["off", "low", "medium", "high"]; const current = getAppearance().blur || "medium"; saveAppearance({blur:levels[(levels.indexOf(current) + 1) % levels.length]}); }
+
+    function getAppearance() {
+      try { return JSON.parse(localStorage.getItem(APPEARANCE_KEY) || "{}"); } catch { return {}; }
+    }
+
+    function saveAppearance(update) {
+      localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ ...getAppearance(), ...update }));
+      applyAppearance();
+    }
+
+    function setTheme(theme) { saveAppearance({ theme }); }
+    function toggleAppearance() { saveAppearance({ mode: getAppearance().mode === "light" ? "dark" : "light" }); }
+    function toggleGlass() {
+      const levels = ["off", "low", "medium", "high"];
+      const current = getAppearance().blur || "medium";
+      saveAppearance({ blur: levels[(levels.indexOf(current) + 1) % levels.length] });
+    }
+
     function updateClock() {
       const now = new Date();
-      document.getElementById("local-time").textContent = new Intl.DateTimeFormat("de-DE", {hour:"2-digit", minute:"2-digit", hourCycle:"h23"}).format(now);
-      document.getElementById("local-date").textContent = new Intl.DateTimeFormat("de-DE", {weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(now);
+      document.getElementById("local-time").textContent = new Intl.DateTimeFormat("de-DE", {
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).format(now);
+      document.getElementById("local-date").textContent = new Intl.DateTimeFormat("de-DE", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }).format(now);
     }
 
     function weatherInfoForCode(code) {
       const conditions = {
-        0:["☀", "Klar"], 1:["🌤", "Überwiegend klar"], 2:["⛅", "Teilweise bewölkt"], 3:["☁", "Bewölkt"],
-        45:["🌫", "Nebel"], 48:["🌫", "Nebel"], 51:["🌦", "Leichter Nieselregen"], 53:["🌦", "Nieselregen"], 55:["🌧", "Starker Nieselregen"],
-        56:["🌧", "Gefrierender Nieselregen"], 57:["🌧", "Gefrierender Nieselregen"], 61:["🌧", "Leichter Regen"], 63:["🌧", "Regen"], 65:["🌧", "Starker Regen"],
-        66:["🌧", "Gefrierender Regen"], 67:["🌧", "Gefrierender Regen"], 71:["🌨", "Leichter Schneefall"], 73:["🌨", "Schneefall"], 75:["❄", "Starker Schneefall"],
-        77:["🌨", "Schneekörner"], 80:["🌦", "Regenschauer"], 81:["🌧", "Regenschauer"], 82:["🌧", "Starke Regenschauer"], 85:["🌨", "Schneeschauer"],
-        86:["🌨", "Starke Schneeschauer"], 95:["⛈", "Gewitter"], 96:["⛈", "Gewitter mit Hagel"], 99:["⛈", "Gewitter mit Hagel"]
+        0: ["☀", "Klar"], 1: ["🌤", "Überwiegend klar"], 2: ["⛅", "Teilweise bewölkt"], 3: ["☁", "Bewölkt"],
+        45: ["🌫", "Nebel"], 48: ["🌫", "Nebel"], 51: ["🌦", "Leichter Nieselregen"], 53: ["🌦", "Nieselregen"], 55: ["🌧", "Starker Nieselregen"],
+        56: ["🌧", "Gefrierender Nieselregen"], 57: ["🌧", "Gefrierender Nieselregen"], 61: ["🌧", "Leichter Regen"], 63: ["🌧", "Regen"], 65: ["🌧", "Starker Regen"],
+        66: ["🌧", "Gefrierender Regen"], 67: ["🌧", "Gefrierender Regen"], 71: ["🌨", "Leichter Schneefall"], 73: ["🌨", "Schneefall"], 75: ["❄", "Starker Schneefall"],
+        77: ["🌨", "Schneekörner"], 80: ["🌦", "Regenschauer"], 81: ["🌧", "Regenschauer"], 82: ["🌧", "Starke Regenschauer"], 85: ["🌨", "Schneeschauer"],
+        86: ["🌨", "Starke Schneeschauer"], 95: ["⛈", "Gewitter"], 96: ["⛈", "Gewitter mit Hagel"], 99: ["⛈", "Gewitter mit Hagel"]
       };
       return conditions[code] || ["🌡", "Wetter vor Ort"];
     }
@@ -1063,7 +1959,7 @@
         description.textContent = error.code === 1 ? "Standortfreigabe nötig" : "Standort nicht verfügbar";
         button.title = "Standortfreigabe im Browser erlauben und erneut klicken";
         button.disabled = false;
-      }, {enableHighAccuracy:false, maximumAge:900000, timeout:12000});
+      }, { enableHighAccuracy: false, maximumAge: 900000, timeout: 12000 });
     }
 
     function toggleSettings() {
@@ -1082,13 +1978,8 @@
       button.setAttribute("aria-label", "Einstellungen öffnen");
     }
 
-    function openSosModal() {
-      document.getElementById("sos-modal").classList.add("open");
-    }
-
-    function closeSosModal() {
-      document.getElementById("sos-modal").classList.remove("open");
-    }
+    function openSosModal() { document.getElementById("sos-modal").classList.add("open"); }
+    function closeSosModal() { document.getElementById("sos-modal").classList.remove("open"); }
 
     function locateSosPosition() {
       const button = document.getElementById("sos-location-button");
@@ -1115,10 +2006,10 @@
         button.disabled = false;
       }, error => {
         status.textContent = error.code === 1
-          ? "Standortfreigabe abgelehnt. Du kannst die Berechtigung in den Browser-Einstellungen erlauben."
-          : "Standort konnte nicht ermittelt werden. Bitte erneut versuchen oder den Ort telefonisch nennen.";
+          ? "Standortfreigabe abgelehnt. Bitte in den Browser-Einstellungen erlauben."
+          : "Standort konnte nicht ermittelt werden.";
         button.disabled = false;
-      }, {enableHighAccuracy:false, maximumAge:60000, timeout:12000});
+      }, { enableHighAccuracy: false, maximumAge: 60000, timeout: 12000 });
     }
 
     async function copySosLocation() {
@@ -1131,54 +2022,202 @@
       } catch {
         text.focus();
         text.select();
-        status.textContent = "Koordinaten markiert. Du kannst sie jetzt manuell kopieren.";
+        status.textContent = "Koordinaten markiert. Bitte manuell kopieren.";
       }
     }
 
+    /* ==================== TESLA CAR & KI SEITEN ==================== */
     const CAR_PREFS_KEY = "teslaCarAppsV1";
-    const AI_APPS_KEY = "teslaCockpitAiAppsV1";
-    const AI_DEFAULTS = [{name:"ChatGPT",url:"https://chatgpt.com",icon:"🤖"},{name:"Claude",url:"https://claude.ai",icon:"🟠"},{name:"Google Gemini",url:"https://gemini.google.com",icon:"✦"},{name:"Microsoft Copilot",url:"https://copilot.microsoft.com",icon:"🌀"},{name:"Perplexity",url:"https://www.perplexity.ai",icon:"🔎"}];
-    function getAiApps(){try{return JSON.parse(localStorage.getItem(AI_APPS_KEY))||AI_DEFAULTS.map(app=>({...app,enabled:true,custom:false}));}catch{return AI_DEFAULTS.map(app=>({...app,enabled:true,custom:false}));}}
-    function saveAiApps(apps){localStorage.setItem(AI_APPS_KEY,JSON.stringify(apps));}
-    function renderAiApps(){const apps=getAiApps(),grid=document.getElementById("ai-app-grid"),toggles=document.getElementById("ai-app-toggles");grid.replaceChildren();toggles.replaceChildren();apps.forEach((app,index)=>{if(app.enabled){const link=document.createElement("a");link.className="ai-app";link.href=app.url;link.target="_blank";link.rel="noopener noreferrer";const icon=document.createElement("span");icon.className="ai-icon";icon.textContent=app.icon||"✦";const title=document.createElement("strong");title.textContent=app.name;link.append(icon,title);grid.append(link);}const label=document.createElement("label"),box=document.createElement("input");box.type="checkbox";box.checked=app.enabled;box.addEventListener("change",()=>{const list=getAiApps();list[index].enabled=box.checked;saveAiApps(list);renderAiApps();});label.append(box,document.createTextNode(app.name));toggles.append(label);});}
-    function addAiApp(event){event.preventDefault();const name=document.getElementById("ai-custom-name").value.trim(),url=document.getElementById("ai-custom-url").value.trim();if(!name||!/^https?:\/\//i.test(url))return;const apps=getAiApps();apps.push({name,url,icon:"✦",enabled:true,custom:true});saveAiApps(apps);event.target.reset();renderAiApps();}
-    function openAiPage(){document.getElementById("ai-page").hidden=false;document.body.style.overflow="hidden";renderAiApps();}
-    function closeAiPage(){document.getElementById("ai-page").hidden=true;document.body.style.overflow="";}
-    const CAR_APP_DEFAULTS = ["waze","radio","ardsounds","whatsapp","chargefinder","spotify","youtube","maps"];
-    function getCarPrefs() {
-      try { const prefs=JSON.parse(localStorage.getItem(CAR_PREFS_KEY)); if(!prefs)return {enabled:CAR_APP_DEFAULTS,custom:[]}; if(prefs.enabled?.includes("chargepoint")){prefs.enabled=prefs.enabled.map(id=>id==="chargepoint"?"chargefinder":id);localStorage.setItem(CAR_PREFS_KEY,JSON.stringify(prefs));} return prefs; }
-      catch { return {enabled:CAR_APP_DEFAULTS, custom:[]}; }
+    const AI_APPS_KEY   = "teslaCockpitAiAppsV1";
+    const AI_DEFAULTS   = [
+      { name: "ChatGPT", url: "https://chatgpt.com", icon: "🤖" },
+      { name: "Claude", url: "https://claude.ai", icon: "🟠" },
+      { name: "Google Gemini", url: "https://gemini.google.com", icon: "✦" },
+      { name: "Microsoft Copilot", url: "https://copilot.microsoft.com", icon: "🌀" },
+      { name: "Perplexity", url: "https://www.perplexity.ai", icon: "🔎" }
+    ];
+
+    function getAiApps() {
+      try {
+        return JSON.parse(localStorage.getItem(AI_APPS_KEY)) || AI_DEFAULTS.map(app => ({ ...app, enabled: true, custom: false }));
+      } catch {
+        return AI_DEFAULTS.map(app => ({ ...app, enabled: true, custom: false }));
+      }
     }
+
+    function saveAiApps(apps) { localStorage.setItem(AI_APPS_KEY, JSON.stringify(apps)); }
+
+    function renderAiApps() {
+      const apps = getAiApps();
+      const grid = document.getElementById("ai-app-grid");
+      const toggles = document.getElementById("ai-app-toggles");
+      grid.replaceChildren();
+      toggles.replaceChildren();
+      apps.forEach((app, index) => {
+        if (app.enabled) {
+          const link = document.createElement("a");
+          link.className = "ai-app";
+          link.href = app.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          const icon = document.createElement("span");
+          icon.className = "ai-icon";
+          icon.textContent = app.icon || "✦";
+          const title = document.createElement("strong");
+          title.textContent = app.name;
+          link.append(icon, title);
+          grid.append(link);
+        }
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = app.enabled;
+        box.addEventListener("change", () => {
+          const list = getAiApps();
+          list[index].enabled = box.checked;
+          saveAiApps(list);
+          renderAiApps();
+        });
+        label.append(box, document.createTextNode(app.name));
+        toggles.append(label);
+      });
+    }
+
+    function addAiApp(event) {
+      event.preventDefault();
+      const name = document.getElementById("ai-custom-name").value.trim();
+      const url = document.getElementById("ai-custom-url").value.trim();
+      if (!name || !/^https?:\/\//i.test(url)) return;
+      const apps = getAiApps();
+      apps.push({ name, url, icon: "✦", enabled: true, custom: true });
+      saveAiApps(apps);
+      event.target.reset();
+      renderAiApps();
+    }
+
+    function openAiPage() {
+      document.getElementById("ai-page").hidden = false;
+      document.body.style.overflow = "hidden";
+      renderAiApps();
+    }
+
+    function closeAiPage() {
+      document.getElementById("ai-page").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    const CAR_APP_DEFAULTS = ["waze", "radio", "ardsounds", "whatsapp", "chargefinder", "spotify", "youtube", "maps"];
+
+    function getCarPrefs() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem(CAR_PREFS_KEY));
+        if (!prefs) return { enabled: CAR_APP_DEFAULTS, custom: [] };
+        if (prefs.enabled?.includes("chargepoint")) {
+          prefs.enabled = prefs.enabled.map(id => id === "chargepoint" ? "chargefinder" : id);
+          localStorage.setItem(CAR_PREFS_KEY, JSON.stringify(prefs));
+        }
+        return prefs;
+      } catch {
+        return { enabled: CAR_APP_DEFAULTS, custom: [] };
+      }
+    }
+
     function saveCarPrefs(prefs) { localStorage.setItem(CAR_PREFS_KEY, JSON.stringify(prefs)); }
+
     function renderCarApps() {
       const prefs = getCarPrefs();
       const enabled = new Set(prefs.enabled || CAR_APP_DEFAULTS);
-      document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => app.hidden = !enabled.has(app.dataset.carApp));
+      document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => {
+        app.hidden = !enabled.has(app.dataset.carApp);
+      });
       document.querySelectorAll("#car-app-grid .custom-car-app").forEach(app => app.remove());
-      (prefs.custom || []).forEach((item,index) => {
-        const link=document.createElement("a"); link.className="car-app custom-car-app"; link.href=item.url; link.dataset.customIndex=index;
-        const icon=document.createElement("span"); icon.className="car-icon"; icon.textContent="🌐";
-        const title=document.createElement("strong"); title.textContent=item.name; link.append(icon,title); link.hidden=item.enabled===false;
+      (prefs.custom || []).forEach((item, index) => {
+        const link = document.createElement("a");
+        link.className = "car-app custom-car-app";
+        link.href = item.url;
+        link.dataset.customIndex = index;
+        const icon = document.createElement("span");
+        icon.className = "car-icon";
+        icon.textContent = "🌐";
+        const title = document.createElement("strong");
+        title.textContent = item.name;
+        link.append(icon, title);
+        link.hidden = item.enabled === false;
         document.getElementById("car-app-grid").appendChild(link);
       });
-      document.getElementById("car-app-grid").onclick=event=>{const app=event.target.closest(".car-app");if(app){event.preventDefault();openCarApp(app.href);}};
-      const toggles=document.getElementById("car-app-toggles"); toggles.replaceChildren();
+      document.getElementById("car-app-grid").onclick = event => {
+        const app = event.target.closest(".car-app");
+        if (app) {
+          event.preventDefault();
+          openCarApp(app.href);
+        }
+      };
+      const toggles = document.getElementById("car-app-toggles");
+      toggles.replaceChildren();
       document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => {
-        const label=document.createElement("label"), box=document.createElement("input"); box.type="checkbox"; box.checked=enabled.has(app.dataset.carApp);
-        box.addEventListener("change",()=>{const p=getCarPrefs();p.enabled=p.enabled||[...CAR_APP_DEFAULTS];p.enabled=box.checked?[...new Set([...p.enabled,app.dataset.carApp])]:p.enabled.filter(id=>id!==app.dataset.carApp);saveCarPrefs(p);renderCarApps();});
-        label.append(box,document.createTextNode(app.querySelector("strong").textContent)); toggles.appendChild(label);
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = enabled.has(app.dataset.carApp);
+        box.addEventListener("change", () => {
+          const p = getCarPrefs();
+          p.enabled = p.enabled || [...CAR_APP_DEFAULTS];
+          p.enabled = box.checked
+            ? [...new Set([...p.enabled, app.dataset.carApp])]
+            : p.enabled.filter(id => id !== app.dataset.carApp);
+          saveCarPrefs(p);
+          renderCarApps();
+        });
+        label.append(box, document.createTextNode(app.querySelector("strong").textContent));
+        toggles.appendChild(label);
       });
-      (prefs.custom||[]).forEach((item,index)=>{const label=document.createElement("label"),box=document.createElement("input");box.type="checkbox";box.checked=item.enabled!==false;box.addEventListener("change",()=>{const p=getCarPrefs();p.custom[index].enabled=box.checked;saveCarPrefs(p);renderCarApps();});label.append(box,document.createTextNode(item.name));toggles.appendChild(label);});
+      (prefs.custom || []).forEach((item, index) => {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = item.enabled !== false;
+        box.addEventListener("change", () => {
+          const p = getCarPrefs();
+          p.custom[index].enabled = box.checked;
+          saveCarPrefs(p);
+          renderCarApps();
+        });
+        label.append(box, document.createTextNode(item.name));
+        toggles.appendChild(label);
+      });
     }
+
     function addCarApp(event) {
-      event.preventDefault(); const name=document.getElementById("car-custom-name").value.trim(), url=document.getElementById("car-custom-url").value.trim();
-      if(!name||!/^https?:\/\//i.test(url)) return;
-      const prefs=getCarPrefs(); prefs.custom=prefs.custom||[]; prefs.custom.push({name,url,enabled:true});saveCarPrefs(prefs);event.target.reset();renderCarApps();
+      event.preventDefault();
+      const name = document.getElementById("car-custom-name").value.trim();
+      const url = document.getElementById("car-custom-url").value.trim();
+      if (!name || !/^https?:\/\//i.test(url)) return;
+      const prefs = getCarPrefs();
+      prefs.custom = prefs.custom || [];
+      prefs.custom.push({ name, url, enabled: true });
+      saveCarPrefs(prefs);
+      event.target.reset();
+      renderCarApps();
     }
-    function openTeslaCar(){document.getElementById("tesla-car-page").hidden=false;document.body.style.overflow="hidden";renderCarApps();}
-    function openCarApp(url){currentIframeUrl=url;document.getElementById('viewer-frame').src=url;document.getElementById('viewer-container').classList.add('active');}
-    function openAiApp(url){openCarApp(url);document.querySelector('#floating-controls button[title="Falls Seite im Iframe blockiert ist"]').hidden=true;}
-    function closeTeslaCar(){document.getElementById("tesla-car-page").hidden=true;document.body.style.overflow="";}
+
+    function openTeslaCar() {
+      document.getElementById("tesla-car-page").hidden = false;
+      document.body.style.overflow = "hidden";
+      renderCarApps();
+    }
+
+    function openCarApp(url) {
+      currentIframeUrl = url;
+      document.getElementById("viewer-frame").src = url;
+      document.getElementById("viewer-container").classList.add("active");
+    }
+
+    function closeTeslaCar() {
+      document.getElementById("tesla-car-page").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    /* ==================== UNTERWEGS SEITE ==================== */
     function openTravelPage() {
       const page = document.getElementById("travel-page");
       page.hidden = false;
@@ -1223,11 +2262,14 @@
     }
 
     const TRAVEL_WISHLIST_KEY = "tesla_cockpit_travel_wishlist_v1";
+
     function getTravelWishlist() {
       try {
         const items = JSON.parse(localStorage.getItem(TRAVEL_WISHLIST_KEY) || "[]");
         return Array.isArray(items) ? items.filter(item => typeof item === "string") : [];
-      } catch { return []; }
+      } catch {
+        return [];
+      }
     }
 
     function renderTravelWishlist() {
@@ -1266,18 +2308,23 @@
     }
 
     const TRAVEL_QUIZ = [
-      {question:"Welche Stadt liegt an der Elbe?", answers:["Dresden", "Freiburg", "Augsburg"], correct:0},
-      {question:"Welches Land hat die Hauptstadt Ljubljana?", answers:["Slowenien", "Slowakei", "Kroatien"], correct:0},
-      {question:"Wie heißt der höchste Berg Deutschlands?", answers:["Brocken", "Zugspitze", "Watzmann"], correct:1},
-      {question:"Welche Stadt ist für ihre Schwebebahn bekannt?", answers:["Wuppertal", "Mainz", "Rostock"], correct:0},
-      {question:"An welchem Meer liegt die Insel Rügen?", answers:["Nordsee", "Ostsee", "Mittelmeer"], correct:1},
-      {question:"In welchem Land liegt der Gardasee?", answers:["Italien", "Österreich", "Frankreich"], correct:0},
-      {question:"Welche Stadt liegt am Rhein?", answers:["Köln", "Leipzig", "Erfurt"], correct:0}
+      { question: "Welche Stadt liegt an der Elbe?", answers: ["Dresden", "Freiburg", "Augsburg"], correct: 0 },
+      { question: "Welches Land hat die Hauptstadt Ljubljana?", answers: ["Slowenien", "Slowakei", "Kroatien"], correct: 0 },
+      { question: "Wie heißt der höchste Berg Deutschlands?", answers: ["Brocken", "Zugspitze", "Watzmann"], correct: 1 },
+      { question: "Welche Stadt ist für ihre Schwebebahn bekannt?", answers: ["Wuppertal", "Mainz", "Rostock"], correct: 0 },
+      { question: "An welchem Meer liegt die Insel Rügen?", answers: ["Nordsee", "Ostsee", "Mittelmeer"], correct: 1 },
+      { question: "In welchem Land liegt der Gardasee?", answers: ["Italien", "Österreich", "Frankreich"], correct: 0 },
+      { question: "Welche Stadt liegt am Rhein?", answers: ["Köln", "Leipzig", "Erfurt"], correct: 0 }
     ];
-    let travelQuizState = {questions:[], index:0, score:0, answered:false};
+    let travelQuizState = { questions: [], index: 0, score: 0, answered: false };
 
     function startTravelQuiz() {
-      travelQuizState = {questions:[...TRAVEL_QUIZ].sort(() => Math.random() - .5).slice(0,5), index:0, score:0, answered:false};
+      travelQuizState = {
+        questions: [...TRAVEL_QUIZ].sort(() => Math.random() - 0.5).slice(0, 5),
+        index: 0,
+        score: 0,
+        answered: false
+      };
       showTravelQuizQuestion();
     }
 
@@ -1307,7 +2354,9 @@
       const question = travelQuizState.questions[travelQuizState.index];
       const correct = answerIndex === question.correct;
       if (correct) travelQuizState.score++;
-      document.getElementById("quiz-feedback").textContent = correct ? "Richtig!" : `Leider falsch – richtig ist: ${question.answers[question.correct]}`;
+      document.getElementById("quiz-feedback").textContent = correct
+        ? "Richtig!"
+        : `Leider falsch – richtig ist: ${question.answers[question.correct]}`;
       document.querySelectorAll("#quiz-options button").forEach(button => { button.disabled = true; });
       const next = document.getElementById("quiz-start");
       next.disabled = false;
@@ -1343,17 +2392,19 @@
       }
       result.textContent = "Wetter wird gesucht…";
       try {
-        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({name:place,count:"1",language:"de",format:"json"})}`;
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name: place, count: "1", language: "de", format: "json" })}`;
         const geoResponse = await fetch(geoUrl);
         if (!geoResponse.ok) throw new Error("Ortssuche gerade nicht erreichbar.");
         const geoData = await geoResponse.json();
         const location = geoData.results?.[0];
         if (!location) throw new Error("Ort nicht gefunden. Bitte Ort oder Postleitzahl prüfen.");
         const forecastParams = new URLSearchParams({
-          latitude:location.latitude, longitude:location.longitude,
-          current:"temperature_2m,weather_code",
-          daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-          forecast_days:"3", timezone:"auto"
+          latitude: location.latitude,
+          longitude: location.longitude,
+          current: "temperature_2m,weather_code",
+          daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+          forecast_days: "3",
+          timezone: "auto"
         });
         const forecastResponse = await fetch(`https://api.open-meteo.com/v1/forecast?${forecastParams}`);
         if (!forecastResponse.ok) throw new Error("Wetterdienst gerade nicht erreichbar.");
@@ -1364,7 +2415,7 @@
           const [dayIcon, dayCondition] = weatherInfoForCode(forecast.daily.weather_code[index]);
           const row = document.createElement("div");
           row.className = "forecast-day";
-          const dateText = new Intl.DateTimeFormat("de-DE", {weekday:"short", day:"numeric", month:"short"}).format(new Date(`${date}T12:00:00`));
+          const dateText = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "short" }).format(new Date(`${date}T12:00:00`));
           const label = document.createElement("span");
           label.textContent = `${dateText} · ${dayIcon} ${dayCondition}`;
           const values = document.createElement("strong");
@@ -1379,20 +2430,27 @@
     }
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !document.getElementById("travel-page").hidden) closeTravelPage();
-      if (event.key === "Escape" && !document.getElementById("tesla-car-page").hidden) closeTeslaCar();
-      if (event.key === "Escape" && !document.getElementById("settings-panel").hidden) closeSettings();
-      if (event.key === "Escape") closeSosModal();
-    });
-    document.addEventListener("click", event => {
-      const panel = document.getElementById("settings-panel");
-      if (!panel.hidden && !panel.contains(event.target) && !event.target.closest("#settings-button")) closeSettings();
+      if (event.key === "Escape") {
+        if (!document.getElementById("travel-page").hidden) closeTravelPage();
+        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
+        if (!document.getElementById("ai-page").hidden) closeAiPage();
+        if (!document.getElementById("settings-panel").hidden) closeSettings();
+        closeSosModal();
+      }
     });
 
+    document.addEventListener("click", event => {
+      const panel = document.getElementById("settings-panel");
+      if (!panel.hidden && !panel.contains(event.target) && !event.target.closest("#settings-button")) {
+        closeSettings();
+      }
+    });
+
+    /* ==================== KACHELN & SPEICHER ==================== */
     function updateStatusInfo() {
       const savedId = localStorage.getItem(SYNC_ID_KEY);
       const el = document.getElementById("status-info");
-      el.textContent = savedId ? "Bereit · Backup-Code vorhanden" : "Bereit · Lokaler Speicher";
+      el.textContent = savedId ? "Bereit · Backup-Code aktiv" : "Bereit · Lokal gespeichert";
     }
 
     function loadTiles() {
@@ -1404,7 +2462,7 @@
           tiles = [...DEFAULT_TILES];
           persistTiles();
         }
-      } catch (e) {
+      } catch {
         tiles = [...DEFAULT_TILES];
       }
       renderTiles();
@@ -1436,10 +2494,14 @@
         card.setAttribute("aria-label", `${accessibleName} öffnen`);
         const favicon = fallbackIcon === "🚦" ? "" : getFaviconUrl(url);
         const iconMarkup = favicon
-          ? `<img src="${favicon}" alt="${escapeHtml(name)}" onerror="this.style.display='none'; this.parentElement.textContent='${escapeHtml(fallbackIcon)}';">`
+          ? `<img src="${favicon}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${escapeHtml(fallbackIcon)}';">`
           : escapeHtml(fallbackIcon);
-        card.innerHTML = `<div class="tile-icon">${iconMarkup}</div><div class="tile-title">${escapeHtml(name)}</div><div class="tile-badge">${escapeHtml(badge)}</div>`;
-        card.onclick = () => openTile({name, url, mode});
+        card.innerHTML = `
+          <div class="tile-icon">${iconMarkup}</div>
+          <div class="tile-title">${escapeHtml(name)}</div>
+          <div class="tile-badge ${mode === "iframe" ? "iframe-mode" : ""}">${escapeHtml(badge)}</div>
+        `;
+        card.onclick = () => openTile({ name, url, mode });
         card.onkeydown = event => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -1467,15 +2529,15 @@
 
         card.innerHTML = `
           <div class="tile-actions">
-            <button class="mini-btn" onclick="event.stopPropagation(); openTileModal(${index})">✎</button>
-            <button class="mini-btn danger" onclick="event.stopPropagation(); deleteTile(${index})">✕</button>
+            <button class="mini-btn" onclick="event.stopPropagation(); openTileModal(${index})" aria-label="Bearbeiten">✎</button>
+            <button class="mini-btn danger" onclick="event.stopPropagation(); deleteTile(${index})" aria-label="Löschen">✕</button>
           </div>
           <div class="tile-icon">
             ${favicon ? `<img src="${favicon}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">` : initial}
           </div>
           <div class="tile-title">${escapeHtml(tile.name)}</div>
-          <div class="tile-badge ${tile.mode === 'iframe' ? 'iframe-mode' : ''}">
-            ${tile.mode === 'iframe' ? 'Iframe + Zurück' : 'Direktaufruf'}
+          <div class="tile-badge ${tile.mode === "iframe" ? "iframe-mode" : ""}">
+            ${tile.mode === "iframe" ? "Iframe + Zurück" : "Direktaufruf"}
           </div>
         `;
         grid.appendChild(card);
@@ -1500,19 +2562,16 @@
       container.classList.remove("active");
       frame.src = "about:blank";
       currentIframeUrl = "";
-      document.querySelector('#floating-controls button[title="Falls Seite im Iframe blockiert ist"]').hidden=false;
+      document.querySelector('#floating-controls button[title="Falls Seite im Iframe blockiert ist"]').hidden = false;
     }
 
     function reloadIframe() {
       const frame = document.getElementById("viewer-frame");
-      if (currentIframeUrl) {
-        frame.src = currentIframeUrl;
-      }
+      if (currentIframeUrl) frame.src = currentIframeUrl;
     }
 
     function openCurrentInDirectMode() {
       if (currentIframeUrl) {
-        // Keep the launcher open in its current tab so "Start" remains available.
         window.open(currentIframeUrl, "_blank", "noopener,noreferrer");
       }
     }
@@ -1527,7 +2586,6 @@
       document.body.classList.toggle("edit-mode", isEditMode);
       const btn = document.getElementById("edit-toggle-btn");
       btn.textContent = isEditMode ? "✓ Fertig" : "✎ Bearbeiten";
-      btn.classList.toggle("primary", isEditMode);
       btn.classList.toggle("edit-confirm", isEditMode);
     }
 
@@ -1549,9 +2607,7 @@
       modal.classList.add("open");
     }
 
-    function closeTileModal() {
-      document.getElementById("tile-modal").classList.remove("open");
-    }
+    function closeTileModal() { document.getElementById("tile-modal").classList.remove("open"); }
 
     function saveTile() {
       const index = parseInt(document.getElementById("edit-index").value, 10);
@@ -1587,7 +2643,7 @@
       }
     }
 
-    /* --- Cloud-Modal Logik --- */
+    /* ==================== BACKUP-CODE & JSON ==================== */
     function setCloudFeedback(message, type = "ok") {
       const box = document.getElementById("cloud-feedback");
       box.textContent = message;
@@ -1608,15 +2664,13 @@
       document.getElementById("cloud-modal").classList.add("open");
     }
 
-    function closeCloudModal() {
-      document.getElementById("cloud-modal").classList.remove("open");
-    }
+    function closeCloudModal() { document.getElementById("cloud-modal").classList.remove("open"); }
 
     function clearSavedCloudId() {
       localStorage.removeItem(SYNC_ID_KEY);
       document.getElementById("cloud-current-id").value = "";
-      updateStatusInfo();
       document.getElementById("cloud-restore-id").value = "";
+      updateStatusInfo();
       setCloudFeedback("Gespeicherter Backup-Code entfernt.", "ok");
     }
 
@@ -1628,9 +2682,9 @@
       }
       try {
         await navigator.clipboard.writeText(idVal);
-        setCloudFeedback(`Backup-Code in die Zwischenablage kopiert.`, "ok");
+        setCloudFeedback("Backup-Code in die Zwischenablage kopiert.", "ok");
       } catch {
-        setCloudFeedback(`Backup-Code bitte manuell markieren und kopieren.`, "ok");
+        setCloudFeedback("Backup-Code bitte manuell markieren und kopieren.", "ok");
       }
     }
 
@@ -1643,12 +2697,23 @@
 
     function decodeBackupCode(code) {
       const normalized = code.trim().replace(/\s/g, "");
-      if (!normalized.startsWith("TCL1-")) throw new Error("Der Code ist ungültig oder stammt aus einem alten Cloud-Backup.");
+      if (!normalized.startsWith("TCL1-")) {
+        throw new Error("Der Code ist ungültig oder stammt aus einem alten Cloud-Backup.");
+      }
       const base64 = normalized.slice(5).replace(/-/g, "+").replace(/_/g, "/");
       const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
       const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
       const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (!Array.isArray(parsed) || !parsed.every(tile => tile && typeof tile.name === "string" && typeof tile.url === "string" && /^https?:\/\//i.test(tile.url) && ["iframe", "direct"].includes(tile.mode))) {
+      if (
+        !Array.isArray(parsed) ||
+        !parsed.every(tile =>
+          tile &&
+          typeof tile.name === "string" &&
+          typeof tile.url === "string" &&
+          /^https?:\/\//i.test(tile.url) &&
+          ["iframe", "direct"].includes(tile.mode)
+        )
+      ) {
         throw new Error("Der Code enthält keine gültige Kachel-Konfiguration.");
       }
       return parsed;
@@ -1681,8 +2746,9 @@
         const restoredTiles = decodeBackupCode(code);
         tiles = restoredTiles;
         persistTiles();
-        localStorage.setItem(SYNC_ID_KEY, code.trim().replace(/\s/g, ""));
-        document.getElementById("cloud-current-id").value = code.trim().replace(/\s/g, "");
+        const cleanCode = code.trim().replace(/\s/g, "");
+        localStorage.setItem(SYNC_ID_KEY, cleanCode);
+        document.getElementById("cloud-current-id").value = cleanCode;
         renderTiles();
         updateStatusInfo();
         setCloudFeedback(`${tiles.length} Kacheln aus dem Backup-Code geladen.`, "ok");
@@ -1692,15 +2758,13 @@
         loadBtn.disabled = false;
       }
     }
-    /* --- Lokales JSON-Backup --- */
+
     function openBackupModal() {
       document.getElementById("backup-json").value = JSON.stringify(tiles, null, 2);
       document.getElementById("backup-modal").classList.add("open");
     }
 
-    function closeBackupModal() {
-      document.getElementById("backup-modal").classList.remove("open");
-    }
+    function closeBackupModal() { document.getElementById("backup-modal").classList.remove("open"); }
 
     function importBackup() {
       try {
@@ -1710,7 +2774,7 @@
         persistTiles();
         renderTiles();
         closeBackupModal();
-      } catch (e) {
+      } catch {
         alert("Fehler beim Import: Bitte gültiges JSON-Format prüfen.");
       }
     }
@@ -1737,21 +2801,3 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
