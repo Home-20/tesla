@@ -436,6 +436,23 @@
     .main-actions { display:flex; justify-content:center; align-items:center; gap:12px; margin:0 auto 16px; }
     .main-actions .travel-launch { margin:0; }
     .tesla-car-launch { }
+    .ai-launch { }
+    .ai-page { position:fixed; inset:0; z-index:8601; overflow-y:auto; padding:clamp(16px,3vw,34px); background:#10131d; background-image:inherit; background-attachment:fixed; color:var(--text-main); }
+    .ai-page[hidden] { display:none; }
+    .ai-inner { max-width:1100px; margin:0 auto; }
+    .ai-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+    .ai-topbar p { margin-top:5px; color:var(--text-muted); }
+    .ai-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; }
+    .ai-app { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; border:1px solid rgba(255,255,255,.2); border-radius:20px; color:var(--text-main); text-decoration:none; background:rgba(255,255,255,.11); backdrop-filter:blur(var(--glass-blur,18px)); box-shadow:0 12px 30px rgba(0,0,0,.15); transition:transform .15s,background .15s; }
+    .ai-app:hover { transform:translateY(-3px); background:rgba(255,255,255,.19); }
+    .ai-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:18px; background:rgba(255,255,255,.14); font-size:2rem; }
+    .ai-settings { margin-top:24px; padding:18px; border:1px solid rgba(255,255,255,.18); border-radius:18px; background:rgba(255,255,255,.08); }
+    .ai-settings summary { cursor:pointer; font-weight:650; list-style:none; }
+    .ai-settings-content { padding-top:14px; }
+    .ai-settings label { display:flex; align-items:center; gap:10px; padding:9px 0; }
+    .ai-settings input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); }
+    .ai-add-form { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .ai-add-form input { min-width:180px; flex:1; padding:11px; border-radius:9px; border:1px solid var(--border); background:rgba(0,0,0,.2); color:var(--text-main); }
     .car-page { position:fixed; inset:0; z-index:8600; overflow-y:auto; padding:clamp(16px,3vw,34px); background:#10131d; background-image:inherit; background-attachment:fixed; color:var(--text-main); }
     .car-page[hidden] { display:none; }
     .car-inner { max-width:1100px; margin:0 auto; }
@@ -632,6 +649,7 @@
       <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">SOS</button>
       <button class="travel-launch" type="button" onclick="openTravelPage()"><span aria-hidden="true">🧭</span> Unterwegs</button>
       <button class="travel-launch tesla-car-launch" type="button" onclick="openTeslaCar()"><span aria-hidden="true">🚘</span> Tesla CAR</button>
+      <button class="travel-launch ai-launch" type="button" onclick="openAiPage()"><span aria-hidden="true">✦</span> KI Seiten</button>
     </div>
     <div class="grid" id="tile-grid"></div>
   </main>
@@ -675,6 +693,13 @@
         <p class="hint-text">Eigene Web-Apps werden lokal in diesem Browser gespeichert.</p>
               </div>
       </details>
+    </div>
+  </section>
+  <section id="ai-page" class="ai-page" aria-labelledby="ai-title" hidden>
+    <div class="ai-inner">
+      <div class="ai-topbar"><div><h2 id="ai-title">✦ KI Seiten</h2><p>Deine KI-Dienste – direkt erreichbar vom Cockpit.</p></div><button type="button" onclick="closeAiPage()">← Zurück</button></div>
+      <div class="ai-grid" id="ai-app-grid"></div>
+      <details class="ai-settings"><summary>⚙️ KI-Seiten einrichten</summary><div class="ai-settings-content"><p>Wähle die angezeigten Dienste oder füge eigene Seiten hinzu.</p><div id="ai-app-toggles"></div><form class="ai-add-form" onsubmit="addAiApp(event)"><input id="ai-custom-name" type="text" placeholder="Name der KI-Seite" maxlength="32" required><input id="ai-custom-url" type="url" placeholder="https://…" required><button type="submit">＋ Seite hinzufügen</button></form><p class="hint-text">Eigene Seiten werden lokal in diesem Browser gespeichert.</p></div></details>
     </div>
   </section>
   <section id="travel-page" class="travel-page" aria-labelledby="travel-title" hidden>
@@ -1111,6 +1136,14 @@
     }
 
     const CAR_PREFS_KEY = "teslaCarAppsV1";
+    const AI_APPS_KEY = "teslaCockpitAiAppsV1";
+    const AI_DEFAULTS = [{name:"ChatGPT",url:"https://chatgpt.com",icon:"🤖"},{name:"Claude",url:"https://claude.ai",icon:"🟠"},{name:"Google Gemini",url:"https://gemini.google.com",icon:"✦"},{name:"Microsoft Copilot",url:"https://copilot.microsoft.com",icon:"🌀"},{name:"Perplexity",url:"https://www.perplexity.ai",icon:"🔎"}];
+    function getAiApps(){try{return JSON.parse(localStorage.getItem(AI_APPS_KEY))||AI_DEFAULTS.map(app=>({...app,enabled:true,custom:false}));}catch{return AI_DEFAULTS.map(app=>({...app,enabled:true,custom:false}));}}
+    function saveAiApps(apps){localStorage.setItem(AI_APPS_KEY,JSON.stringify(apps));}
+    function renderAiApps(){const apps=getAiApps(),grid=document.getElementById("ai-app-grid"),toggles=document.getElementById("ai-app-toggles");grid.replaceChildren();toggles.replaceChildren();apps.forEach((app,index)=>{if(app.enabled){const link=document.createElement("a");link.className="ai-app";link.href=app.url;link.target="_blank";link.rel="noopener noreferrer";const icon=document.createElement("span");icon.className="ai-icon";icon.textContent=app.icon||"✦";const title=document.createElement("strong");title.textContent=app.name;link.append(icon,title);grid.append(link);}const label=document.createElement("label"),box=document.createElement("input");box.type="checkbox";box.checked=app.enabled;box.addEventListener("change",()=>{const list=getAiApps();list[index].enabled=box.checked;saveAiApps(list);renderAiApps();});label.append(box,document.createTextNode(app.name));toggles.append(label);});}
+    function addAiApp(event){event.preventDefault();const name=document.getElementById("ai-custom-name").value.trim(),url=document.getElementById("ai-custom-url").value.trim();if(!name||!/^https?:\/\//i.test(url))return;const apps=getAiApps();apps.push({name,url,icon:"✦",enabled:true,custom:true});saveAiApps(apps);event.target.reset();renderAiApps();}
+    function openAiPage(){document.getElementById("ai-page").hidden=false;document.body.style.overflow="hidden";renderAiApps();}
+    function closeAiPage(){document.getElementById("ai-page").hidden=true;document.body.style.overflow="";}
     const CAR_APP_DEFAULTS = ["waze","radio","ardsounds","whatsapp","chargefinder","spotify","youtube","maps"];
     function getCarPrefs() {
       try { const prefs=JSON.parse(localStorage.getItem(CAR_PREFS_KEY)); if(!prefs)return {enabled:CAR_APP_DEFAULTS,custom:[]}; if(prefs.enabled?.includes("chargepoint")){prefs.enabled=prefs.enabled.map(id=>id==="chargepoint"?"chargefinder":id);localStorage.setItem(CAR_PREFS_KEY,JSON.stringify(prefs));} return prefs; }
@@ -1144,6 +1177,7 @@
     }
     function openTeslaCar(){document.getElementById("tesla-car-page").hidden=false;document.body.style.overflow="hidden";renderCarApps();}
     function openCarApp(url){currentIframeUrl=url;document.getElementById('viewer-frame').src=url;document.getElementById('viewer-container').classList.add('active');}
+    function openAiApp(url){openCarApp(url);document.querySelector('#floating-controls button[title="Falls Seite im Iframe blockiert ist"]').hidden=true;}
     function closeTeslaCar(){document.getElementById("tesla-car-page").hidden=true;document.body.style.overflow="";}
     function openTravelPage() {
       const page = document.getElementById("travel-page");
@@ -1466,6 +1500,7 @@
       container.classList.remove("active");
       frame.src = "about:blank";
       currentIframeUrl = "";
+      document.querySelector('#floating-controls button[title="Falls Seite im Iframe blockiert ist"]').hidden=false;
     }
 
     function reloadIframe() {
@@ -1477,7 +1512,8 @@
 
     function openCurrentInDirectMode() {
       if (currentIframeUrl) {
-        window.location.href = currentIframeUrl;
+        // Keep the launcher open in its current tab so "Start" remains available.
+        window.open(currentIframeUrl, "_blank", "noopener,noreferrer");
       }
     }
 
