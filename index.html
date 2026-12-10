@@ -195,6 +195,8 @@
       place-items: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       flex-shrink: 0;
+      padding: 0;
+      cursor: pointer;
     }
 
     body.light-mode .brand-mark {
@@ -235,6 +237,16 @@
     .clock-stack {
       text-align: center;
     }
+    button.clock-stack {
+      border: 0; background: transparent; color: var(--text-main); padding: 8px 14px; border-radius: 14px;
+    }
+    button.clock-stack:hover { background: var(--surface-card); }
+    .clock-overlay { position: fixed; inset: 0; z-index: 12000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at center, #202842 0%, #080a10 78%); color: #fff; cursor: pointer; }
+    .clock-overlay[hidden] { display: none; }
+    .clock-overlay-content { position: relative; width: min(100%, 1200px); text-align: center; cursor: default; }
+    .clock-overlay-time { display: block; font-size: clamp(6rem, 22vw, 18rem); line-height: .95; font-weight: 250; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .clock-overlay-date { margin-top: clamp(18px, 4vw, 42px); font-size: clamp(1.35rem, 4vw, 2.8rem); color: rgba(255,255,255,.78); text-transform: capitalize; }
+    .clock-overlay-close { margin-top: 40px; opacity: .8; }
 
     .clock-time {
       display: block;
@@ -1424,11 +1436,11 @@
 
   <header>
     <div class="title-area">
-      <div class="brand-mark" aria-hidden="true">
-        <svg class="ui-icon" viewBox="0 0 24 24">
+      <button type="button" class="brand-mark" aria-label="Tesla.com öffnen" title="Tesla.com öffnen" onclick="openTile({ name: 'Tesla.com', url: 'https://www.tesla.com/', mode: 'iframe' })">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 5h16M12 5v15M7 9l5 3 5-3" />
         </svg>
-      </div>
+      </button>
       <div class="title-copy">
         <h1>Tesla Cockpit</h1>
         <span id="status-info">Bereit</span>
@@ -1446,10 +1458,10 @@
         </button>
         <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
       </div>
-      <div class="clock-stack">
+      <button type="button" class="clock-stack" onclick="openClockOverlay()" aria-label="Uhr und Datum groß anzeigen" title="Uhr groß anzeigen">
         <time id="local-time" class="clock-time" aria-live="off"></time>
         <div id="local-date" class="clock-date"></div>
-      </div>
+      </button>
     </section>
 
     <div class="toolbar">
@@ -1495,6 +1507,13 @@
       </section>
     </div>
   </header>
+  <div id="clock-overlay" class="clock-overlay" role="presentation" hidden onclick="closeClockOverlay()">
+    <section class="clock-overlay-content" role="dialog" aria-modal="true" aria-label="Große Uhr und Datum" onclick="event.stopPropagation()">
+      <time id="clock-overlay-time" class="clock-overlay-time"></time>
+      <div id="clock-overlay-date" class="clock-overlay-date"></div>
+      <button type="button" class="clock-overlay-close" onclick="closeClockOverlay()">Schließen</button>
+    </section>
+  </div>
 
   <main>
     <div class="main-actions">
@@ -1960,9 +1979,24 @@
       document.getElementById("local-time").textContent = new Intl.DateTimeFormat("de-DE", {
         hour: "2-digit", minute: "2-digit", hourCycle: "h23"
       }).format(now);
-      document.getElementById("local-date").textContent = new Intl.DateTimeFormat("de-DE", {
+      const timeText = document.getElementById("local-time").textContent;
+      const dateText = new Intl.DateTimeFormat("de-DE", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(now);
+      document.getElementById("local-date").textContent = dateText;
+      document.getElementById("clock-overlay-time").textContent = timeText;
+      document.getElementById("clock-overlay-date").textContent = dateText;
+    }
+
+    function openClockOverlay() {
+      document.getElementById("clock-overlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      document.querySelector(".clock-overlay-close").focus();
+    }
+    function closeClockOverlay() {
+      document.getElementById("clock-overlay").hidden = true;
+      document.body.style.overflow = "";
+      document.querySelector("button.clock-stack").focus();
     }
 
     function weatherInfoForCode(code) {
@@ -2550,6 +2584,7 @@
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
+        if (!document.getElementById("clock-overlay").hidden) closeClockOverlay();
         if (!document.getElementById("travel-page").hidden) closeTravelPage();
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
         if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
