@@ -607,6 +607,26 @@
       transform: scale(0.97);
     }
 
+    .favorite-toggle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 6px;
+      border-radius: 12px;
+      color: #ffd166;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .favorites-section { margin: 0 0 18px; }
+    .favorites-heading { margin: 0 0 10px 4px; font-size: 1rem; color: var(--text-muted); }
+    .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+    .favorite-empty { color: var(--text-muted); font-size: .88rem; padding: 6px 4px 10px; }
+    .favorite-chip { min-height: 54px; justify-content: flex-start; }
+
     .tile-icon {
       width: 48px;
       height: 48px;
@@ -677,6 +697,7 @@
 
     body.edit-mode .tile-actions {
       display: flex;
+      right: 56px;
     }
 
     body.edit-mode .tile:not(.fixed-tile) {
@@ -695,7 +716,8 @@
     /* ==================== SUB-PAGES (CAR, KI, UNTERWEGS) ==================== */
     .car-page,
     .ai-page,
-    .travel-page {
+    .travel-page,
+    .favorites-page {
       position: fixed;
       inset: 0;
       z-index: 8500;
@@ -712,20 +734,23 @@
 
     .car-page[hidden],
     .ai-page[hidden],
-    .travel-page[hidden] {
+    .travel-page[hidden],
+    .favorites-page[hidden] {
       display: none;
     }
 
     .car-inner,
     .ai-inner,
-    .travel-page-inner {
+    .travel-page-inner,
+    .favorites-inner {
       max-width: 1160px;
       margin: 0 auto;
     }
 
     .car-topbar,
     .ai-topbar,
-    .travel-topbar {
+    .travel-topbar,
+    .favorites-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -737,7 +762,8 @@
 
     .car-topbar h2,
     .ai-topbar h2,
-    .travel-topbar h2 {
+    .travel-topbar h2,
+    .favorites-topbar h2 {
       font-size: clamp(1.4rem, 2.8vw, 1.9rem);
       font-weight: 650;
       display: flex;
@@ -747,7 +773,8 @@
 
     .car-topbar p,
     .ai-topbar p,
-    .travel-topbar p {
+    .travel-topbar p,
+    .favorites-topbar p {
       margin-top: 4px;
       color: var(--text-muted);
       font-size: 0.92rem;
@@ -762,6 +789,7 @@
 
     .car-app,
     .ai-app {
+      position: relative;
       min-height: 146px;
       display: flex;
       flex-direction: column;
@@ -792,6 +820,13 @@
       transform: scale(0.97);
     }
 
+    .app-favorite-toggle { position: absolute; top: 8px; right: 8px; z-index: 3; min-width: 40px; min-height: 40px; padding: 5px; color: #ffd166; font-size: 1.2rem; }
+    .favorites-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    .favorite-card { position: relative; min-height: 112px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 18px 56px 18px 18px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface-card); color: var(--text-main); text-align: left; }
+    .favorite-card small { color: var(--text-muted); }
+    .favorite-open { border: 0; background: transparent; padding: 0; color: var(--text-main); font-size: 1rem; text-align: left; }
+    .favorite-open:hover { background: transparent; border-color: transparent; }
+    .favorite-remove { position: absolute; top: 8px; right: 8px; min-width: 40px; min-height: 40px; padding: 5px; color: #ffd166; }
     .car-app[hidden] {
       display: none;
     }
@@ -1467,6 +1502,9 @@
         <span class="sos-dot" aria-hidden="true"></span>
         <span>SOS</span>
       </button>
+      <button class="travel-launch" type="button" onclick="openFavoritesPage()">
+        <span aria-hidden="true">★</span><span>Favoriten</span>
+      </button>
       <button class="travel-launch" type="button" onclick="openTravelPage()">
         <svg class="ui-icon" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10" />
@@ -1493,6 +1531,17 @@
 
     <div class="grid" id="tile-grid"></div>
   </main>
+
+  <!-- ==================== FAVORITEN ==================== -->
+  <section id="favorites-page" class="favorites-page" aria-labelledby="favorites-page-title" hidden>
+    <div class="favorites-inner">
+      <div class="favorites-topbar">
+        <div><h2 id="favorites-page-title">Favoriten</h2><p>Deine gespeicherten Kacheln, Tesla-Apps und KI-Seiten.</p></div>
+        <button type="button" onclick="closeFavoritesPage()">← Zurück</button>
+      </div>
+      <div id="favorites-list" class="favorites-list"></div>
+    </div>
+  </section>
 
   <!-- ==================== TESLA CAR SEITE ==================== -->
   <section id="tesla-car-page" class="car-page" aria-labelledby="tesla-car-title" hidden>
@@ -1593,14 +1642,25 @@
         </article>
         <article class="travel-card">
           <h3>Ladestopp planen</h3>
-          <p>Ort oder Adresse des Ladestopps eingeben. Die Suche öffnet passende Orte in Google Maps.</p>
+          <p>Suche Ladestationen entlang der eingegebenen Strecke oder an einem bestimmten Ort.</p>
           <label class="sr-only" for="charger-location">Ort der Ladestation</label>
-          <input id="charger-location" type="text" placeholder="Ort oder Ladestation (optional)" />
+          <input id="charger-location" type="text" placeholder="Optional: Ort oder Ladestation" />
           <div class="travel-actions">
+            <button type="button" class="primary" onclick="searchRouteChargers()">Ladestationen an Route</button>
             <button type="button" onclick="searchStopPlaces('Restaurants')">Essen</button>
             <button type="button" onclick="searchStopPlaces('Cafés')">Cafés</button>
             <button type="button" onclick="searchStopPlaces('Toiletten')">Toiletten</button>
             <button type="button" onclick="searchStopPlaces('Supermärkte')">Einkaufen</button>
+          </div>
+        </article>
+        <article class="travel-card departure-card">
+          <h3>Abfahrtsübersicht</h3>
+          <p id="departure-summary" aria-live="polite">Start und Ziel eingeben, um die Fahrt vorzubereiten.</p>
+          <label for="departure-time">Geplante Abfahrt (optional)</label>
+          <input id="departure-time" type="datetime-local" />
+          <div class="travel-actions">
+            <button type="button" class="primary" onclick="openRouteInMaps()">Route in Maps</button>
+            <button type="button" onclick="openRouteInAbrp()">In ABRP planen</button>
           </div>
         </article>
         <article class="travel-card">
@@ -1845,6 +1905,7 @@
     const STORAGE_KEY    = "tesla_cockpit_tiles_v1";
     const SYNC_ID_KEY    = "tesla_cockpit_sync_id_v1";
     const APPEARANCE_KEY = "tesla_cockpit_appearance_v1";
+    const FAVORITES_KEY = "tesla_cockpit_favorites_v1";
 
     const DEFAULT_TILES = [
       { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe" },
@@ -2066,6 +2127,7 @@
           const title = document.createElement("strong");
           title.textContent = app.name;
           link.append(icon, title);
+          appendFavoriteToggle(link, { type: "ai", id: link.href, name: app.name, url: link.href, icon: app.icon || "✦" });
           grid.append(link);
         }
         const label = document.createElement("label");
@@ -2129,6 +2191,9 @@
       const enabled = new Set(prefs.enabled || CAR_APP_DEFAULTS);
       document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => {
         app.hidden = !enabled.has(app.dataset.carApp);
+        const label = app.querySelector("strong")?.textContent || app.dataset.carApp;
+        const icon = app.querySelector(".car-icon")?.textContent || "🚗";
+        appendFavoriteToggle(app, { type: "car", id: app.dataset.carApp, name: label, url: app.href, icon });
       });
       document.querySelectorAll("#car-app-grid .custom-car-app").forEach(app => app.remove());
       (prefs.custom || []).forEach((item, index) => {
@@ -2142,6 +2207,7 @@
         const title = document.createElement("strong");
         title.textContent = item.name;
         link.append(icon, title);
+        appendFavoriteToggle(link, { type: "car", id: `custom-${index}`, name: item.name, url: item.url, icon: "🌐" });
         link.hidden = item.enabled === false;
         document.getElementById("car-app-grid").appendChild(link);
       });
@@ -2223,6 +2289,7 @@
       page.hidden = false;
       document.body.style.overflow = "hidden";
       renderTravelWishlist();
+      updateDepartureSummary();
       document.getElementById("travel-title").focus();
     }
 
@@ -2245,6 +2312,58 @@
       }
       const route = origin ? `von ${origin} nach ${destination}` : `nahe ${destination}`;
       openMapSearch(`${category} ${route}`);
+    }
+
+    function getRoutePlaces() {
+      return {
+        origin: document.getElementById("travel-origin").value.trim(),
+        destination: document.getElementById("travel-destination").value.trim()
+      };
+    }
+
+    function updateDepartureSummary() {
+      const { origin, destination } = getRoutePlaces();
+      const summary = document.getElementById("departure-summary");
+      if (!origin && !destination) summary.textContent = "Start und Ziel eingeben, um die Fahrt vorzubereiten.";
+      else if (!origin || !destination) summary.textContent = `Noch benötigt: ${origin ? "Reiseziel" : "Startort"}.`;
+      else {
+        const departure = document.getElementById("departure-time").value;
+        const when = departure ? new Date(departure).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }) : "Abfahrt nicht festgelegt";
+        summary.textContent = `${origin} → ${destination} · ${when}. Fahrzeit und Verkehr in Maps prüfen.`;
+      }
+    }
+
+    function openRouteInMaps() {
+      const { origin, destination } = getRoutePlaces();
+      if (!origin || !destination) {
+        document.getElementById(origin ? "travel-destination" : "travel-origin").focus();
+        return;
+      }
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openRouteInAbrp() {
+      const { origin, destination } = getRoutePlaces();
+      if (!origin || !destination) {
+        document.getElementById(origin ? "travel-destination" : "travel-origin").focus();
+        return;
+      }
+      window.open("https://abetterrouteplanner.com/", "_blank", "noopener,noreferrer");
+    }
+
+    function searchRouteChargers() {
+      const { origin, destination } = getRoutePlaces();
+      const location = document.getElementById("charger-location").value.trim();
+      if (location) {
+        openMapSearch(`EV charging stations / Ladestationen nahe ${location}`);
+        return;
+      }
+      if (!origin || !destination) {
+        document.getElementById(origin ? "travel-destination" : "travel-origin").focus();
+        return;
+      }
+      openMapSearch(`EV charging stations / Ladestationen entlang der Route von ${origin} nach ${destination}`);
     }
 
     function searchStopPlaces(category) {
@@ -2432,6 +2551,7 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         if (!document.getElementById("travel-page").hidden) closeTravelPage();
+        if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
         if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
         if (!document.getElementById("ai-page").hidden) closeAiPage();
         if (!document.getElementById("settings-panel").hidden) closeSettings();
@@ -2485,6 +2605,12 @@
     function renderTiles() {
       const grid = document.getElementById("tile-grid");
       grid.innerHTML = "";
+      const fixedTiles = [
+        { name: "Verkehrsinfo", url: "https://maps.adac.de/verkehr", mode: "direct", badge: "Stau & Baustellen", icon: "🚦" },
+        { name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe", badge: "Iframe + Zurück", icon: "W" },
+        { name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe", badge: "Iframe + Zurück", icon: "A" },
+        { name: "MAPS (Google)", url: "https://maps.google.com/", mode: "direct", badge: "Karte & Navigation", icon: "M" }
+      ];
 
       function makeFixedTile(name, url, mode, badge, fallbackIcon, accessibleName = name) {
         const card = document.createElement("div");
@@ -2497,10 +2623,14 @@
           ? `<img src="${favicon}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${escapeHtml(fallbackIcon)}';">`
           : escapeHtml(fallbackIcon);
         card.innerHTML = `
+          <button type="button" class="favorite-toggle" aria-label="Favorit umschalten" aria-pressed="false">☆</button>
           <div class="tile-icon">${iconMarkup}</div>
           <div class="tile-title">${escapeHtml(name)}</div>
           <div class="tile-badge ${mode === "iframe" ? "iframe-mode" : ""}">${escapeHtml(badge)}</div>
         `;
+        const favoriteButton = card.querySelector(".favorite-toggle");
+        syncFavoriteButton(favoriteButton, { name, url });
+        favoriteButton.onclick = event => { event.stopPropagation(); toggleFavorite({ name, url }); };
         card.onclick = () => openTile({ name, url, mode });
         card.onkeydown = event => {
           if (event.key === "Enter" || event.key === " ") {
@@ -2511,10 +2641,7 @@
         return card;
       }
 
-      grid.appendChild(makeFixedTile("Verkehrsinfo", "https://maps.adac.de/verkehr", "direct", "Stau & Baustellen", "🚦"));
-      grid.appendChild(makeFixedTile("Windy Wetter", "https://embed.windy.com", "iframe", "Iframe + Zurück", "W"));
-      grid.appendChild(makeFixedTile("ABRP Routenplaner", "https://abetterrouteplanner.com", "iframe", "Iframe + Zurück", "A"));
-      grid.appendChild(makeFixedTile("MAPS (Google)", "https://maps.google.com/", "direct", "Karte & Navigation", "M", "Google Maps"));
+      fixedTiles.forEach(tile => grid.appendChild(makeFixedTile(tile.name, tile.url, tile.mode, tile.badge, tile.icon, tile.name === "MAPS (Google)" ? "Google Maps" : tile.name)));
 
       tiles.forEach((tile, index) => {
         if (["Windy Wetter", "ABRP Routenplaner"].includes(tile.name)) return;
@@ -2528,6 +2655,7 @@
         const initial = tile.name.charAt(0).toUpperCase();
 
         card.innerHTML = `
+          <button type="button" class="favorite-toggle" aria-label="Favorit umschalten" aria-pressed="false">☆</button>
           <div class="tile-actions">
             <button class="mini-btn" onclick="event.stopPropagation(); openTileModal(${index})" aria-label="Bearbeiten">✎</button>
             <button class="mini-btn danger" onclick="event.stopPropagation(); deleteTile(${index})" aria-label="Löschen">✕</button>
@@ -2540,10 +2668,111 @@
             ${tile.mode === "iframe" ? "Iframe + Zurück" : "Direktaufruf"}
           </div>
         `;
+        const favoriteButton = card.querySelector(".favorite-toggle");
+        syncFavoriteButton(favoriteButton, tile);
+        favoriteButton.onclick = event => { event.stopPropagation(); toggleFavorite(tile); };
         grid.appendChild(card);
       });
     }
 
+    function favoriteKey(item) {
+      const type = item.type || "tile";
+      return type === "tile"
+        ? JSON.stringify([item.name, item.url])
+        : JSON.stringify([type, item.id, item.url]);
+    }
+    function appendFavoriteToggle(card, item) {
+      card.querySelector(":scope > .app-favorite-toggle")?.remove();
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "app-favorite-toggle";
+      button.onclick = event => { event.preventDefault(); event.stopPropagation(); toggleFavorite(item); };
+      syncFavoriteButton(button, item);
+      card.appendChild(button);
+    }
+    function openFavoritesPage() {
+      document.getElementById("favorites-page").hidden = false;
+      document.body.style.overflow = "hidden";
+      renderFavoritesPage();
+    }
+    function closeFavoritesPage() {
+      document.getElementById("favorites-page").hidden = true;
+      document.body.style.overflow = "";
+    }
+    function collectFavoriteItems() {
+      renderCarApps();
+      renderAiApps();
+      const items = [
+        { type: "tile", name: "Verkehrsinfo", url: "https://maps.adac.de/verkehr", mode: "direct", icon: "🚦" },
+        { type: "tile", name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe", icon: "🌦️" },
+        { type: "tile", name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe", icon: "🛣️" },
+        { type: "tile", name: "MAPS (Google)", url: "https://maps.google.com/", mode: "direct", icon: "🗺️" },
+        ...tiles.filter(tile => !["Windy Wetter", "ABRP Routenplaner"].includes(tile.name)).map(tile => ({ ...tile, type: "tile", icon: tile.name.charAt(0).toUpperCase() }))
+      ];
+      document.querySelectorAll("#car-app-grid .car-app:not([hidden])").forEach(app => {
+        items.push({ type: "car", id: app.dataset.carApp || `custom-${app.dataset.customIndex}`, name: app.querySelector("strong")?.textContent || "Tesla-App", url: app.href, icon: app.querySelector(".car-icon")?.textContent || "🚗" });
+      });
+      document.querySelectorAll("#ai-app-grid .ai-app").forEach(app => {
+        items.push({ type: "ai", id: app.href, name: app.querySelector("strong")?.textContent || "KI-Seite", url: app.href, icon: app.querySelector(".ai-icon")?.textContent || "✦" });
+      });
+      return items;
+    }
+    function renderFavoritesPage() {
+      const container = document.getElementById("favorites-list");
+      container.replaceChildren();
+      const keys = new Set(getFavorites());
+      const matches = [...new Map(collectFavoriteItems().filter(item => keys.has(favoriteKey(item))).map(item => [favoriteKey(item), item])).values()];
+      if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.className = "favorite-empty";
+        empty.textContent = "Noch keine Favoriten. Tippe auf ☆ bei einer Kachel, Tesla-App oder KI-Seite.";
+        container.appendChild(empty);
+        return;
+      }
+      matches.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "favorite-card";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "favorite-open";
+        open.textContent = `${item.icon || "★"}  ${item.name}`;
+        open.onclick = () => {
+          if (item.type === "tile") openTile(item);
+          else if (item.type === "car") openCarApp(item.url);
+          else window.open(item.url, "_blank", "noopener,noreferrer");
+        };
+        const category = document.createElement("small");
+        category.textContent = item.type === "car" ? "Tesla CAR" : item.type === "ai" ? "KI Seite" : "Cockpit-Kachel";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "favorite-remove";
+        remove.textContent = "★";
+        remove.setAttribute("aria-label", `${item.name} aus Favoriten entfernen`);
+        remove.onclick = () => toggleFavorite(item);
+        card.append(open, category, remove);
+        container.appendChild(card);
+      });
+    }
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]").filter(value => typeof value === "string"); }
+      catch { return []; }
+    }
+    function syncFavoriteButton(button, tile) {
+      const active = getFavorites().includes(favoriteKey(tile));
+      button.textContent = active ? "★" : "☆";
+      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("aria-label", active ? `${tile.name} aus Favoriten entfernen` : `${tile.name} zu Favoriten hinzufügen`);
+    }
+    function toggleFavorite(tile) {
+      const key = favoriteKey(tile);
+      const favorites = getFavorites();
+      const next = favorites.includes(key) ? favorites.filter(item => item !== key) : [...favorites, key];
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      renderTiles();
+      renderCarApps();
+      renderAiApps();
+      if (!document.getElementById("favorites-page").hidden) renderFavoritesPage();
+    }
     function openTile(tile) {
       if (tile.mode === "iframe") {
         currentIframeUrl = tile.url;
@@ -2794,6 +3023,9 @@
       }[m]));
     }
 
+    document.getElementById("travel-origin").addEventListener("input", updateDepartureSummary);
+    document.getElementById("travel-destination").addEventListener("input", updateDepartureSummary);
+    document.getElementById("departure-time").addEventListener("input", updateDepartureSummary);
     applyAppearance();
     updateClock();
     setInterval(updateClock, 1000);
