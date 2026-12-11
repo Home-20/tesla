@@ -239,6 +239,7 @@
     }
     button.clock-stack {
       border: 0; background: transparent; color: var(--text-main); padding: 8px 14px; border-radius: 14px;
+      flex-direction: column;
     }
     button.clock-stack:hover { background: var(--surface-card); }
     .clock-overlay { position: fixed; inset: 0; z-index: 12000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at center, #202842 0%, #080a10 78%); color: #fff; cursor: pointer; }
@@ -624,12 +625,12 @@
       top: 8px;
       right: 8px;
       z-index: 2;
-      min-width: 40px;
-      min-height: 40px;
-      padding: 6px;
-      border-radius: 12px;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px;
+      border-radius: 9px;
       color: #ffd166;
-      font-size: 1.25rem;
+      font-size: 0.9rem;
       line-height: 1;
     }
 
@@ -791,6 +792,9 @@
       color: var(--text-muted);
       font-size: 0.92rem;
     }
+    .subpage-clock { text-align: center; flex: 0 1 auto; }
+    .subpage-clock .clock-time { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+    .subpage-clock .clock-date { white-space: nowrap; }
 
     .car-grid,
     .ai-grid {
@@ -832,13 +836,13 @@
       transform: scale(0.97);
     }
 
-    .app-favorite-toggle { position: absolute; top: 8px; right: 8px; z-index: 3; min-width: 40px; min-height: 40px; padding: 5px; color: #ffd166; font-size: 1.2rem; }
+    .app-favorite-toggle { position: absolute; top: 8px; right: 8px; z-index: 3; min-width: 28px; min-height: 28px; padding: 4px; border-radius: 9px; color: #ffd166; font-size: 0.9rem; }
     .favorites-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
     .favorite-card { position: relative; min-height: 112px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 18px 56px 18px 18px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--surface-card); color: var(--text-main); text-align: left; }
     .favorite-card small { color: var(--text-muted); }
     .favorite-open { border: 0; background: transparent; padding: 0; color: var(--text-main); font-size: 1rem; text-align: left; }
     .favorite-open:hover { background: transparent; border-color: transparent; }
-    .favorite-remove { position: absolute; top: 8px; right: 8px; min-width: 40px; min-height: 40px; padding: 5px; color: #ffd166; }
+    .favorite-remove { position: absolute; top: 8px; right: 8px; min-width: 28px; min-height: 28px; padding: 4px; border-radius: 9px; color: #ffd166; font-size: 0.9rem; }
     .car-app[hidden] {
       display: none;
     }
@@ -1138,6 +1142,36 @@
       box-shadow: var(--shadow-modal);
     }
 
+    #sos-modal.modal-backdrop { background: rgba(5, 7, 12, 0.42); }
+    #sos-modal .sos-modal {
+      background: rgba(18, 22, 34, 0.58);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    #sos-modal .sos-link:not(.emergency),
+    #sos-modal .sos-location,
+    #sos-modal .sos-location-result textarea,
+    #sos-modal .sos-location-actions a {
+      background-color: #222838;
+    }
+    #sos-modal .sos-link:not(.emergency):hover,
+    #sos-modal .sos-location-actions a:hover {
+      background-color: #2b3244;
+    }
+    body.light-mode #sos-modal .sos-link:not(.emergency),
+    body.light-mode #sos-modal .sos-location,
+    body.light-mode #sos-modal .sos-location-result textarea,
+    body.light-mode #sos-modal .sos-location-actions a {
+      background-color: #f1f3f8;
+    }
+    body.light-mode #sos-modal .sos-link:not(.emergency):hover,
+    body.light-mode #sos-modal .sos-location-actions a:hover {
+      background-color: #e5e9f2;
+    }
+
     .modal h2 {
       margin-bottom: 16px;
       font-size: 1.28rem;
@@ -1418,7 +1452,7 @@
         grid-template-columns: 1fr;
       }
 
-      .car-grid,
+    .car-grid,
       .ai-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1443,7 +1477,6 @@
       </button>
       <div class="title-copy">
         <h1>Tesla Cockpit</h1>
-        <span id="status-info">Bereit</span>
       </div>
     </div>
 
@@ -1555,7 +1588,8 @@
   <section id="favorites-page" class="favorites-page" aria-labelledby="favorites-page-title" hidden>
     <div class="favorites-inner">
       <div class="favorites-topbar">
-        <div><h2 id="favorites-page-title">Favoriten</h2><p>Deine gespeicherten Kacheln, Tesla-Apps und KI-Seiten.</p></div>
+        <div><h2 id="favorites-page-title">Favoriten</h2></div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeFavoritesPage()">← Zurück</button>
       </div>
       <div id="favorites-list" class="favorites-list"></div>
@@ -1568,8 +1602,9 @@
       <div class="car-topbar">
         <div>
           <h2 id="tesla-car-title">Tesla CAR</h2>
-          <p>Deine Apps für unterwegs – direkt erreichbar vom Cockpit.</p>
+          
         </div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeTeslaCar()">← Zurück</button>
       </div>
       <div class="car-grid" id="car-app-grid">
@@ -1614,8 +1649,9 @@
       <div class="ai-topbar">
         <div>
           <h2 id="ai-title">KI Seiten</h2>
-          <p>Deine KI-Dienste – direkt erreichbar vom Cockpit.</p>
+          
         </div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeAiPage()">← Zurück</button>
       </div>
       <div class="ai-grid" id="ai-app-grid"></div>
@@ -1641,8 +1677,9 @@
       <div class="travel-topbar">
         <div>
           <h2 id="travel-title" tabindex="-1">Unterwegs</h2>
-          <p>Ideen und kleine Helfer für eure Reise</p>
+          
         </div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button class="travel-back" type="button" onclick="closeTravelPage()">← Zurück</button>
       </div>
       <div class="travel-card-grid">
@@ -1734,7 +1771,7 @@
     <section class="modal sos-modal" role="dialog" aria-modal="true" aria-labelledby="sos-title">
       <div class="sos-modal-header">
         <h2 id="sos-title">SOS &amp; Pannenhilfe</h2>
-        <button type="button" onclick="closeSosModal()" aria-label="SOS-Fenster schließen">✕</button>
+        <button type="button" onclick="closeSosModal()">← Zurück</button>
       </div>
       <div class="sos-links">
         <a class="sos-link emergency" href="tel:112"><span>Feuerwehr / Rettungsdienst</span><strong>112</strong></a>
@@ -1984,6 +2021,8 @@
         weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(now);
       document.getElementById("local-date").textContent = dateText;
+      document.querySelectorAll(".subpage-time").forEach(el => { el.textContent = timeText; });
+      document.querySelectorAll(".subpage-date").forEach(el => { el.textContent = dateText; });
       document.getElementById("clock-overlay-time").textContent = timeText;
       document.getElementById("clock-overlay-date").textContent = dateText;
     }
@@ -2602,11 +2641,6 @@
     });
 
     /* ==================== KACHELN & SPEICHER ==================== */
-    function updateStatusInfo() {
-      const savedId = localStorage.getItem(SYNC_ID_KEY);
-      const el = document.getElementById("status-info");
-      el.textContent = savedId ? "Bereit · Backup-Code aktiv" : "Bereit · Lokal gespeichert";
-    }
 
     function loadTiles() {
       try {
@@ -2621,7 +2655,6 @@
         tiles = [...DEFAULT_TILES];
       }
       renderTiles();
-      updateStatusInfo();
     }
 
     function persistTiles() {
@@ -2934,7 +2967,6 @@
       localStorage.removeItem(SYNC_ID_KEY);
       document.getElementById("cloud-current-id").value = "";
       document.getElementById("cloud-restore-id").value = "";
-      updateStatusInfo();
       setCloudFeedback("Gespeicherter Backup-Code entfernt.", "ok");
     }
 
@@ -2992,7 +3024,6 @@
         document.getElementById("cloud-current-id").value = code;
         document.getElementById("cloud-restore-id").value = code;
         localStorage.setItem(SYNC_ID_KEY, code);
-        updateStatusInfo();
         setCloudFeedback(`Backup-Code erstellt (${tiles.length} Kacheln). Kopiere ihn und übertrage ihn auf dein anderes Gerät.`, "ok");
       } catch (err) {
         setCloudFeedback(err.message || "Backup-Code konnte nicht erstellt werden.", "err");
@@ -3014,7 +3045,6 @@
         localStorage.setItem(SYNC_ID_KEY, cleanCode);
         document.getElementById("cloud-current-id").value = cleanCode;
         renderTiles();
-        updateStatusInfo();
         setCloudFeedback(`${tiles.length} Kacheln aus dem Backup-Code geladen.`, "ok");
       } catch (err) {
         setCloudFeedback(err.message || "Backup-Code konnte nicht geladen werden.", "err");
