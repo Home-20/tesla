@@ -777,6 +777,11 @@
     .speedometer-start { min-width: 190px; padding: 14px 22px; border-radius: 14px; font-size: 1rem; }
     .speedometer-sound-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0; color: var(--text-main); font-size: 1rem; cursor: pointer; }
     .speedometer-sound-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .speedometer-sound-style { display:flex; align-items:center; gap:7px; color:var(--text-muted); font-size:.9rem; }
+    .speedometer-sound-style select { max-width:210px; padding:8px 10px; color:var(--text-main); background:var(--surface-input); border:1px solid var(--border-strong); border-radius:10px; }
+    .speedometer-volume-control { display:flex; align-items:center; gap:7px; color:var(--text-muted); font-size:.9rem; white-space:nowrap; }
+    .speedometer-volume-control input { width:clamp(72px, 10vw, 130px); accent-color:var(--accent); }
+    .speedometer-volume-control output { min-width:38px; color:var(--text-main); font-variant-numeric:tabular-nums; }
     @media (max-height: 700px) {
       .speedometer-page { padding: 10px 16px; }
       .speedometer-card { margin: 4px auto; padding: 8px 14px; }
@@ -1779,11 +1784,13 @@
       <article id="speedometer-card" class="speedometer-card" data-mode="digital" aria-live="polite">
         <div class="speedometer-mode-switch" role="group" aria-label="Tachoanzeige"><button type="button" id="speedometer-digital-btn" aria-pressed="true" onclick="setSpeedometerMode('digital')">DIGITAL</button><button type="button" id="speedometer-analog-btn" aria-pressed="false" onclick="setSpeedometerMode('analog')">ANALOG</button></div>
         <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
-        <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h"><svg viewBox="0 0 300 238" role="img" aria-labelledby="speedometer-dial-title"><title id="speedometer-dial-title">Analoge GPS-Geschwindigkeit</title><path class="speedometer-dial-track" d="M 48 198 A 112 112 0 1 1 252 198"/><g id="speedometer-ticks"></g><line id="speedometer-needle" class="speedometer-needle" x1="150" y1="150" x2="150" y2="58" transform="rotate(-135 150 150)"/><circle class="speedometer-hub" cx="150" cy="150" r="9"/><text id="speedometer-analog-value" class="speedometer-analog-value" x="150" y="178">0</text><text class="speedometer-analog-unit" x="150" y="198">km/h</text></svg></div>
+        <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h"><svg viewBox="0 0 300 250" role="img" aria-labelledby="speedometer-dial-title"><title id="speedometer-dial-title">Analoge GPS-Geschwindigkeit</title><path class="speedometer-dial-track" d="M 38 150 A 112 112 0 0 1 262 150"/><g id="speedometer-ticks"></g><line id="speedometer-needle" class="speedometer-needle" x1="150" y1="150" x2="150" y2="58" transform="rotate(-90 150 150)"/><circle class="speedometer-hub" cx="150" cy="150" r="9"/><text id="speedometer-analog-value" class="speedometer-analog-value" x="150" y="198">0</text><text class="speedometer-analog-unit" x="150" y="220">km/h</text></svg></div>
         <p id="speedometer-status" class="speedometer-status">Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.</p>
         <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         <div class="speedometer-controls"><button id="speedometer-start" class="speedometer-start primary" type="button" onclick="toggleSpeedometer()">GPS starten</button>
-          <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label></div>
+          <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label>
+          <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner" selected>Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option></select></label>
+          <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label></div>
       </article>
     </div>
   </section>
@@ -2217,7 +2224,7 @@
         motorSpeedKmh = speed == null ? 0 : Math.max(0, speed * 3.6);
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
-        document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-135 + Math.min(motorSpeedKmh, 240) / 240 * 270)} 150 150)`);
+        document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
         updateMotorSound();
         document.getElementById("speedometer-accuracy").textContent = Number.isFinite(position.coords.accuracy) ? `± ${Math.round(position.coords.accuracy)} m` : "—";
         document.getElementById("speedometer-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2270,7 +2277,7 @@
         harmonic.connect(harmonicGain);
         harmonicGain.connect(filter);
         harmonic.start();
-        motorAudio = { context, master, filter, engine, harmonic };
+        motorAudio = { context, master, filter, engine, harmonic, harmonicGain };
         await context.resume();
         updateMotorSound();
       } catch {
@@ -2282,15 +2289,33 @@
 
     function updateMotorSound() {
       if (!motorAudio || !motorSoundEnabled) return;
-      const { context, master, filter, engine, harmonic } = motorAudio;
+      const { context, master, filter, engine, harmonic, harmonicGain } = motorAudio;
       const now = context.currentTime;
-      const rpm = 800 + Math.min(motorSpeedKmh, 220) * 32;
-      const base = rpm / 60;
-      engine.frequency.setTargetAtTime(base, now, 0.12);
-      harmonic.frequency.setTargetAtTime(base * 2, now, 0.12);
-      filter.frequency.setTargetAtTime(650 + Math.min(motorSpeedKmh, 220) * 12, now, 0.18);
-      master.gain.setTargetAtTime(0.10, now, 0.18);
+      const speed = Math.min(motorSpeedKmh, 220);
+      const styles = {
+        diesel: { base: 24 + speed * 0.72, ratio: 1.48, wave: "sawtooth", overtone: "square", cutoff: 380 + speed * 5, level: 0.105, overtoneLevel: 0.38 },
+        benziner: { base: 32 + speed * 1.12, ratio: 2, wave: "sawtooth", overtone: "triangle", cutoff: 620 + speed * 9, level: 0.09, overtoneLevel: 0.28 },
+        sportwagen: { base: 44 + speed * 1.65, ratio: 2.5, wave: "sawtooth", overtone: "square", cutoff: 900 + speed * 13, level: 0.085, overtoneLevel: 0.22 },
+        elektro: { base: 55 + speed * 2.6, ratio: 2.35, wave: "sine", overtone: "triangle", cutoff: 1250 + speed * 10, level: 0.07, overtoneLevel: 0.16, speedGain: 1.25 },
+        elektro_porsche: { base: 72 + speed * 3.0, ratio: 1.5, wave: "sine", overtone: "triangle", cutoff: 1750 + speed * 12, level: 0.075, overtoneLevel: 0.22, speedGain: 1.8 },
+        elektro_audi: { base: 42 + speed * 2.15, ratio: 3.2, wave: "triangle", overtone: "sine", cutoff: 1000 + speed * 16, level: 0.078, overtoneLevel: 0.14, speedGain: 1.5 }
+      };
+      const sound = styles[document.getElementById("motor-sound-style").value] || styles.benziner;
+      engine.type = sound.wave;
+      harmonic.type = sound.overtone;
+      harmonicGain.gain.setTargetAtTime(sound.overtoneLevel, now, 0.14);
+      engine.frequency.setTargetAtTime(sound.base, now, 0.12);
+      harmonic.frequency.setTargetAtTime(sound.base * sound.ratio, now, 0.12);
+      filter.frequency.setTargetAtTime(sound.cutoff, now, 0.18);
+      const volume = Number(document.getElementById("motor-sound-volume").value) / 100;
+      const speedBoost = 1 + (sound.speedGain || 0) * (speed / 220);
+      master.gain.setTargetAtTime(sound.level * volume * speedBoost, now, 0.18);
     }
+    function setMotorVolume(value) {
+      document.getElementById("motor-sound-volume-value").textContent = `${Math.round(Number(value))} %`;
+      updateMotorSound();
+    }
+
     function setSpeedometerMode(mode) {
       const analog = mode === "analog";
       document.getElementById("speedometer-card").dataset.mode = analog ? "analog" : "digital";
@@ -2301,7 +2326,7 @@
     function drawSpeedometerTicks() {
       const group = document.getElementById("speedometer-ticks");
       for (let value = 0; value <= 240; value += 20) {
-        const angle = (-135 + value / 240 * 270) * Math.PI / 180;
+        const angle = (180 + value / 240 * 180) * Math.PI / 180;
         const inner = value % 40 === 0 ? 91 : 98;
         const outer = 108;
         const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -2312,7 +2337,8 @@
         if (value % 40 === 0) {
           const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
           label.setAttribute("x", 150 + Math.cos(angle) * 77); label.setAttribute("y", 150 + Math.sin(angle) * 77);
-          label.setAttribute("class", "speedometer-tick-label"); label.textContent = value; group.appendChild(label);
+          label.setAttribute("class", "speedometer-tick-label"); label.textContent = value;
+          group.appendChild(label);
         }
       }
     }
