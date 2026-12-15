@@ -1789,7 +1789,7 @@
         <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         <div class="speedometer-controls"><button id="speedometer-start" class="speedometer-start primary" type="button" onclick="toggleSpeedometer()">GPS starten</button>
           <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label>
-          <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner" selected>Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option></select></label>
+          <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner" selected>Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option><option value="elektro_vorlage">Elektro · Sounddesign</option></select></label>
           <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label></div>
       </article>
     </div>
@@ -2201,6 +2201,9 @@
     let motorAudio = null;
     let motorSoundEnabled = false;
     let motorSpeedKmh = 0;
+    let motorAccelerationKmhPerSec = 0;
+    let lastMotorSpeedKmh = null;
+    let lastMotorSpeedTimestamp = null;
 
     function openSpeedometerPage() {
       document.getElementById("speedometer-page").hidden = false;
@@ -2221,7 +2224,19 @@
       document.getElementById("speedometer-start").textContent = "GPS stoppen";
       speedometerWatchId = navigator.geolocation.watchPosition(position => {
         const speed = position.coords.speed;
-        motorSpeedKmh = speed == null ? 0 : Math.max(0, speed * 3.6);
+        const nextSpeedKmh = speed == null ? 0 : Math.max(0, speed * 3.6);
+        const timestamp = position.timestamp || Date.now();
+        if (lastMotorSpeedKmh !== null && lastMotorSpeedTimestamp !== null) {
+          const elapsed = (timestamp - lastMotorSpeedTimestamp) / 1000;
+          if (elapsed >= 0.25 && elapsed <= 5 && speed !== null) {
+            const measuredAcceleration = Math.max(-12, Math.min(12, (nextSpeedKmh - lastMotorSpeedKmh) / elapsed));
+            motorAccelerationKmhPerSec = motorAccelerationKmhPerSec * 0.55 + measuredAcceleration * 0.45;
+          } else if (elapsed > 5 || speed === null) {
+            motorAccelerationKmhPerSec = 0;
+          }
+        }
+        if (speed !== null) { lastMotorSpeedKmh = nextSpeedKmh; lastMotorSpeedTimestamp = timestamp; }
+        motorSpeedKmh = nextSpeedKmh;
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
@@ -2298,15 +2313,20 @@
         sportwagen: { base: 44 + speed * 1.65, ratio: 2.5, wave: "sawtooth", overtone: "square", cutoff: 900 + speed * 13, level: 0.085, overtoneLevel: 0.22 },
         elektro: { base: 55 + speed * 2.6, ratio: 2.35, wave: "sine", overtone: "triangle", cutoff: 1250 + speed * 10, level: 0.07, overtoneLevel: 0.16, speedGain: 1.25 },
         elektro_porsche: { base: 72 + speed * 3.0, ratio: 1.5, wave: "sine", overtone: "triangle", cutoff: 1750 + speed * 12, level: 0.075, overtoneLevel: 0.22, speedGain: 1.8 },
-        elektro_audi: { base: 42 + speed * 2.15, ratio: 3.2, wave: "triangle", overtone: "sine", cutoff: 1000 + speed * 16, level: 0.078, overtoneLevel: 0.14, speedGain: 1.5 }
+        elektro_audi: { base: 42 + speed * 2.15, ratio: 3.2, wave: "triangle", overtone: "sine", cutoff: 1000 + speed * 16, level: 0.078, overtoneLevel: 0.14, speedGain: 1.5 },
+        elektro_vorlage: { base: 68 + speed * 3.1, ratio: 1.65, wave: "sine", overtone: "triangle", cutoff: 1450 + speed * 17, level: 0.08, overtoneLevel: 0.2, speedGain: 1.7 }
       };
       const sound = styles[document.getElementById("motor-sound-style").value] || styles.benziner;
       engine.type = sound.wave;
       harmonic.type = sound.overtone;
       harmonicGain.gain.setTargetAtTime(sound.overtoneLevel, now, 0.14);
-      engine.frequency.setTargetAtTime(sound.base, now, 0.12);
-      harmonic.frequency.setTargetAtTime(sound.base * sound.ratio, now, 0.12);
-      filter.frequency.setTargetAtTime(sound.cutoff, now, 0.18);
+      const acceleration = Math.max(-8, Math.min(8, motorAccelerationKmhPerSec));
+      const electricPitch = sound.speedGain
+        ? (acceleration >= 0 ? 1 + acceleration / 8 * 0.65 : Math.max(0.48, 1 + acceleration / 8 * 0.52))
+        : 1;
+      engine.frequency.setTargetAtTime(sound.base * electricPitch, now, 0.28);
+      harmonic.frequency.setTargetAtTime(sound.base * electricPitch * sound.ratio, now, 0.28);
+      filter.frequency.setTargetAtTime(sound.cutoff * (acceleration < 0 && sound.speedGain ? 0.72 : electricPitch), now, 0.3);
       const volume = Number(document.getElementById("motor-sound-volume").value) / 100;
       const speedBoost = 1 + (sound.speedGain || 0) * (speed / 220);
       master.gain.setTargetAtTime(sound.level * volume * speedBoost, now, 0.18);
