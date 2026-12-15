@@ -1621,6 +1621,14 @@
       }
     }
   
+
+    .speedometer-tuning { width:min(100%,760px); align-self:center; margin-top:12px; text-align:left; border-top:1px solid var(--border-subtle); padding-top:8px; }
+    .speedometer-tuning summary { color:var(--text-muted); cursor:pointer; padding:4px 2px; font-size:.9rem; }
+    .speedometer-tuning-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px 18px; padding:10px 2px 2px; }
+    .speedometer-tuning-row label { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; color:var(--text-muted); font-size:.82rem; }
+    .speedometer-tuning-row output { color:var(--text-main); font-variant-numeric:tabular-nums; }
+    .speedometer-tuning-row input { width:100%; accent-color:var(--accent); }
+    .speedometer-curve-hints { display:flex; justify-content:space-between; color:var(--text-muted); font-size:.72rem; margin-top:-2px; }
     /* Tacho nutzt die verfügbare Höhe des Fahrzeug-Displays. */
     .speedometer-inner {
       width: 100%;
@@ -1791,6 +1799,14 @@
           <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label>
           <label class="speedometer-sound-style">Klang <select id="motor-sound-style" aria-label="Motorsound auswählen" onchange="updateMotorSound()"><option value="diesel">Diesel</option><option value="benziner" selected>Benziner</option><option value="sportwagen">Sportwagen</option><option value="elektro">Elektro (Porsche/Audi)</option><option value="elektro_porsche">Elektro Sport · Porsche</option><option value="elektro_audi">Elektro GT · Audi</option><option value="elektro_vorlage">Elektro · Sounddesign</option></select></label>
           <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label></div>
+        <details class="speedometer-tuning"><summary>Soundregler</summary><div class="speedometer-tuning-grid">
+          <div class="speedometer-tuning-row"><label for="motor-sound-speed"><span>Geschwindigkeit</span><span><output id="motor-sound-speed-value">45</output> km/h</span></label><input id="motor-sound-speed" type="range" min="0" max="220" step="1" value="45" oninput="setManualSoundSpeed(this.value)" /></div>
+          <div class="speedometer-tuning-row"><label for="motor-sound-load"><span>Schub / Last</span><span><output id="motor-sound-load-value">35</output> %</span></label><input id="motor-sound-load" type="range" min="0" max="100" step="1" value="35" oninput="updateMotorSoundControls()" /></div>
+          <div class="speedometer-tuning-row"><label for="motor-sound-cutoff"><span>Filter-Cutoff</span><span><output id="motor-sound-cutoff-value">900</output> Hz</span></label><input id="motor-sound-cutoff" type="range" min="180" max="4200" step="10" value="900" oninput="updateMotorSoundControls()" /></div>
+          <div class="speedometer-tuning-row"><label for="motor-sound-curve"><span>Kurvenverlauf</span><span><output id="motor-sound-curve-value">50</output> %</span></label><input id="motor-sound-curve" type="range" min="0" max="100" step="1" value="50" aria-label="Kurvenverlauf von weich bis direkt" oninput="updateMotorSoundControls()" /><div class="speedometer-curve-hints"><span>Weich</span><span>Direkt</span></div></div>
+          <div class="speedometer-tuning-row"><label for="motor-sound-bass"><span>Bass</span><span><output id="motor-sound-bass-value">0</output> dB</span></label><input id="motor-sound-bass" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
+          <div class="speedometer-tuning-row"><label for="motor-sound-treble"><span>Höhen</span><span><output id="motor-sound-treble-value">0</output> dB</span></label><input id="motor-sound-treble" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
+        </div></details>
       </article>
     </div>
   </section>
@@ -2201,9 +2217,11 @@
     let motorAudio = null;
     let motorSoundEnabled = false;
     let motorSpeedKmh = 0;
+    let soundSpeedKmh = 45;
     let motorAccelerationKmhPerSec = 0;
     let lastMotorSpeedKmh = null;
     let lastMotorSpeedTimestamp = null;
+    let manualAccelerationTimer = null;
 
     function openSpeedometerPage() {
       document.getElementById("speedometer-page").hidden = false;
@@ -2215,6 +2233,53 @@
       stopSpeedometer();
     }
 
+    function updateSoundSpeed(value, timestamp = Date.now(), valid = true) {
+      if (!valid) {
+        soundSpeedKmh = 0;
+        motorAccelerationKmhPerSec = 0;
+        lastMotorSpeedKmh = null;
+        lastMotorSpeedTimestamp = null;
+      } else {
+        const next = Math.max(0, Math.min(220, Number(value) || 0));
+        if (lastMotorSpeedKmh !== null && lastMotorSpeedTimestamp !== null) {
+          const elapsed = (timestamp - lastMotorSpeedTimestamp) / 1000;
+          if (elapsed >= 0.1 && elapsed <= 5) {
+            const measuredAcceleration = Math.max(-12, Math.min(12, (next - lastMotorSpeedKmh) / elapsed));
+            motorAccelerationKmhPerSec = motorAccelerationKmhPerSec * 0.55 + measuredAcceleration * 0.45;
+          } else {
+            motorAccelerationKmhPerSec = 0;
+          }
+        }
+        soundSpeedKmh = next;
+        lastMotorSpeedKmh = next;
+        lastMotorSpeedTimestamp = timestamp;
+      }
+      document.getElementById("motor-sound-speed").value = String(Math.round(soundSpeedKmh));
+      document.getElementById("motor-sound-speed-value").textContent = String(Math.round(soundSpeedKmh));
+      updateMotorSound();
+    }
+
+    function setManualSoundSpeed(value) {
+      if (speedometerWatchId !== null) return;
+      updateSoundSpeed(value, Date.now(), true);
+      clearTimeout(manualAccelerationTimer);
+      manualAccelerationTimer = setTimeout(() => {
+        if (speedometerWatchId === null) { motorAccelerationKmhPerSec = 0; updateMotorSound(); }
+      }, 450);
+    }
+    function updateMotorSoundControls() {
+      const load = document.getElementById("motor-sound-load").value;
+      const cutoff = document.getElementById("motor-sound-cutoff").value;
+      const curve = document.getElementById("motor-sound-curve").value;
+      const bass = document.getElementById("motor-sound-bass").value;
+      const treble = document.getElementById("motor-sound-treble").value;
+      document.getElementById("motor-sound-load-value").textContent = load;
+      document.getElementById("motor-sound-cutoff-value").textContent = cutoff;
+      document.getElementById("motor-sound-curve-value").textContent = curve;
+      document.getElementById("motor-sound-bass-value").textContent = bass;
+      document.getElementById("motor-sound-treble-value").textContent = treble;
+      updateMotorSound();
+    }
     function toggleSpeedometer() {
       if (speedometerWatchId !== null) { stopSpeedometer(); return; }
       const status = document.getElementById("speedometer-status");
@@ -2222,20 +2287,11 @@
       if (!window.isSecureContext) { status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost."; return; }
       status.textContent = "Warte auf GPS-Signal …";
       document.getElementById("speedometer-start").textContent = "GPS stoppen";
+      document.getElementById("motor-sound-speed").disabled = true;
       speedometerWatchId = navigator.geolocation.watchPosition(position => {
         const speed = position.coords.speed;
         const nextSpeedKmh = speed == null ? 0 : Math.max(0, speed * 3.6);
-        const timestamp = position.timestamp || Date.now();
-        if (lastMotorSpeedKmh !== null && lastMotorSpeedTimestamp !== null) {
-          const elapsed = (timestamp - lastMotorSpeedTimestamp) / 1000;
-          if (elapsed >= 0.25 && elapsed <= 5 && speed !== null) {
-            const measuredAcceleration = Math.max(-12, Math.min(12, (nextSpeedKmh - lastMotorSpeedKmh) / elapsed));
-            motorAccelerationKmhPerSec = motorAccelerationKmhPerSec * 0.55 + measuredAcceleration * 0.45;
-          } else if (elapsed > 5 || speed === null) {
-            motorAccelerationKmhPerSec = 0;
-          }
-        }
-        if (speed !== null) { lastMotorSpeedKmh = nextSpeedKmh; lastMotorSpeedTimestamp = timestamp; }
+        updateSoundSpeed(nextSpeedKmh, position.timestamp || Date.now(), speed !== null);
         motorSpeedKmh = nextSpeedKmh;
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
@@ -2254,6 +2310,7 @@
     function stopSpeedometer() {
       if (speedometerWatchId !== null) navigator.geolocation.clearWatch(speedometerWatchId);
       speedometerWatchId = null;
+      document.getElementById("motor-sound-speed").disabled = false;
       document.getElementById("speedometer-start").textContent = "GPS starten";
     }
 
@@ -2274,10 +2331,18 @@
         const context = new AudioContextClass();
         const master = context.createGain();
         const filter = context.createBiquadFilter();
+        const bassFilter = context.createBiquadFilter();
+        bassFilter.type = "lowshelf";
+        bassFilter.frequency.value = 180;
+        const trebleFilter = context.createBiquadFilter();
+        trebleFilter.type = "highshelf";
+        trebleFilter.frequency.value = 3200;
         filter.type = "lowpass";
         filter.frequency.value = 900;
         master.gain.value = 0;
-        filter.connect(master);
+        filter.connect(bassFilter);
+        bassFilter.connect(trebleFilter);
+        trebleFilter.connect(master);
         master.connect(context.destination);
         const engine = context.createOscillator();
         engine.type = "sawtooth";
@@ -2292,7 +2357,7 @@
         harmonic.connect(harmonicGain);
         harmonicGain.connect(filter);
         harmonic.start();
-        motorAudio = { context, master, filter, engine, harmonic, harmonicGain };
+        motorAudio = { context, master, filter, bassFilter, trebleFilter, engine, harmonic, harmonicGain };
         await context.resume();
         updateMotorSound();
       } catch {
@@ -2304,9 +2369,9 @@
 
     function updateMotorSound() {
       if (!motorAudio || !motorSoundEnabled) return;
-      const { context, master, filter, engine, harmonic, harmonicGain } = motorAudio;
+      const { context, master, filter, bassFilter, trebleFilter, engine, harmonic, harmonicGain } = motorAudio;
       const now = context.currentTime;
-      const speed = Math.min(motorSpeedKmh, 220);
+      const speed = Math.min(soundSpeedKmh, 220);
       const styles = {
         diesel: { base: 24 + speed * 0.72, ratio: 1.48, wave: "sawtooth", overtone: "square", cutoff: 380 + speed * 5, level: 0.105, overtoneLevel: 0.38 },
         benziner: { base: 32 + speed * 1.12, ratio: 2, wave: "sawtooth", overtone: "triangle", cutoff: 620 + speed * 9, level: 0.09, overtoneLevel: 0.28 },
@@ -2317,19 +2382,30 @@
         elektro_vorlage: { base: 68 + speed * 3.1, ratio: 1.65, wave: "sine", overtone: "triangle", cutoff: 1450 + speed * 17, level: 0.08, overtoneLevel: 0.2, speedGain: 1.7 }
       };
       const sound = styles[document.getElementById("motor-sound-style").value] || styles.benziner;
+      const load = Number(document.getElementById("motor-sound-load").value) / 100;
+      const cutoffSetting = Number(document.getElementById("motor-sound-cutoff").value);
+      const bassDb = Number(document.getElementById("motor-sound-bass").value);
+      const trebleDb = Number(document.getElementById("motor-sound-treble").value);
+      const curveShape = Number(document.getElementById("motor-sound-curve").value) / 100;
       engine.type = sound.wave;
       harmonic.type = sound.overtone;
-      harmonicGain.gain.setTargetAtTime(sound.overtoneLevel, now, 0.14);
+      harmonicGain.gain.setTargetAtTime(sound.overtoneLevel * (0.5 + load), now, 0.14);
       const acceleration = Math.max(-8, Math.min(8, motorAccelerationKmhPerSec));
+      const accelerationAmount = Math.min(1, Math.abs(acceleration) / 8);
+      const curveExponent = 2.2 - curveShape * 1.6;
+      const shapedAcceleration = Math.pow(accelerationAmount, curveExponent);
       const electricPitch = sound.speedGain
-        ? (acceleration >= 0 ? 1 + acceleration / 8 * 0.65 : Math.max(0.48, 1 + acceleration / 8 * 0.52))
+        ? (acceleration >= 0 ? 1 + shapedAcceleration * 0.65 : Math.max(0.48, 1 - shapedAcceleration * 0.52))
         : 1;
       engine.frequency.setTargetAtTime(sound.base * electricPitch, now, 0.28);
       harmonic.frequency.setTargetAtTime(sound.base * electricPitch * sound.ratio, now, 0.28);
-      filter.frequency.setTargetAtTime(sound.cutoff * (acceleration < 0 && sound.speedGain ? 0.72 : electricPitch), now, 0.3);
+      const effectiveCutoff = Math.min(8000, sound.cutoff * cutoffSetting / 900 + load * 1800 + speed * 8);
+      filter.frequency.setTargetAtTime(effectiveCutoff * (acceleration < 0 && sound.speedGain ? 0.72 : electricPitch), now, 0.3);
+      bassFilter.gain.setTargetAtTime(bassDb, now, 0.08);
+      trebleFilter.gain.setTargetAtTime(trebleDb, now, 0.08);
       const volume = Number(document.getElementById("motor-sound-volume").value) / 100;
       const speedBoost = 1 + (sound.speedGain || 0) * (speed / 220);
-      master.gain.setTargetAtTime(sound.level * volume * speedBoost, now, 0.18);
+      master.gain.setTargetAtTime(sound.level * volume * speedBoost * (0.5 + load * 1.1), now, 0.18);
     }
     function setMotorVolume(value) {
       document.getElementById("motor-sound-volume-value").textContent = `${Math.round(Number(value))} %`;
