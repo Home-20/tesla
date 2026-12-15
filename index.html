@@ -749,11 +749,47 @@
       min-height: 32px;
     }
 
+
+    .speedometer-topbar { margin-bottom: 10px; padding-bottom: 8px; }
+    .speedometer-mode-switch { margin-bottom: 8px; }
+    .speedometer-card { max-width: 760px; margin: clamp(8px, 2vh, 20px) auto; padding: clamp(14px, 2.5vw, 24px); border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); box-shadow: var(--shadow-card); text-align: center; }
+    .speedometer-mode-switch { display:flex; justify-content:center; gap:8px; margin:0 auto 8px; }
+    .speedometer-mode-switch button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+    .speedometer-analog { width:min(58vw, 330px); margin:-8px auto 0; }
+    .speedometer-analog svg { display:block; width:100%; overflow:visible; }
+    .speedometer-dial-track { fill:none; stroke:var(--border-strong); stroke-width:8; stroke-linecap:round; }
+    .speedometer-tick { stroke:var(--text-muted); stroke-width:2; }
+    .speedometer-tick.major { stroke:var(--text-main); stroke-width:3; }
+    .speedometer-tick-label { fill:var(--text-muted); font-size:11px; text-anchor:middle; dominant-baseline:middle; }
+    .speedometer-needle { stroke:#ef4b55; stroke-width:5; stroke-linecap:round; }
+    .speedometer-hub { fill:#ef4b55; stroke:var(--surface-elevated); stroke-width:4; }
+    .speedometer-analog-value { fill:var(--text-main); font-size:30px; font-weight:700; text-anchor:middle; }
+    .speedometer-analog-unit { fill:var(--text-muted); font-size:13px; text-anchor:middle; }
+    .speedometer-controls { display:flex; justify-content:center; align-items:center; gap:20px; flex-wrap:wrap; margin-top:10px; }
+    .speedometer-card[data-mode="analog"] .speedometer-reading { display:none; }
+    .speedometer-card[data-mode="digital"] .speedometer-analog { display:none; }
+    .speedometer-reading { display: flex; align-items: baseline; justify-content: center; gap: 14px; color: var(--text-main); }
+    .speedometer-value { font-size: clamp(6rem, 24vw, 15rem); font-variant-numeric: tabular-nums; font-weight: 700; line-height: .95; letter-spacing: -.07em; }
+    .speedometer-unit { font-size: clamp(1.5rem, 5vw, 3rem); color: var(--text-muted); }
+    .speedometer-status { min-height: 1.2em; margin: 8px 0; color: var(--text-muted); }
+    .speedometer-meta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; color: var(--text-muted); font-size: .9rem; }
+    .speedometer-meta strong { color: var(--text-main); }
+    .speedometer-start { min-width: 190px; padding: 14px 22px; border-radius: 14px; font-size: 1rem; }
+    .speedometer-sound-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0; color: var(--text-main); font-size: 1rem; cursor: pointer; }
+    .speedometer-sound-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+    @media (max-height: 700px) {
+      .speedometer-page { padding: 10px 16px; }
+      .speedometer-card { margin: 4px auto; padding: 8px 14px; }
+      .speedometer-analog { width: min(48vh, 280px); margin: -12px auto -8px; }
+      .speedometer-meta { margin: 0 0 6px; }
+      .speedometer-status { margin: 4px 0; }
+    }
     /* ==================== SUB-PAGES (CAR, KI, UNTERWEGS) ==================== */
     .car-page,
     .ai-page,
     .travel-page,
-    .favorites-page {
+    .favorites-page,
+    .speedometer-page {
       position: fixed;
       inset: 0;
       z-index: 8500;
@@ -767,18 +803,21 @@
 
     .car-page { z-index: 8600; }
     .ai-page { z-index: 8601; }
+    .speedometer-page { z-index: 8602; }
 
     .car-page[hidden],
     .ai-page[hidden],
     .travel-page[hidden],
-    .favorites-page[hidden] {
+    .favorites-page[hidden],
+    .speedometer-page[hidden] {
       display: none;
     }
 
     .car-inner,
     .ai-inner,
     .travel-page-inner,
-    .favorites-inner {
+    .favorites-inner,
+    .speedometer-inner {
       max-width: 1160px;
       margin: 0 auto;
     }
@@ -786,20 +825,22 @@
     .car-topbar,
     .ai-topbar,
     .travel-topbar,
-    .favorites-topbar {
+    .favorites-topbar,
+    .speedometer-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .car-topbar h2,
     .ai-topbar h2,
     .travel-topbar h2,
-    .favorites-topbar h2 {
+    .favorites-topbar h2,
+    .speedometer-topbar h2 {
       font-size: clamp(1.4rem, 2.8vw, 1.9rem);
       font-weight: 650;
       display: flex;
@@ -810,7 +851,8 @@
     .car-topbar p,
     .ai-topbar p,
     .travel-topbar p,
-    .favorites-topbar p {
+    .favorites-topbar p,
+    .speedometer-topbar p {
       margin-top: 4px;
       color: var(--text-muted);
       font-size: 0.92rem;
@@ -1573,6 +1615,54 @@
         scroll-behavior: auto !important;
       }
     }
+  
+    /* Tacho nutzt die verfügbare Höhe des Fahrzeug-Displays. */
+    .speedometer-inner {
+      width: 100%;
+      min-height: calc(100vh - 68px);
+      min-height: calc(100dvh - 68px);
+      display: flex;
+      flex-direction: column;
+    }
+    .speedometer-topbar { flex: 0 0 auto; }
+    .speedometer-card {
+      width: min(100%, 980px);
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .speedometer-mode-switch,
+    .speedometer-status,
+    .speedometer-meta,
+    .speedometer-controls { flex: 0 0 auto; }
+    .speedometer-card[data-mode="analog"] .speedometer-analog {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 270px;
+      margin: 0 auto;
+    }
+    .speedometer-analog svg {
+      width: auto;
+      height: clamp(270px, 48vh, 440px);
+      max-width: min(82vw, 680px);
+    }
+    .speedometer-card[data-mode="digital"] .speedometer-reading {
+      flex: 1 1 auto;
+      align-items: center;
+    }
+    @media (max-height: 700px) {
+      .speedometer-page { padding: 10px 16px; }
+      .speedometer-inner { min-height: calc(100dvh - 20px); }
+      .speedometer-card { margin: 4px auto; padding: 8px 14px; }
+      .speedometer-card[data-mode="analog"] .speedometer-analog { min-height: 200px; }
+      .speedometer-analog svg { height: min(48vh, 360px); max-width: min(82vw, 560px); }
+      .speedometer-meta { margin: 0 0 6px; }
+      .speedometer-status { margin: 4px 0; }
+    }
   </style>
 </head>
 <body>
@@ -1639,6 +1729,7 @@
       <button class="travel-launch" type="button" onclick="openFavoritesPage()">
         <span aria-hidden="true">★</span><span>Favoriten</span>
       </button>
+      <button class="travel-launch" type="button" onclick="openSpeedometerPage()"><span aria-hidden="true">◉</span><span>Tacho</span></button>
       <button class="travel-launch" type="button" onclick="openTravelPage()">
         <svg class="ui-icon" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10" />
@@ -1677,6 +1768,25 @@
     </details>
   </main>
 
+  <!-- ==================== TACHO ==================== -->
+  <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
+    <div class="speedometer-inner">
+      <div class="speedometer-topbar">
+        <div><h2 id="speedometer-title">Tacho</h2><p>Geschwindigkeit über GPS</p></div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
+        <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
+      </div>
+      <article id="speedometer-card" class="speedometer-card" data-mode="digital" aria-live="polite">
+        <div class="speedometer-mode-switch" role="group" aria-label="Tachoanzeige"><button type="button" id="speedometer-digital-btn" aria-pressed="true" onclick="setSpeedometerMode('digital')">DIGITAL</button><button type="button" id="speedometer-analog-btn" aria-pressed="false" onclick="setSpeedometerMode('analog')">ANALOG</button></div>
+        <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
+        <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h"><svg viewBox="0 0 300 238" role="img" aria-labelledby="speedometer-dial-title"><title id="speedometer-dial-title">Analoge GPS-Geschwindigkeit</title><path class="speedometer-dial-track" d="M 48 198 A 112 112 0 1 1 252 198"/><g id="speedometer-ticks"></g><line id="speedometer-needle" class="speedometer-needle" x1="150" y1="150" x2="150" y2="58" transform="rotate(-135 150 150)"/><circle class="speedometer-hub" cx="150" cy="150" r="9"/><text id="speedometer-analog-value" class="speedometer-analog-value" x="150" y="178">0</text><text class="speedometer-analog-unit" x="150" y="198">km/h</text></svg></div>
+        <p id="speedometer-status" class="speedometer-status">Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.</p>
+        <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
+        <div class="speedometer-controls"><button id="speedometer-start" class="speedometer-start primary" type="button" onclick="toggleSpeedometer()">GPS starten</button>
+          <label class="speedometer-sound-toggle"><input id="speedometer-sound" type="checkbox" onchange="toggleMotorSound(this.checked)" /> Motorsound</label></div>
+      </article>
+    </div>
+  </section>
   <!-- ==================== FAVORITEN ==================== -->
   <section id="favorites-page" class="favorites-page" aria-labelledby="favorites-page-title" hidden>
     <div class="favorites-inner">
@@ -2080,7 +2190,132 @@
     let tiles = [];
     let isEditMode = false;
     let currentIframeUrl = "";
+    let speedometerWatchId = null;
+    let motorAudio = null;
+    let motorSoundEnabled = false;
+    let motorSpeedKmh = 0;
 
+    function openSpeedometerPage() {
+      document.getElementById("speedometer-page").hidden = false;
+      if (speedometerWatchId === null) document.getElementById("speedometer-status").textContent = "Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.";
+    }
+
+    function closeSpeedometerPage() {
+      document.getElementById("speedometer-page").hidden = true;
+      stopSpeedometer();
+    }
+
+    function toggleSpeedometer() {
+      if (speedometerWatchId !== null) { stopSpeedometer(); return; }
+      const status = document.getElementById("speedometer-status");
+      if (!navigator.geolocation) { status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt."; return; }
+      if (!window.isSecureContext) { status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost."; return; }
+      status.textContent = "Warte auf GPS-Signal …";
+      document.getElementById("speedometer-start").textContent = "GPS stoppen";
+      speedometerWatchId = navigator.geolocation.watchPosition(position => {
+        const speed = position.coords.speed;
+        motorSpeedKmh = speed == null ? 0 : Math.max(0, speed * 3.6);
+        document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
+        document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
+        document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-135 + Math.min(motorSpeedKmh, 240) / 240 * 270)} 150 150)`);
+        updateMotorSound();
+        document.getElementById("speedometer-accuracy").textContent = Number.isFinite(position.coords.accuracy) ? `± ${Math.round(position.coords.accuracy)} m` : "—";
+        document.getElementById("speedometer-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        status.textContent = speed == null ? "GPS aktiv · Geschwindigkeitssignal nicht verfügbar" : "GPS aktiv";
+      }, error => {
+        const messages = { 1: "Standortzugriff verweigert. Bitte in den Browsereinstellungen erlauben.", 2: "GPS-Position gerade nicht verfügbar.", 3: "GPS-Zeitüberschreitung. Suche weiter …" };
+        status.textContent = messages[error.code] || "GPS-Fehler beim Abrufen der Position.";
+        if (error.code === 1) stopSpeedometer();
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+    }
+
+    function stopSpeedometer() {
+      if (speedometerWatchId !== null) navigator.geolocation.clearWatch(speedometerWatchId);
+      speedometerWatchId = null;
+      document.getElementById("speedometer-start").textContent = "GPS starten";
+    }
+
+    async function toggleMotorSound(enabled) {
+      motorSoundEnabled = enabled;
+      if (!enabled) {
+        if (motorAudio) { try { await motorAudio.context.close(); } catch {} motorAudio = null; }
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        document.getElementById("speedometer-sound").checked = false;
+        motorSoundEnabled = false;
+        document.getElementById("speedometer-status").textContent = "Motorsound wird von diesem Browser nicht unterstützt.";
+        return;
+      }
+      try {
+        const context = new AudioContextClass();
+        const master = context.createGain();
+        const filter = context.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 900;
+        master.gain.value = 0;
+        filter.connect(master);
+        master.connect(context.destination);
+        const engine = context.createOscillator();
+        engine.type = "sawtooth";
+        engine.frequency.value = 35;
+        engine.connect(filter);
+        engine.start();
+        const harmonic = context.createOscillator();
+        const harmonicGain = context.createGain();
+        harmonic.type = "triangle";
+        harmonic.frequency.value = 70;
+        harmonicGain.gain.value = 0.28;
+        harmonic.connect(harmonicGain);
+        harmonicGain.connect(filter);
+        harmonic.start();
+        motorAudio = { context, master, filter, engine, harmonic };
+        await context.resume();
+        updateMotorSound();
+      } catch {
+        document.getElementById("speedometer-sound").checked = false;
+        motorSoundEnabled = false;
+        document.getElementById("speedometer-status").textContent = "Motorsound konnte nicht gestartet werden.";
+      }
+    }
+
+    function updateMotorSound() {
+      if (!motorAudio || !motorSoundEnabled) return;
+      const { context, master, filter, engine, harmonic } = motorAudio;
+      const now = context.currentTime;
+      const rpm = 800 + Math.min(motorSpeedKmh, 220) * 32;
+      const base = rpm / 60;
+      engine.frequency.setTargetAtTime(base, now, 0.12);
+      harmonic.frequency.setTargetAtTime(base * 2, now, 0.12);
+      filter.frequency.setTargetAtTime(650 + Math.min(motorSpeedKmh, 220) * 12, now, 0.18);
+      master.gain.setTargetAtTime(0.10, now, 0.18);
+    }
+    function setSpeedometerMode(mode) {
+      const analog = mode === "analog";
+      document.getElementById("speedometer-card").dataset.mode = analog ? "analog" : "digital";
+      document.getElementById("speedometer-digital-btn").setAttribute("aria-pressed", String(!analog));
+      document.getElementById("speedometer-analog-btn").setAttribute("aria-pressed", String(analog));
+    }
+
+    function drawSpeedometerTicks() {
+      const group = document.getElementById("speedometer-ticks");
+      for (let value = 0; value <= 240; value += 20) {
+        const angle = (-135 + value / 240 * 270) * Math.PI / 180;
+        const inner = value % 40 === 0 ? 91 : 98;
+        const outer = 108;
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        tick.setAttribute("x1", 150 + Math.cos(angle) * inner); tick.setAttribute("y1", 150 + Math.sin(angle) * inner);
+        tick.setAttribute("x2", 150 + Math.cos(angle) * outer); tick.setAttribute("y2", 150 + Math.sin(angle) * outer);
+        tick.setAttribute("class", value % 40 === 0 ? "speedometer-tick major" : "speedometer-tick");
+        group.appendChild(tick);
+        if (value % 40 === 0) {
+          const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          label.setAttribute("x", 150 + Math.cos(angle) * 77); label.setAttribute("y", 150 + Math.sin(angle) * 77);
+          label.setAttribute("class", "speedometer-tick-label"); label.textContent = value; group.appendChild(label);
+        }
+      }
+    }
     function applyAppearance() {
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || "{}"); } catch {}
@@ -2884,6 +3119,7 @@
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
         if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
         if (!document.getElementById("ai-page").hidden) closeAiPage();
+        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
         if (!document.getElementById("settings-panel").hidden) closeSettings();
         closeSosModal();
       }
@@ -3351,6 +3587,7 @@
     });
     syncWeatherDestination();
     document.getElementById("departure-time").addEventListener("input", updateDepartureSummary);
+    drawSpeedometerTicks();
     applyAppearance();
     updateClock();
     setInterval(updateClock, 1000);
