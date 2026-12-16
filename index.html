@@ -774,7 +774,7 @@
     .speedometer-value { font-size: clamp(6rem, 24vw, 15rem); font-variant-numeric: tabular-nums; font-weight: 700; line-height: .95; letter-spacing: -.07em; }
     .speedometer-unit { font-size: clamp(1.5rem, 5vw, 3rem); color: var(--text-muted); }
     .speedometer-status { min-height: 1.2em; margin: 8px 0; color: var(--text-muted); }
-    .energy-flow { width:52px; height:198px; position:absolute; z-index:4; left:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 0; border:2px solid var(--border-strong); border-radius:14px; color:#35d07f; }
+    .energy-flow { width:52px; height:198px; position:absolute; z-index:10; left:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 0; border:2px solid var(--border-strong); border-radius:14px; color:#35d07f; }
     .energy-flow::before { content:""; position:absolute; left:50%; top:75.8%; height:2px; width:var(--energy-flow-width,76px); background:currentColor; opacity:.9; transition:width .25s ease,background .25s ease; transform:translate(-50%,-50%); }
     .energy-flow-arrow { position:absolute; left:50%; top:75.8%; transform:translate(-50%,-50%); font-size:26px; line-height:1; font-weight:700; transition:transform .2s,color .2s; }
     .energy-flow[data-state="regen"] { color:#20d6e5; }
@@ -819,11 +819,11 @@
     .speedometer-card { position:relative; }
     .nearby-traffic-button { top:auto; bottom:56px; right:18px; }
     .speedometer-start { top:12px; left:18px; }
-    .trip-computer { position:absolute; top:16px; left:12%; right:12%; z-index:2; min-height:66px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
+    .trip-computer { position:absolute; top:16px; left:12%; right:12%; z-index:10; min-height:66px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
 
-    #trip-daily-average { position:absolute; left:26%; top:58%; z-index:2; min-width:118px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
+    #trip-daily-average { position:absolute; left:26%; top:58%; z-index:10; min-width:118px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
     @media(max-width:700px){ #trip-daily-average { left:23%; top:59%; min-width:96px; padding:6px 8px; } #trip-daily-average span{font-size:.58rem} #trip-daily-average strong{font-size:.82rem} }
-    #trip-daily-position { position:absolute; left:56%; top:58%; z-index:2; min-width:112px; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
+    #trip-daily-position { position:absolute; left:56%; top:58%; z-index:10; min-width:112px; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
     @media(max-width:700px){ #trip-daily-position { left:54%; top:59%; min-width:90px; padding:6px 8px; } #trip-daily-position span{font-size:.58rem} #trip-daily-position strong{font-size:.82rem} }
     .trip-metric { min-width:0; text-align:center; line-height:1.15; }
     .trip-metric span { display:block; color:var(--text-muted); font-size:.65rem; }
@@ -1842,7 +1842,7 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V1</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
+        <div><h2 id="speedometer-title">Tacho V2</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
@@ -2326,34 +2326,46 @@
       }
     }
     function updateTripFromPosition(position) {
-      const today=getTripDayKey(new Date(position.timestamp||Date.now()));
-      if(today!==tripDayKey){tripDayKey=today;dailyDistanceKm=0;loadDailyDistance();tripLastPosition=null;}
-      const {latitude,longitude,accuracy}=position.coords;
-      if(Number.isFinite(latitude)&&Number.isFinite(longitude)&&(!Number.isFinite(accuracy)||accuracy<=150)){
-        if(tripLastPosition){
-          const dt=((position.timestamp||Date.now())-tripLastPosition.time)/1000;
-          const dLat=(latitude-tripLastPosition.lat)*Math.PI/180, dLon=(longitude-tripLastPosition.lon)*Math.PI/180;
-          const a=Math.sin(dLat/2)**2+Math.cos(tripLastPosition.lat*Math.PI/180)*Math.cos(latitude*Math.PI/180)*Math.sin(dLon/2)**2;
-          const gpsMeters=6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-          let meters=0;
-          if(dt>0&&dt<=60){
-            const currentSpeed=position.coords.speed;
-            const priorSpeed=tripLastPosition.speed;
-            const gpsThreshold=Math.max(1.2,Math.min(4,(Number.isFinite(accuracy)?accuracy:0)*0.04));
-            if(gpsMeters>=gpsThreshold&&gpsMeters/dt<70) meters=gpsMeters;
-            if(Number.isFinite(currentSpeed)&&Number.isFinite(priorSpeed)&&currentSpeed>=0.5&&priorSpeed>=0.5){
-              const averageSpeed=Math.min(70,(currentSpeed+priorSpeed)/2);
-              meters=Math.max(meters,averageSpeed*dt);
-            }
+      const timestamp=position.timestamp||Date.now();
+      const today=getTripDayKey(new Date(timestamp));
+      if(today!==tripDayKey){tripDayKey=today;dailyDistanceKm=0;dailyMovingSeconds=0;loadDailyDistance();tripLastPosition=null;}
+      const {latitude,longitude,accuracy,speed}=position.coords;
+      const coordsValid=Number.isFinite(latitude)&&Number.isFinite(longitude)&&(!Number.isFinite(accuracy)||accuracy<=150);
+      const speedValid=Number.isFinite(speed)&&speed>=0&&speed<=70;
+      let meters=0;
+      let movingSeconds=0;
+      if(tripLastPosition){
+        const dt=(timestamp-tripLastPosition.time)/1000;
+        if(dt>0&&dt<=20){
+          let speedMeters=null;
+          if(speedValid&&Number.isFinite(tripLastPosition.speed)){
+            speedMeters=((speed+tripLastPosition.speed)/2)*dt;
           }
-          if(meters>0.5){dailyDistanceKm+=meters/1000;dailyMovingSeconds+=dt;if(tripRunning)tripDistanceKm+=meters/1000;}
+          let gpsMeters=null;
+          if(coordsValid&&tripLastPosition.coordsValid){
+            const dLat=(latitude-tripLastPosition.lat)*Math.PI/180;
+            const dLon=(longitude-tripLastPosition.lon)*Math.PI/180;
+            const a=Math.sin(dLat/2)**2+Math.cos(tripLastPosition.lat*Math.PI/180)*Math.cos(latitude*Math.PI/180)*Math.sin(dLon/2)**2;
+            const measured=6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+            const threshold=Math.max(1.2,Math.min(4,(Number.isFinite(accuracy)?accuracy:0)*0.04));
+            if(measured>=threshold&&measured/dt<70) gpsMeters=measured;
+          }
+          if(speedMeters!==null) meters=Math.max(speedMeters,gpsMeters||0);
+          else if(gpsMeters!==null) meters=gpsMeters;
+          if(meters>0.3) movingSeconds=dt;
         }
-        tripLastPosition={lat:latitude,lon:longitude,time:position.timestamp||Date.now(),speed:position.coords.speed};
-        localStorage.setItem(`tacho-daily-${tripDayKey}`,String(dailyDistanceKm));
-        localStorage.setItem(`tacho-daily-seconds-${tripDayKey}`,String(dailyMovingSeconds));
-      } else tripLastPosition=null;
+      }
+      if(meters>0){
+        dailyDistanceKm+=meters/1000;
+        dailyMovingSeconds+=movingSeconds;
+        if(tripRunning)tripDistanceKm+=meters/1000;
+      }
+      tripLastPosition={lat:latitude,lon:longitude,time:timestamp,speed:speedValid?speed:null,coordsValid};
+      localStorage.setItem(`tacho-daily-${tripDayKey}`,String(dailyDistanceKm));
+      localStorage.setItem(`tacho-daily-seconds-${tripDayKey}`,String(dailyMovingSeconds));
       updateTripDisplay();
-    }    let trafficMap = null;
+    }
+    let trafficMap = null;
     let trafficLayer = null;
     let lastTrafficCoordinates = null;
     function openSelectedTrafficMap() {
@@ -2449,15 +2461,16 @@
       const arrow = document.getElementById("energy-flow-arrow");
       const power = document.getElementById("energy-flow-power");
       const kw = document.getElementById("energy-flow-kw");
-      const state = speed < 2 && acceleration <= 0.2 ? "idle" : acceleration < -0.8 ? "regen" : acceleration > 0.5 ? "drive" : "coast";
+      const state = speed > 1 && acceleration < -0.15 ? "regen" : acceleration > 0.15 ? "drive" : speed < 2 ? "idle" : "coast";
       flow.dataset.state = state === "regen" ? "regen" : state === "idle" || state === "coast" ? "idle" : "drive";
       arrow.textContent = state === "regen" ? "↑" : state === "drive" ? "↓" : "↕";
       arrow.style.transform = `translate(-50%,-50%) scale(${1 + Math.min(Math.abs(acceleration) / 8, 0.7)})`;
-      power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : "";
+      power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : state === "coast" ? "ROLLEN" : "BEREIT";
       const speedFactor = Math.max(0, Math.min(1, speed / 100));
-      const powerFactor = state === "drive" ? Math.max(0, Math.min(1, (acceleration - 0.5) / 7.5)) : state === "regen" ? Math.max(0, Math.min(1, (-acceleration - 0.8) / 7.2)) : 0;
+      const powerFactor = state === "drive" ? Math.max(0, Math.min(1, (acceleration - 0.15) / 5.85)) : state === "regen" ? Math.max(0, Math.min(1, (-acceleration - 0.15) / 5.85)) : 0;
       const maxPower = state === "regen" ? 80 : 250;
-      const estimatedKw = Math.round(maxPower * powerFactor * speedFactor);
+      let estimatedKw = Math.round(maxPower * powerFactor * speedFactor);
+      if ((state === "drive" || state === "regen") && speed > 1 && estimatedKw === 0) estimatedKw = 1;
       const maxBarWidth = window.innerWidth <= 600 ? 46 : 76;
       flow.style.setProperty("--energy-flow-width", `${8 + (estimatedKw / maxPower) * (maxBarWidth - 8)}px`);
       kw.textContent = `${state === "regen" ? "−" : ""}${estimatedKw} kW`;
@@ -2528,10 +2541,10 @@
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
-        updateTripFromPosition(position);
         if(pendingTripStart){pendingTripStart=false;beginTripTimer();}
         else if(!tripRunning&&tripStartTime===0){beginTripTimer();}
-        if (speed !== null && motorSpeedKmh > 2 && Number.isFinite(position.coords.heading)) updateCompass(position.coords.heading);
+        updateTripFromPosition(position);
+        if (Number.isFinite(position.coords.heading)) updateCompass(position.coords.heading);
         refreshNearbyTraffic(position.coords.latitude, position.coords.longitude);
         document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
         updateMotorSound();
