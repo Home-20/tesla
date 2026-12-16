@@ -1198,7 +1198,7 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V18gpt</h2><p>Geschwindigkeit über GPS</p></div>
+        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>
         <button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
@@ -1806,7 +1806,8 @@
       if (tripLastPosition) {
         const dtSeconds = (timestamp - tripLastPosition.time) / 1000;
         if (dtSeconds > 0 && dtSeconds <= 30) {
-          if (Number.isFinite(speedometerSpeedKmh)) {
+          const hasUsableSpeed = Number.isFinite(speedometerSpeedKmh) && speedometerSpeedKmh > 0.5;
+          if (hasUsableSpeed) {
             const currentSpeedKmh = Math.max(0, Math.min(220, speedometerSpeedKmh));
             const avgSpeedKmh = (tripLastPosition.speedKmh + currentSpeedKmh) / 2;
             stepKm = (avgSpeedKmh / 3.6) * dtSeconds / 1000;
@@ -1815,11 +1816,11 @@
             hasCoords &&
             Number.isFinite(tripLastPosition.lat) &&
             Number.isFinite(tripLastPosition.lon) &&
-            (!Number.isFinite(accuracy) || accuracy <= 60)
+            (!Number.isFinite(accuracy) || accuracy <= 100)
           ) {
             const coordKm = haversineDistanceKm(tripLastPosition.lat, tripLastPosition.lon, lat, lon);
             const impliedSpeedKmh = (coordKm / dtSeconds) * 3600;
-            if (impliedSpeedKmh >= 2 && impliedSpeedKmh <= 240) {
+            if (impliedSpeedKmh >= 1 && impliedSpeedKmh <= 240) {
               stepKm = coordKm;
               stepSpeedKmh = impliedSpeedKmh;
             }
