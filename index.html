@@ -642,9 +642,7 @@
     .speedometer-unit { font-size: clamp(1.5rem, 5vw, 3rem); color: var(--text-muted); }
     .speedometer-status { min-height: 1.2em; margin: 8px 0; color: var(--text-muted); }
 
-    .energy-flow { width:52px; height:198px; position:absolute; z-index:10; left:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 0; border:2px solid var(--border-strong); border-radius:14px; color:#35d07f; }
-    .energy-flow::before { content:""; position:absolute; left:50%; top:75.8%; height:4px; width:var(--energy-flow-width,0px); background:currentColor; opacity:.95; transition:width .18s ease,background .18s ease,transform .18s ease; transform:translateY(-50%); }
-    #energy-flow[data-state="regen"]::before { transform:translate(-100%,-50%); }
+    .energy-flow { width:52px; height:300px; position:absolute; z-index:10; left:22px; top:calc(50% - 51px); transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 0; border:2px solid var(--border-strong); border-radius:14px; color:#35d07f; }
     .energy-flow-arrow { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:52px; line-height:1; font-weight:700; transition:transform .16s,color .16s; }
     .energy-flow[data-state="regen"] { color:#20d6e5; border-color:#20d6e5; }
     .energy-flow[data-state="idle"] { color:#f5be42; }
@@ -652,7 +650,7 @@
     #energy-flow[data-state="regen"] .energy-flow-kw { color:#20d6e5; font-weight:700; }
     .energy-flow-label { font-size:10px; font-weight:700; writing-mode:vertical-rl; }
     #energy-flow-power { position:absolute; left:50%; top:auto; bottom:8px; transform:translateX(-50%); writing-mode:horizontal-tb; font-size:9px; }
-    @media(max-width:600px){ .energy-flow{left:8px;width:36px;height:150px}.energy-flow::before{width:var(--energy-flow-width,46px)}.energy-flow-label{font-size:8px} }
+    @media(max-width:600px){ .energy-flow{left:8px;width:36px;height:230px;top:calc(50% - 40px)}.energy-flow-label{font-size:8px} }
 
     .speedometer-meta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; color: var(--text-muted); font-size: .9rem; }
     .speedometer-meta strong { color: var(--text-main); }
@@ -660,22 +658,22 @@
     .speedometer-gps-info .speedometer-status { font-size:.78rem; min-height:1em; margin:2px 0; }
     .speedometer-gps-info .speedometer-meta { font-size:.72rem; gap:10px; margin:2px 0; }
 
-    .speedometer-compass { position:absolute; right:22px; top:27%; width:78px; height:78px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
-    .speedometer-compass-rose { position:relative; width:100%; height:100%; display:grid; place-items:center; color:var(--text-muted); font-size:.62rem; font-weight:700; }
-    .speedometer-compass-n { position:absolute; top:5px; color:#ef5964; }
-    .speedometer-compass-s { position:absolute; bottom:5px; }
-    .speedometer-compass-e { position:absolute; right:6px; }
-    .speedometer-compass-w { position:absolute; left:6px; }
-    .speedometer-compass-needle { width:3px; height:38px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); transform-origin:center; background:linear-gradient(to top,#9aa4b8 50%,#ef5964 50%); border-radius:3px; }
-    .speedometer-compass-center { width:8px; height:8px; border-radius:50%; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--text-main); }
-    .speedometer-compass-degree { position:absolute; top:calc(100% + 5px); color:var(--text-main); font-size:.75rem; white-space:nowrap; }
-    .speedometer-compass-enable { position:absolute; top:calc(100% + 25px); padding:3px 6px; font-size:.65rem; white-space:nowrap; }
-    @media(max-width:600px){.speedometer-compass{right:8px;width:62px;height:62px}.speedometer-compass-needle{height:30px}}
+    .speedometer-compass { position:absolute; right:22px; top:24%; width:100px; height:100px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
+    .speedometer-compass-rose { position:relative; width:100%; height:100%; display:grid; place-items:center; color:var(--text-muted); font-size:.78rem; font-weight:700; }
+    .speedometer-compass-n { position:absolute; top:7px; color:#ef5964; }
+    .speedometer-compass-s { position:absolute; bottom:7px; }
+    .speedometer-compass-e { position:absolute; right:8px; }
+    .speedometer-compass-w { position:absolute; left:8px; }
+    .speedometer-compass-needle { width:4px; height:50px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); transform-origin:center; background:linear-gradient(to top,#9aa4b8 50%,#ef5964 50%); border-radius:3px; }
+    .speedometer-compass-center { width:10px; height:10px; border-radius:50%; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--text-main); }
+    .speedometer-compass-degree { position:absolute; top:calc(100% + 7px); color:var(--text-main); font-size:.9rem; white-space:nowrap; }
+    .speedometer-compass-enable { position:absolute; top:calc(100% + 30px); padding:5px 8px; font-size:.75rem; white-space:nowrap; }
+    @media(max-width:600px){.speedometer-compass{right:8px;width:82px;height:82px}.speedometer-compass-needle{height:42px}}
 
-    .speedometer-altimeter { position:absolute; right:22px; top:50%; transform:translateY(-50%); min-width:74px; padding:12px 8px; border:2px solid var(--border-strong); border-radius:14px; color:var(--text-muted); text-align:center; background:rgba(10,14,25,.2); }
-    .speedometer-altimeter strong { display:block; color:var(--text-main); font-size:1.05rem; font-variant-numeric:tabular-nums; }
-    .speedometer-altimeter span { font-size:.72rem; }
-    @media(max-width:600px){ .speedometer-altimeter{right:8px;min-width:56px;padding:8px 4px}.speedometer-altimeter strong{font-size:.9rem} }
+    .speedometer-altimeter { position:absolute; right:22px; top:57%; transform:translateY(-50%); min-width:100px; padding:16px 10px; border:2px solid var(--border-strong); border-radius:14px; color:var(--text-muted); text-align:center; background:rgba(10,14,25,.2); }
+    .speedometer-altimeter strong { display:block; color:var(--text-main); font-size:1.3rem; font-variant-numeric:tabular-nums; }
+    .speedometer-altimeter span { font-size:.82rem; }
+    @media(max-width:600px){ .speedometer-altimeter{right:8px;top:59%;min-width:78px;padding:12px 7px}.speedometer-altimeter strong{font-size:1.1rem} }
 
     .speedometer-start { min-width: 0; padding: 7px 12px; border-radius: 10px; font-size: .82rem; }
     .nearby-traffic-button { position:absolute; right:18px; bottom:56px; z-index:2; padding:7px 10px; font-size:.8rem; }
@@ -688,9 +686,9 @@
     .traffic-map-note { color:var(--text-muted); font-size:.8rem; }
     @media(max-width:600px){.traffic-map-panel{inset:5% 4%}}
 
-    .speedometer-mode-switch { position:absolute; left:72px; bottom:56px; z-index:3; flex-direction:column; gap:4px; margin:0; }
+    .speedometer-mode-switch { position:absolute; left:12px; top:12px; bottom:auto; z-index:11; flex-direction:column; gap:4px; margin:0; }
     .speedometer-mode-switch button { min-width:70px; padding:5px 8px; font-size:.68rem; }
-    @media(max-width:600px){ .speedometer-mode-switch { left:52px; bottom:54px; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
+    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
     .speedometer-start[aria-pressed="true"] { background:#218739; border-color:#218739; color:#fff; }
 
     .trip-computer { position:absolute; top:16px; left:12%; right:12%; z-index:10; min-height:66px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
@@ -1052,6 +1050,24 @@
     .speedometer-tuning-row label { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; color:var(--text-muted); font-size:.82rem; }
     .speedometer-tuning-row output { color:var(--text-main); font-variant-numeric:tabular-nums; }
     .speedometer-tuning-row input { width:100%; accent-color:var(--accent); }
+    .speedometer-vehicle-settings { width:min(100%,760px); align-self:center; margin-top:10px; text-align:left; border:1px solid var(--border-subtle); border-radius:12px; background:var(--surface-card); }
+    .speedometer-vehicle-settings summary { color:var(--text-muted); cursor:pointer; padding:10px 12px; font-size:.9rem; font-weight:600; }
+    .speedometer-vehicle-settings[open] summary { border-bottom:1px solid var(--border-subtle); }
+    .speedometer-vehicle-settings .speedometer-tuning-grid { padding:12px; }
+    @media(max-width:850px) {
+      .speedometer-card { padding-left:64px; padding-right:64px; }
+      .speedometer-analog { width:min(52vw,300px); }
+      .speedometer-mode-switch { left:8px; }
+      .speedometer-compass,.speedometer-altimeter { right:8px; }
+      .trip-computer { left:14%; right:14%; }
+      .nearby-traffic-button { right:8px; bottom:14px; }
+    }
+    @media(max-width:600px) {
+      .speedometer-card { padding-left:48px; padding-right:48px; }
+      .speedometer-analog { width:min(62vw,260px); }
+      .speedometer-mode-switch { left:4px; }
+      .trip-computer { left:12%; right:12%; }
+    }
     .speedometer-curve-hints { display:flex; justify-content:space-between; color:var(--text-muted); font-size:.72rem; margin-top:-2px; }
 
     .speedometer-inner { width: 100%; min-height: calc(100vh - 68px); min-height: calc(100dvh - 68px); display: flex; flex-direction: column; }
@@ -1182,7 +1198,7 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>
+        <div><h2 id="speedometer-title">Tacho V18gpt</h2><p>Geschwindigkeit über GPS</p></div>
         <button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
@@ -1241,6 +1257,10 @@
           <p id="speedometer-status" class="speedometer-status">Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.</p>
           <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         </div>
+        <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
+          <div class="speedometer-tuning-row"><label for="energy-consumption-setting"><span>Verbrauch</span><span><output id="energy-consumption-value">100</output> %</span></label><input id="energy-consumption-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Leistungsaufnahme an.</small></div>
+          <div class="speedometer-tuning-row"><label for="energy-regen-setting"><span>Rekuperation</span><span><output id="energy-regen-value">100</output> %</span></label><input id="energy-regen-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Rückgewinnungsleistung an.</small></div>
+        </div></details>
         <details class="speedometer-tuning"><summary>Soundregler</summary><div class="speedometer-tuning-grid">
           <div class="speedometer-tuning-row"><label for="motor-sound-speed"><span>Geschwindigkeit</span><span><output id="motor-sound-speed-value">45</output> km/h</span></label><input id="motor-sound-speed" type="range" min="0" max="220" step="1" value="45" oninput="setManualSoundSpeed(this.value)" /></div>
           <div class="speedometer-tuning-row"><label for="motor-sound-load"><span>Schub / Last</span><span><output id="motor-sound-load-value">35</output> %</span></label><input id="motor-sound-load" type="range" min="0" max="100" step="1" value="35" oninput="updateMotorSoundControls()" /></div>
@@ -1998,6 +2018,9 @@
         }
       }
 
+      const consumptionFactor = Number(document.getElementById("energy-consumption-setting").value) / 100;
+      const regenFactor = Number(document.getElementById("energy-regen-setting").value) / 100;
+      whPerKm *= consumptionFactor;
       const baseKw = Math.max(0, speed) * whPerKm / 1000;
       const accel = Math.max(-12, Math.min(12, acceleration));
       const curveShape = Number(document.getElementById("motor-sound-curve").value) / 100;
@@ -2016,7 +2039,7 @@
 
       let estimatedKw = 0;
       if (state === "regen") {
-        estimatedKw = Math.max(4.0, (baseKw * 1.65 + 14) * Math.min(1.85, 0.7 + dynamicFactor * 1.4));
+        estimatedKw = Math.max(4.0, (baseKw * 1.65 + 14) * Math.min(1.85, 0.7 + dynamicFactor * 1.4)) * regenFactor;
       } else if (state === "drive") {
         estimatedKw = baseKw * (1 + dynamicFactor * 1.45);
       } else if (state === "cruise") {
@@ -2048,14 +2071,9 @@
 
       flow.dataset.state = state === "regen" ? "regen" : state === "idle" ? "idle" : "drive";
       arrow.textContent = state === "regen" ? "↓" : state === "idle" ? "0" : "↑";
-      arrow.style.transform = `translate(-50%,-50%) scale(${1 + Math.min(0.9, dynamicFactor * 0.8)})`;
+      const arrowLength = state === "idle" ? 0.72 : 0.85 + Math.min(1.65, estimatedKw / 55);
+      arrow.style.transform = `translate(-50%,-50%) scaleX(0.82) scaleY(${arrowLength})`;
       power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : state === "cruise" ? "FAHRT" : "BEREIT";
-
-      const maxPower = 75;
-      const mobile = window.innerWidth <= 600;
-      const maxBarWidth = state === "regen" ? (mobile ? 38 : 72) : (mobile ? 48 : 80);
-      const barWidth = state === "idle" ? 0 : Math.max(8, (Math.min(estimatedKw, maxPower) / maxPower) * maxBarWidth);
-      flow.style.setProperty("--energy-flow-width", `${barWidth}px`);
 
       const formattedKw = estimatedKw.toFixed(1).replace(".", ",");
       kw.textContent = `${state === "regen" ? "−" : ""}${formattedKw} kW`;
@@ -2104,6 +2122,24 @@
         updateMotorSound();
         updateEnergyFlow(soundSpeedKmh, motorAccelerationKmhPerSec);
       }, 120);
+    }
+
+    function updateEnergySettings() {
+      const consumption = document.getElementById("energy-consumption-setting").value;
+      const regen = document.getElementById("energy-regen-setting").value;
+      document.getElementById("energy-consumption-value").textContent = consumption;
+      document.getElementById("energy-regen-value").textContent = regen;
+      localStorage.setItem("tacho-energy-settings-v1", JSON.stringify({ consumption, regen }));
+      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
+    }
+
+    function loadEnergySettings() {
+      try {
+        const settings = JSON.parse(localStorage.getItem("tacho-energy-settings-v1") || "{}");
+        if (settings.consumption !== undefined) document.getElementById("energy-consumption-setting").value = Math.max(0, Math.min(250, Number(settings.consumption)));
+        if (settings.regen !== undefined) document.getElementById("energy-regen-setting").value = Math.max(0, Math.min(250, Number(settings.regen)));
+      } catch {}
+      updateEnergySettings();
     }
 
     function updateMotorSoundControls() {
