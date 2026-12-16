@@ -129,9 +129,7 @@
     body.no-glass header,
     body.no-glass .settings-panel,
     body.no-glass .travel-card,
-    body.no-glass .car-app,
-    body.no-glass .ai-app,
-    body.no-glass .modal {
+    body.no-glass .car-app,    body.no-glass .modal {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -617,10 +615,9 @@
       min-width: 32px;
       min-height: 32px;
     }
-
-    .speedometer-topbar { margin-bottom: 10px; padding-bottom: 8px; }
-    .speedometer-topbar .speedometer-start { position:static; min-width:90px; flex-shrink:0; }
-    @media(max-width:700px){ .speedometer-topbar { flex-wrap:wrap; gap:8px; } .speedometer-topbar .speedometer-start { order:3; } }
+    .speedometer-topbar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); margin-bottom:10px; padding-bottom:8px; }
+    .speedometer-topbar > .subpage-clock { grid-column:2; grid-row:1; justify-self:center; }
+    .speedometer-topbar > button { grid-column:3; grid-row:1; justify-self:end; }
     .speedometer-mode-switch { margin-bottom: 8px; display:flex; justify-content:center; gap:8px; }
     .speedometer-card { max-width: 760px; margin: clamp(8px, 2vh, 20px) auto; padding: clamp(14px, 2.5vw, 24px); border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); box-shadow: var(--shadow-card); text-align: center; position:relative; }
     .speedometer-mode-switch button[aria-pressed="true"] { background:rgba(145,152,166,.24); color:var(--text-main); border:2px solid #35c96f; box-shadow:none; }
@@ -673,10 +670,7 @@
     .speedometer-altimeter { position:absolute; right:22px; top:57%; transform:translateY(-50%); min-width:100px; padding:16px 10px; border:2px solid var(--border-strong); border-radius:14px; color:var(--text-muted); text-align:center; background:rgba(10,14,25,.2); }
     .speedometer-altimeter strong { display:block; color:var(--text-main); font-size:1.3rem; font-variant-numeric:tabular-nums; }
     .speedometer-altimeter span { font-size:.82rem; }
-    @media(max-width:600px){ .speedometer-altimeter{right:8px;top:59%;min-width:78px;padding:12px 7px}.speedometer-altimeter strong{font-size:1.1rem} }
-
-    .speedometer-start { min-width: 0; padding: 7px 12px; border-radius: 10px; font-size: .82rem; }
-    .nearby-traffic-button { position:absolute; right:18px; bottom:56px; z-index:2; padding:7px 10px; font-size:.8rem; }
+    @media(max-width:600px){ .speedometer-altimeter{right:8px;top:59%;min-width:78px;padding:12px 7px}.speedometer-altimeter strong{font-size:1.1rem} }    .nearby-traffic-button { position:absolute; right:18px; bottom:56px; z-index:2; padding:7px 10px; font-size:.8rem; }
     .traffic-map-panel { display:none; position:fixed; z-index:9000; inset:12% 8%; padding:12px; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface-elevated); box-shadow:var(--shadow-modal); }
     .traffic-map-panel.open { display:flex; flex-direction:column; gap:8px; }
     .traffic-map-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -688,20 +682,7 @@
 
     .speedometer-mode-switch { position:absolute; left:12px; top:12px; bottom:auto; z-index:11; flex-direction:column; gap:4px; margin:0; }
     .speedometer-mode-switch button { min-width:70px; padding:5px 8px; font-size:.68rem; }
-    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
-    .speedometer-start[aria-pressed="true"] { background:#218739; border-color:#218739; color:#fff; }
-
-    .trip-computer { position:absolute; top:16px; left:12%; right:12%; z-index:10; min-height:66px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
-    #trip-daily-average { position:absolute; left:26%; top:58%; z-index:10; min-width:118px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
-    @media(max-width:700px){ #trip-daily-average { left:23%; top:59%; min-width:96px; padding:6px 8px; } #trip-daily-average span{font-size:.58rem} #trip-daily-average strong{font-size:.82rem} }
-    #trip-daily-position { position:absolute; left:56%; top:58%; z-index:10; min-width:112px; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:10px; background:rgba(10,14,25,.28); }
-    @media(max-width:700px){ #trip-daily-position { left:54%; top:59%; min-width:90px; padding:6px 8px; } #trip-daily-position span{font-size:.58rem} #trip-daily-position strong{font-size:.82rem} }
-    .trip-metric { min-width:0; text-align:center; line-height:1.15; }
-    .trip-metric span { display:block; color:var(--text-muted); font-size:.65rem; }
-    .trip-metric strong { display:block; margin-top:4px; color:var(--text-main); font-size:1rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
-    .trip-toggle { padding:7px 10px; border-radius:9px; font-size:.75rem; white-space:nowrap; }
-    .trip-toggle[aria-pressed="true"] { background:#218739; border-color:#218739; color:#fff; }
-    @media(max-width:700px){ .trip-computer { left:16%; right:16%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; top:14px; } .trip-metric span{font-size:.58rem}.trip-metric strong{font-size:.82rem}.trip-toggle{grid-column:span 2; justify-self:center;padding:4px 10px}.nearby-traffic-button{right:10px;bottom:48px} }
+    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
 
     .speedometer-sound-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0; color: var(--text-main); font-size: 1rem; cursor: pointer; }
     .speedometer-sound-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
@@ -1059,19 +1040,20 @@
       .speedometer-analog { width:min(52vw,300px); }
       .speedometer-mode-switch { left:8px; }
       .speedometer-compass,.speedometer-altimeter { right:8px; }
-      .trip-computer { left:14%; right:14%; }
       .nearby-traffic-button { right:8px; bottom:14px; }
     }
     @media(max-width:600px) {
       .speedometer-card { padding-left:48px; padding-right:48px; }
       .speedometer-analog { width:min(62vw,260px); }
       .speedometer-mode-switch { left:4px; }
-      .trip-computer { left:12%; right:12%; }
     }
     .speedometer-curve-hints { display:flex; justify-content:space-between; color:var(--text-muted); font-size:.72rem; margin-top:-2px; }
 
     .speedometer-inner { width: 100%; min-height: calc(100vh - 68px); min-height: calc(100dvh - 68px); display: flex; flex-direction: column; }
     .speedometer-topbar { flex: 0 0 auto; }
+    .speedometer-topbar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+    .speedometer-topbar > .subpage-clock { grid-column:2; grid-row:1; justify-self:center; }
+    .speedometer-topbar > button { grid-column:3; grid-row:1; justify-self:end; }
     .speedometer-card { width: min(100%, 980px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: stretch; }
     .speedometer-mode-switch, .speedometer-status, .speedometer-meta, .speedometer-controls { flex: 0 0 auto; }
     .speedometer-card[data-mode="analog"] .speedometer-analog { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; width: 100%; min-height: 270px; margin: 0 auto; }
@@ -1172,12 +1154,6 @@
         </svg>
         <span>Tesla CAR</span>
       </button>
-      <button class="travel-launch ai-launch" type="button" onclick="openAiPage()">
-        <svg class="ui-icon" viewBox="0 0 24 24">
-          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
-        </svg>
-        <span>KI Seiten</span>
-      </button>
     </div>
 
     <div class="grid" id="tile-grid"></div>
@@ -1198,24 +1174,15 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>
-        <button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
-        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
+        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
       <article id="speedometer-card" class="speedometer-card" data-mode="analog" aria-live="polite">
         <button id="nearby-traffic-button" type="button" class="nearby-traffic-button" onclick="openTrafficMap()">Verkehrskarte</button>
-        <section class="trip-computer" aria-label="Fahrdaten">
-          <div class="trip-metric"><span>Ø Geschwindigkeit</span><strong id="trip-average">0 km/h</strong></div>
-          <div class="trip-metric"><span>Entfernung ab Start</span><strong id="trip-distance">0,0 km</strong></div>
-          <button id="trip-toggle" class="trip-toggle" type="button" aria-pressed="false" onclick="toggleTripTimer()">Start</button>
-        </section>
         <div class="speedometer-mode-switch" role="group" aria-label="Tachoanzeige">
           <button type="button" id="speedometer-digital-btn" aria-pressed="false" onclick="setSpeedometerMode('digital')">DIGITAL</button>
           <button type="button" id="speedometer-analog-btn" aria-pressed="true" onclick="setSpeedometerMode('analog')">ANALOG</button>
         </div>
-        <div id="trip-daily-average" class="trip-metric"><span>Ø Tagesgeschwindigkeit</span><strong id="trip-daily-average-value">0,0 km/h</strong></div>
-        <div id="trip-daily-position" class="trip-metric"><span>Tageskilometer</span><strong id="trip-daily-distance">0,0 km</strong></div>
         <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
         <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h">
           <svg viewBox="0 0 300 250" role="img" aria-labelledby="speedometer-dial-title">
@@ -1254,7 +1221,7 @@
           <label class="speedometer-volume-control">Lautstärke <input id="motor-sound-volume" type="range" min="0" max="100" value="70" aria-label="Motorsound-Lautstärke" oninput="setMotorVolume(this.value)" /><output id="motor-sound-volume-value" for="motor-sound-volume">70 %</output></label>
         </div>
         <div class="speedometer-gps-info">
-          <p id="speedometer-status" class="speedometer-status">Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.</p>
+          <p id="speedometer-status" class="speedometer-status">Warte auf GPS-Signal …</p>
           <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         </div>
         <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
@@ -1345,31 +1312,6 @@
             <button type="submit" class="primary">+ App hinzufügen</button>
           </form>
           <p class="hint-text">Eigene Web-Apps werden lokal in diesem Browser gespeichert.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <!-- ==================== KI SEITEN ==================== -->
-  <section id="ai-page" class="ai-page" aria-labelledby="ai-title" hidden>
-    <div class="ai-inner">
-      <div class="ai-topbar">
-        <div><h2 id="ai-title">KI Seiten</h2></div>
-        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
-        <button type="button" onclick="closeAiPage()">← Zurück</button>
-      </div>
-      <div class="ai-grid" id="ai-app-grid"></div>
-      <details class="ai-settings">
-        <summary>KI-Seiten einrichten</summary>
-        <div class="ai-settings-content">
-          <p class="hint-text" style="margin-bottom: 10px;">Wähle die angezeigten Dienste oder füge eigene Seiten hinzu.</p>
-          <div id="ai-app-toggles"></div>
-          <form class="ai-add-form" onsubmit="addAiApp(event)">
-            <input id="ai-custom-name" type="text" placeholder="Name der KI-Seite" maxlength="32" required />
-            <input id="ai-custom-url" type="url" placeholder="https://…" required />
-            <button type="submit" class="primary">+ Seite hinzufügen</button>
-          </form>
-          <p class="hint-text">Eigene Seiten werden lokal in diesem Browser gespeichert.</p>
         </div>
       </details>
     </div>
@@ -1697,161 +1639,6 @@
     let trafficQueryBusy = false;
     let lastTrafficQuery = 0;
 
-    let tripRunning = false;
-    let pendingTripStart = false;
-    let tripStartTime = 0;
-    let tripEndTime = 0;
-    let tripDistanceKm = 0;
-    let tripLastPosition = null;
-    let dailyDistanceKm = 0;
-    let dailyMovingSeconds = 0;
-    let tripDayKey = getTripDayKey();
-
-    function getTripDayKey(date = new Date()) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    }
-
-    function loadDailyDistance() {
-      try {
-        dailyDistanceKm = Number(localStorage.getItem(`tacho-daily-${tripDayKey}`)) || 0;
-        dailyMovingSeconds = Number(localStorage.getItem(`tacho-daily-seconds-${tripDayKey}`)) || 0;
-      } catch {
-        dailyDistanceKm = 0;
-        dailyMovingSeconds = 0;
-      }
-    }
-
-    function formatTripKm(value) {
-      return `${value.toFixed(1).replace(".", ",")} km`;
-    }
-
-    function updateTripDisplay() {
-      const endTime = tripRunning ? Date.now() : tripEndTime;
-      const elapsedHours = tripStartTime > 0 && endTime > tripStartTime ? Math.max((endTime - tripStartTime) / 3600000, 1 / 3600) : 0;
-      const average = elapsedHours ? tripDistanceKm / elapsedHours : 0;
-      document.getElementById("trip-average").textContent = `${average.toFixed(1).replace(".", ",")} km/h`;
-      document.getElementById("trip-distance").textContent = formatTripKm(tripDistanceKm);
-      document.getElementById("trip-daily-distance").textContent = formatTripKm(dailyDistanceKm);
-      const dailyAverage = dailyMovingSeconds > 0 ? dailyDistanceKm / (dailyMovingSeconds / 3600) : 0;
-      document.getElementById("trip-daily-average-value").textContent = `${dailyAverage.toFixed(1).replace(".", ",")} km/h`;
-    }
-
-    function beginTripTimer() {
-      tripRunning = true;
-      tripDistanceKm = 0;
-      tripStartTime = Date.now();
-      tripEndTime = 0;
-      tripLastPosition = null;
-      const button = document.getElementById("trip-toggle");
-      button.textContent = "Stopp";
-      button.setAttribute("aria-pressed", "true");
-      updateTripDisplay();
-    }
-
-    function toggleTripTimer() {
-      const button = document.getElementById("trip-toggle");
-      if (!tripRunning) {
-        if (speedometerWatchId === null) {
-          if (!confirm("GPS ist ausgeschaltet. Soll es jetzt eingeschaltet werden und die Fahrtmessung starten?")) return;
-          pendingTripStart = true;
-          toggleSpeedometer();
-          return;
-        }
-        beginTripTimer();
-      } else {
-        tripRunning = false;
-        tripEndTime = Date.now();
-        updateTripDisplay();
-        button.textContent = "Start";
-        button.setAttribute("aria-pressed", "false");
-      }
-    }
-
-    function haversineDistanceKm(lat1, lon1, lat2, lon2) {
-      const toRad = deg => deg * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function updateTripFromPosition(position, speedometerSpeedKmh = motorSpeedKmh) {
-      const timestamp = Number.isFinite(position.timestamp) && position.timestamp > 0 ? position.timestamp : Date.now();
-      const today = getTripDayKey(new Date(timestamp));
-      const lat = position.coords?.latitude;
-      const lon = position.coords?.longitude;
-      const accuracy = position.coords?.accuracy;
-      const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
-
-      if (today !== tripDayKey) {
-        tripDayKey = today;
-        dailyDistanceKm = 0;
-        dailyMovingSeconds = 0;
-        loadDailyDistance();
-        tripLastPosition = {
-          time: timestamp,
-          speedKmh: Number.isFinite(speedometerSpeedKmh) ? Math.max(0, Math.min(220, speedometerSpeedKmh)) : 0,
-          lat: hasCoords ? lat : null,
-          lon: hasCoords ? lon : null
-        };
-        updateTripDisplay();
-        return;
-      }
-
-      let stepKm = 0;
-      let stepSpeedKmh = null;
-
-      if (tripLastPosition) {
-        const dtSeconds = (timestamp - tripLastPosition.time) / 1000;
-        if (dtSeconds > 0 && dtSeconds <= 30) {
-          const hasUsableSpeed = Number.isFinite(speedometerSpeedKmh) && speedometerSpeedKmh > 0.5;
-          if (hasUsableSpeed) {
-            const currentSpeedKmh = Math.max(0, Math.min(220, speedometerSpeedKmh));
-            const avgSpeedKmh = (tripLastPosition.speedKmh + currentSpeedKmh) / 2;
-            stepKm = (avgSpeedKmh / 3.6) * dtSeconds / 1000;
-            stepSpeedKmh = avgSpeedKmh;
-          } else if (
-            hasCoords &&
-            Number.isFinite(tripLastPosition.lat) &&
-            Number.isFinite(tripLastPosition.lon) &&
-            (!Number.isFinite(accuracy) || accuracy <= 100)
-          ) {
-            const coordKm = haversineDistanceKm(tripLastPosition.lat, tripLastPosition.lon, lat, lon);
-            const impliedSpeedKmh = (coordKm / dtSeconds) * 3600;
-            if (impliedSpeedKmh >= 1 && impliedSpeedKmh <= 240) {
-              stepKm = coordKm;
-              stepSpeedKmh = impliedSpeedKmh;
-            }
-          }
-
-          if (stepKm > 0) {
-            dailyDistanceKm += stepKm;
-            if (tripRunning) tripDistanceKm += stepKm;
-          }
-          if (stepSpeedKmh !== null && stepSpeedKmh >= 0.5) {
-            dailyMovingSeconds += dtSeconds;
-          }
-        }
-      }
-
-      tripLastPosition = {
-        time: timestamp,
-        speedKmh: Number.isFinite(speedometerSpeedKmh)
-          ? Math.max(0, Math.min(220, speedometerSpeedKmh))
-          : (stepSpeedKmh ?? tripLastPosition?.speedKmh ?? 0),
-        lat: hasCoords ? lat : (tripLastPosition?.lat ?? null),
-        lon: hasCoords ? lon : (tripLastPosition?.lon ?? null)
-      };
-
-      updateTripDisplay();
-      try {
-        localStorage.setItem(`tacho-daily-${tripDayKey}`, String(dailyDistanceKm));
-        localStorage.setItem(`tacho-daily-seconds-${tripDayKey}`, String(dailyMovingSeconds));
-      } catch {}
-    }
-
     let trafficMap = null;
     let trafficLayer = null;
     let lastTrafficCoordinates = null;
@@ -1972,16 +1759,11 @@
       }
     }
 
-    loadDailyDistance();
-    updateTripDisplay();
-    setInterval(() => { if (tripRunning) updateTripDisplay(); }, 1000);
-
     function openSpeedometerPage() {
       setSpeedometerMode("analog");
       updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
-      updateTripDisplay();
       document.getElementById("speedometer-page").hidden = false;
-      if (speedometerWatchId === null) document.getElementById("speedometer-status").textContent = "Standortfreigabe starten, um die GPS-Geschwindigkeit anzuzeigen.";
+      if (speedometerWatchId === null) toggleSpeedometer();
     }
 
     function closeSpeedometerPage() {
@@ -2161,20 +1943,13 @@
     function toggleSpeedometer() {
       if (speedometerWatchId !== null) { stopSpeedometer(); return; }
       const status = document.getElementById("speedometer-status");
-      if (!navigator.geolocation) {
-        pendingTripStart = false;
-        status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt.";
+      if (!navigator.geolocation) {        status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt.";
         return;
       }
-      if (!window.isSecureContext) {
-        pendingTripStart = false;
-        status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost.";
+      if (!window.isSecureContext) {        status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost.";
         return;
       }
-      status.textContent = "Warte auf GPS-Signal …";
-      document.getElementById("speedometer-start").textContent = "GPS stoppen";
-      document.getElementById("speedometer-start").setAttribute("aria-pressed", "true");
-      document.getElementById("motor-sound-speed").disabled = true;
+      status.textContent = "Warte auf GPS-Signal …";      document.getElementById("motor-sound-speed").disabled = true;
 
       speedometerWatchId = navigator.geolocation.watchPosition(position => {
         const speed = position.coords.speed;
@@ -2185,13 +1960,6 @@
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
-        if (pendingTripStart) {
-          pendingTripStart = false;
-          beginTripTimer();
-        } else if (!tripRunning && tripStartTime === 0) {
-          beginTripTimer();
-        }
-        updateTripFromPosition(position, hasSpeed ? nextSpeedKmh : null);
         if (Number.isFinite(position.coords.heading)) updateCompass(position.coords.heading);
         refreshNearbyTraffic(position.coords.latitude, position.coords.longitude);
         document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
@@ -2209,25 +1977,14 @@
           3: "GPS-Zeitüberschreitung. Suche weiter …"
         };
         status.textContent = messages[error.code] || "GPS-Fehler beim Abrufen der Position.";
-        if (error.code === 1) { pendingTripStart = false; stopSpeedometer(); }
+        if (error.code === 1) stopSpeedometer();
       }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
     }
 
     function stopSpeedometer() {
       if (speedometerWatchId !== null) navigator.geolocation.clearWatch(speedometerWatchId);
       speedometerWatchId = null;
-      document.getElementById("motor-sound-speed").disabled = false;
-      document.getElementById("speedometer-start").textContent = "GPS starten";
-      document.getElementById("speedometer-start").setAttribute("aria-pressed", "false");
-      if (tripRunning) {
-        tripRunning = false;
-        tripEndTime = Date.now();
-        const tripButton = document.getElementById("trip-toggle");
-        tripButton.textContent = "Start";
-        tripButton.setAttribute("aria-pressed", "false");
-        updateTripDisplay();
-      }
-    }
+      document.getElementById("motor-sound-speed").disabled = false;    }
 
     async function toggleMotorSound(enabled) {
       motorSoundEnabled = enabled;
@@ -2547,99 +2304,6 @@
     }
 
     const CAR_PREFS_KEY = "teslaCarAppsV1";
-    const AI_APPS_KEY   = "teslaCockpitAiAppsV1";
-    const MOVED_AI_URLS = new Set(["https://chatgpt.com/", "https://claude.ai/", "https://gemini.google.com/", "https://copilot.microsoft.com/", "https://www.perplexity.ai/"]);
-
-    function getAiApps() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(AI_APPS_KEY) || "[]");
-        return (Array.isArray(saved) ? saved : []).filter(app => {
-          try { return !MOVED_AI_URLS.has(new URL(app.url).href); } catch { return false; }
-        });
-      } catch {
-        return [];
-      }
-    }
-
-    function saveAiApps(apps) { localStorage.setItem(AI_APPS_KEY, JSON.stringify(apps)); }
-
-    function renderAiApps() {
-      const apps = getAiApps();
-      const grid = document.getElementById("ai-app-grid");
-      const toggles = document.getElementById("ai-app-toggles");
-      grid.replaceChildren();
-      toggles.replaceChildren();
-      grid.onclick = event => {
-        const card = event.target.closest(".ai-app");
-        if (!card) return;
-        event.preventDefault();
-        const selected = getAiApps()[Number(card.dataset.aiIndex)];
-        if (selected) openCarApp(selected.url, selected.mode || "direct");
-      };
-      apps.forEach((app, index) => {
-        if (app.enabled) {
-          const link = document.createElement("a");
-          link.className = "ai-app";
-          link.href = app.url;
-          link.dataset.aiIndex = index;
-          const icon = document.createElement("span");
-          icon.className = "ai-icon";
-          icon.textContent = app.icon || "✦";
-          const title = document.createElement("strong");
-          title.textContent = app.name;
-          link.append(icon, title);
-          appendFavoriteToggle(link, { type: "ai", id: link.href, name: app.name, url: link.href, icon: app.icon || "✦" });
-          grid.append(link);
-        }
-        const label = document.createElement("label");
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.checked = app.enabled;
-        box.addEventListener("change", () => {
-          const list = getAiApps();
-          list[index].enabled = box.checked;
-          saveAiApps(list);
-          renderAiApps();
-        });
-        label.className = "car-app-setting";
-        label.append(box, document.createTextNode(app.name));
-        const mode = document.createElement("select");
-        mode.setAttribute("aria-label", `${app.name}: Öffnungsart`);
-        mode.innerHTML = '<option value="direct">Direktaufruf</option><option value="iframe">Iframe + Zurück</option>';
-        mode.value = app.mode || "direct";
-        mode.addEventListener("change", () => {
-          const list = getAiApps();
-          list[index].mode = mode.value;
-          saveAiApps(list);
-        });
-        label.append(mode);
-        toggles.append(label);
-      });
-    }
-
-    function addAiApp(event) {
-      event.preventDefault();
-      const name = document.getElementById("ai-custom-name").value.trim();
-      const url = document.getElementById("ai-custom-url").value.trim();
-      if (!name || !/^https?:\/\//i.test(url)) return;
-      const apps = getAiApps();
-      apps.push({ name, url, icon: "✦", enabled: true, custom: true, mode: "direct" });
-      saveAiApps(apps);
-      event.target.reset();
-      renderAiApps();
-    }
-
-    function openAiPage() {
-      document.getElementById("ai-page").hidden = false;
-      document.body.style.overflow = "hidden";
-      renderAiApps();
-    }
-
-    function closeAiPage() {
-      document.getElementById("ai-page").hidden = true;
-      document.body.style.overflow = "";
-    }
-
     const CAR_APP_DEFAULTS = ["waze", "radio", "ardsounds", "whatsapp", "chargefinder", "spotify", "youtube", "maps"];
 
     function getCarPrefs() {
@@ -3171,9 +2835,7 @@
         if (!document.getElementById("clock-overlay").hidden) closeClockOverlay();
         if (!document.getElementById("travel-page").hidden) closeTravelPage();
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
-        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
-        if (!document.getElementById("ai-page").hidden) closeAiPage();
-        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
+        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
         if (!document.getElementById("settings-panel").hidden) closeSettings();
         closeSosModal();
       }
@@ -3316,9 +2978,7 @@
     }
 
     function collectFavoriteItems() {
-      renderCarApps();
-      renderAiApps();
-      const items = [
+      renderCarApps();      const items = [
         { type: "tile", name: "Verkehrsinfo", url: "https://maps.adac.de/verkehr", mode: "direct", icon: "🚦" },
         { type: "tile", name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe", icon: "🌦️" },
         { type: "tile", name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe", icon: "🛣️" },
@@ -3327,11 +2987,7 @@
       ];
       document.querySelectorAll("#car-app-grid .car-app:not([hidden])").forEach(app => {
         items.push({ type: "car", id: app.dataset.carApp || `custom-${app.dataset.customIndex}`, name: app.querySelector("strong")?.textContent || "Tesla-App", url: app.href, icon: app.querySelector(".car-icon")?.textContent || "🚗" });
-      });
-      document.querySelectorAll("#ai-app-grid .ai-app").forEach(app => {
-        items.push({ type: "ai", id: app.href, name: app.querySelector("strong")?.textContent || "KI-Seite", url: app.href, icon: app.querySelector(".ai-icon")?.textContent || "✦" });
-      });
-      return items;
+      });      return items;
     }
 
     function renderFavoritesPage() {
@@ -3389,9 +3045,7 @@
       const next = favorites.includes(key) ? favorites.filter(item => item !== key) : [...favorites, key];
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
       renderTiles();
-      renderCarApps();
-      renderAiApps();
-      if (!document.getElementById("favorites-page").hidden) renderFavoritesPage();
+      renderCarApps();      if (!document.getElementById("favorites-page").hidden) renderFavoritesPage();
     }
 
     function openTile(tile) {
