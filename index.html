@@ -1842,7 +1842,7 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V2</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
+        <div><h2 id="speedometer-title">Tacho V3</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
@@ -2336,7 +2336,7 @@
       let movingSeconds=0;
       if(tripLastPosition){
         const dt=(timestamp-tripLastPosition.time)/1000;
-        if(dt>0&&dt<=20){
+        if(dt>0&&dt<=60){
           let speedMeters=null;
           if(speedValid&&Number.isFinite(tripLastPosition.speed)){
             speedMeters=((speed+tripLastPosition.speed)/2)*dt;
@@ -2352,7 +2352,7 @@
           }
           if(speedMeters!==null) meters=Math.max(speedMeters,gpsMeters||0);
           else if(gpsMeters!==null) meters=gpsMeters;
-          if(meters>0.3) movingSeconds=dt;
+          if(meters>0.05) movingSeconds=dt;
         }
       }
       if(meters>0){
@@ -2361,9 +2361,11 @@
         if(tripRunning)tripDistanceKm+=meters/1000;
       }
       tripLastPosition={lat:latitude,lon:longitude,time:timestamp,speed:speedValid?speed:null,coordsValid};
-      localStorage.setItem(`tacho-daily-${tripDayKey}`,String(dailyDistanceKm));
-      localStorage.setItem(`tacho-daily-seconds-${tripDayKey}`,String(dailyMovingSeconds));
       updateTripDisplay();
+      try {
+        localStorage.setItem(`tacho-daily-${tripDayKey}`,String(dailyDistanceKm));
+        localStorage.setItem(`tacho-daily-seconds-${tripDayKey}`,String(dailyMovingSeconds));
+      } catch {}
     }
     let trafficMap = null;
     let trafficLayer = null;
@@ -2461,13 +2463,13 @@
       const arrow = document.getElementById("energy-flow-arrow");
       const power = document.getElementById("energy-flow-power");
       const kw = document.getElementById("energy-flow-kw");
-      const state = speed > 1 && acceleration < -0.15 ? "regen" : acceleration > 0.15 ? "drive" : speed < 2 ? "idle" : "coast";
+      const state = speed > 1 && acceleration < -0.05 ? "regen" : acceleration > 0.05 ? "drive" : speed < 2 ? "idle" : "coast";
       flow.dataset.state = state === "regen" ? "regen" : state === "idle" || state === "coast" ? "idle" : "drive";
       arrow.textContent = state === "regen" ? "↑" : state === "drive" ? "↓" : "↕";
       arrow.style.transform = `translate(-50%,-50%) scale(${1 + Math.min(Math.abs(acceleration) / 8, 0.7)})`;
       power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : state === "coast" ? "ROLLEN" : "BEREIT";
       const speedFactor = Math.max(0, Math.min(1, speed / 100));
-      const powerFactor = state === "drive" ? Math.max(0, Math.min(1, (acceleration - 0.15) / 5.85)) : state === "regen" ? Math.max(0, Math.min(1, (-acceleration - 0.15) / 5.85)) : 0;
+      const powerFactor = state === "drive" ? Math.max(0, Math.min(1, (acceleration - 0.05) / 5.95)) : state === "regen" ? Math.max(0, Math.min(1, (-acceleration - 0.05) / 5.95)) : 0;
       const maxPower = state === "regen" ? 80 : 250;
       let estimatedKw = Math.round(maxPower * powerFactor * speedFactor);
       if ((state === "drive" || state === "regen") && speed > 1 && estimatedKw === 0) estimatedKw = 1;
