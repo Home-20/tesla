@@ -930,6 +930,10 @@
       gap: 16px;
     }
 
+    .car-grid-section-title { grid-column:1 / -1; margin:10px 0 -6px; color:var(--text-muted); font-size:1rem; text-align:left; }
+    .car-app-disabled { opacity:.48; filter:grayscale(.8); cursor:not-allowed; }
+    .car-app-disabled:hover { transform:none; background:var(--surface-card); }
+    .app-disabled-label { padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.1); color:var(--text-muted); font-size:.72rem; }
     .car-app,
     .ai-app {
       position: relative;
@@ -1842,7 +1846,7 @@
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V7</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
+        <div><h2 id="speedometer-title">Tacho V8</h2><p>Geschwindigkeit über GPS</p></div><button id="speedometer-start" class="speedometer-start primary" type="button" aria-pressed="false" onclick="toggleSpeedometer()">GPS starten</button>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
@@ -1920,6 +1924,11 @@
         <a class="car-app" data-car-app="yahoo-mail" href="https://mail.yahoo.com/"><span class="car-icon">📨</span><strong>Yahoo Mail</strong></a>
         <a class="car-app" data-car-app="gmx" href="https://www.gmx.net/"><span class="car-icon">📩</span><strong>GMX</strong></a>
         <a class="car-app" data-car-app="webde" href="https://web.de/email/"><span class="car-icon">📬</span><strong>WEB.DE</strong></a>
+        <a class="car-app car-app-disabled" data-car-app="ai-chatgpt" href="https://chatgpt.com" aria-disabled="true"><span class="car-icon">🤖</span><strong>ChatGPT</strong><small class="app-disabled-label">Deaktiviert</small></a>
+        <a class="car-app car-app-disabled" data-car-app="ai-claude" href="https://claude.ai" aria-disabled="true"><span class="car-icon">🟠</span><strong>Claude</strong><small class="app-disabled-label">Deaktiviert</small></a>
+        <a class="car-app car-app-disabled" data-car-app="ai-gemini" href="https://gemini.google.com" aria-disabled="true"><span class="car-icon">✦</span><strong>Google Gemini</strong><small class="app-disabled-label">Deaktiviert</small></a>
+        <a class="car-app car-app-disabled" data-car-app="ai-copilot" href="https://copilot.microsoft.com" aria-disabled="true"><span class="car-icon">🌀</span><strong>Microsoft Copilot</strong><small class="app-disabled-label">Deaktiviert</small></a>
+        <a class="car-app car-app-disabled" data-car-app="ai-perplexity" href="https://www.perplexity.ai" aria-disabled="true"><span class="car-icon">🔎</span><strong>Perplexity</strong><small class="app-disabled-label">Deaktiviert</small></a>
       </div>
       <details class="car-settings">
         <summary id="car-settings-title">Apps einrichten</summary>
@@ -2469,16 +2478,22 @@
       const arrow = document.getElementById("energy-flow-arrow");
       const power = document.getElementById("energy-flow-power");
       const kw = document.getElementById("energy-flow-kw");
-      const state = speed > 0.2 && acceleration < -0.01 ? "regen" : acceleration > 0.01 && speed > 0.2 ? "drive" : speed > 2 ? "cruise" : "idle";
+      const load = Math.max(0, Math.min(1, Number(document.getElementById("motor-sound-load").value) / 100));
+      const curve = Number(document.getElementById("motor-sound-curve").value) / 100;
+      const curveExponent = 2.2 - curve * 1.6;
+      const accel = Math.max(-8, Math.min(8, acceleration));
+      const speedFactor = Math.max(0, Math.min(1, speed / 100));
+      const shapedAcceleration = Math.pow(Math.min(1, Math.abs(accel) / 8), curveExponent);
+      const state = speed > 0.2 && accel < -0.015 ? "regen" : accel > 0.015 && speed > 0.2 ? "drive" : speed > 2 ? "cruise" : "idle";
       flow.dataset.state = state === "regen" ? "regen" : state === "idle" ? "idle" : "drive";
       arrow.textContent = state === "regen" ? "↑" : state === "idle" ? "↕" : "↓";
-      arrow.style.transform = `translate(-50%,-50%) scale(${1 + Math.min(Math.abs(acceleration) / 8, 0.7)})`;
+      arrow.style.transform = `translate(-50%,-50%) scale(${1 + shapedAcceleration * 0.7})`;
       power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : state === "cruise" ? "FAHRT" : "BEREIT";
-      const speedFactor = Math.max(0, Math.min(1, speed / 100));
-      const maxPower = state === "regen" ? 80 : 250;
-      const accelerationFactor = state === "drive" ? Math.max(0, Math.min(1, (acceleration - 0.01) / 5.99)) : state === "regen" ? Math.max(0, Math.min(1, (-acceleration - 0.01) / 5.99)) : 0;
-      let estimatedKw = state === "cruise" ? Math.round(12 * speedFactor) : Math.round(maxPower * accelerationFactor * speedFactor);
+      const basePower = state === "cruise" ? 8 * speedFactor : 0;
+      const accelerationPower = state === "drive" ? 200 * speedFactor * shapedAcceleration * (0.5 + load) : 0;
+      let estimatedKw = state === "regen" ? Math.round(80 * speedFactor * shapedAcceleration) : Math.round(basePower + accelerationPower);
       if ((state === "drive" || state === "regen") && speed > 0.2 && estimatedKw === 0) estimatedKw = 1;
+      const maxPower = state === "regen" ? 80 : 250;
       const maxBarWidth = window.innerWidth <= 600 ? 46 : 76;
       flow.style.setProperty("--energy-flow-width", `${8 + (estimatedKw / maxPower) * (maxBarWidth - 8)}px`);
       kw.textContent = `${state === "regen" ? "−" : ""}${estimatedKw} kW`;
@@ -2511,9 +2526,14 @@
     function setManualSoundSpeed(value) {
       if (speedometerWatchId !== null) return;
       updateSoundSpeed(value, Date.now(), true);
+      updateEnergyFlow(soundSpeedKmh, motorAccelerationKmhPerSec);
       clearTimeout(manualAccelerationTimer);
       manualAccelerationTimer = setTimeout(() => {
-        if (speedometerWatchId === null) { motorAccelerationKmhPerSec = 0; updateMotorSound(); }
+        if (speedometerWatchId === null) {
+          motorAccelerationKmhPerSec = 0;
+          updateMotorSound();
+          updateEnergyFlow(soundSpeedKmh, motorAccelerationKmhPerSec);
+        }
       }, 450);
     }
     function updateMotorSoundControls() {
@@ -2528,6 +2548,7 @@
       document.getElementById("motor-sound-bass-value").textContent = bass;
       document.getElementById("motor-sound-treble-value").textContent = treble;
       updateMotorSound();
+      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
     }
     function toggleSpeedometer() {
       if (speedometerWatchId !== null) { stopSpeedometer(); return; }
@@ -2895,19 +2916,17 @@
     /* ==================== TESLA CAR & KI SEITEN ==================== */
     const CAR_PREFS_KEY = "teslaCarAppsV1";
     const AI_APPS_KEY   = "teslaCockpitAiAppsV1";
-    const AI_DEFAULTS   = [
-      { name: "ChatGPT", url: "https://chatgpt.com", icon: "🤖" },
-      { name: "Claude", url: "https://claude.ai", icon: "🟠" },
-      { name: "Google Gemini", url: "https://gemini.google.com", icon: "✦" },
-      { name: "Microsoft Copilot", url: "https://copilot.microsoft.com", icon: "🌀" },
-      { name: "Perplexity", url: "https://www.perplexity.ai", icon: "🔎" }
-    ];
+    const AI_DEFAULTS = [];
+    const MOVED_AI_URLS = new Set(["https://chatgpt.com/", "https://claude.ai/", "https://gemini.google.com/", "https://copilot.microsoft.com/", "https://www.perplexity.ai/"]);
 
     function getAiApps() {
       try {
-        return JSON.parse(localStorage.getItem(AI_APPS_KEY)) || AI_DEFAULTS.map(app => ({ ...app, enabled: true, custom: false }));
+        const saved = JSON.parse(localStorage.getItem(AI_APPS_KEY) || "[]");
+        return (Array.isArray(saved) ? saved : []).filter(app => {
+          try { return !MOVED_AI_URLS.has(new URL(app.url).href); } catch { return false; }
+        });
       } catch {
-        return AI_DEFAULTS.map(app => ({ ...app, enabled: true, custom: false }));
+        return [];
       }
     }
 
@@ -3012,7 +3031,13 @@
       const prefs = getCarPrefs();
       const enabled = new Set(prefs.enabled || CAR_APP_DEFAULTS);
       document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => {
-        app.hidden = !enabled.has(app.dataset.carApp);
+        const isAiPage = app.dataset.carApp.startsWith("ai-");
+        const isEnabled = enabled.has(app.dataset.carApp);
+        app.hidden = !isEnabled;
+        app.classList.toggle("car-app-disabled", isAiPage && !isEnabled);
+        app.setAttribute("aria-disabled", String(isAiPage && !isEnabled));
+        const disabledLabel = app.querySelector(".app-disabled-label");
+        if (disabledLabel) disabledLabel.hidden = isEnabled;
         const label = app.querySelector("strong")?.textContent || app.dataset.carApp;
         const icon = app.querySelector(".car-icon")?.textContent || "🚗";
         appendFavoriteToggle(app, { type: "car", id: app.dataset.carApp, name: label, url: app.href, icon });
@@ -3037,6 +3062,7 @@
         const app = event.target.closest(".car-app");
         if (app) {
           event.preventDefault();
+          if (app.dataset.carApp?.startsWith("ai-") && !enabled.has(app.dataset.carApp)) return;
           const currentPrefs = getCarPrefs();
           const mode = app.dataset.customIndex !== undefined
             ? currentPrefs.custom?.[Number(app.dataset.customIndex)]?.mode
@@ -3046,7 +3072,15 @@
       };
       const toggles = document.getElementById("car-app-toggles");
       toggles.replaceChildren();
+      let energyHeadingAdded = false;
       document.querySelectorAll("#car-app-grid [data-car-app]").forEach(app => {
+        if (app.dataset.carApp.startsWith("ai-") && !energyHeadingAdded) {
+          const heading = document.createElement("h3");
+          heading.className = "car-settings-section-title";
+          heading.textContent = "Energie";
+          toggles.appendChild(heading);
+          energyHeadingAdded = true;
+        }
         const label = document.createElement("label");
         const box = document.createElement("input");
         box.type = "checkbox";
