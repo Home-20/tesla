@@ -639,15 +639,18 @@
     .speedometer-unit { font-size: clamp(1.5rem, 5vw, 3rem); color: var(--text-muted); }
     .speedometer-status { min-height: 1.2em; margin: 8px 0; color: var(--text-muted); }
 
-    .energy-flow { width:52px; height:300px; position:absolute; z-index:10; left:22px; top:calc(50% - 51px); transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:10px 0; border:2px solid var(--border-strong); border-radius:14px; color:#35d07f; }
-    .energy-flow-arrow { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:52px; line-height:1; font-weight:700; transition:transform .16s,color .16s; }
+    .energy-flow { width:68px; height:390px; position:absolute; z-index:10; left:22px; top:calc(50% - 51px); transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:13px 0; border:2px solid var(--border-strong); border-radius:18px; color:#35d07f; }
+    .energy-flow-arrow { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:68px; line-height:1; font-weight:700; color:#fff; transition:transform .16s,color .16s; }
+    .energy-flow[data-state="drive"] { color:#ff4d5a; border:1px solid #ff4d5a; }
+    .energy-flow[data-state="drive"] .energy-flow-arrow,
+    .energy-flow[data-state="drive"] .energy-flow-kw { color:#fff; }
     .energy-flow[data-state="regen"] { color:#20d6e5; border-color:#20d6e5; }
     .energy-flow[data-state="idle"] { color:#f5be42; }
-    .energy-flow-kw { position:absolute; left:64px; top:75.8%; transform:translateY(-50%); white-space:nowrap; font-size:1.55rem; color:#35d914; font-variant-numeric:tabular-nums; }
-    #energy-flow[data-state="regen"] .energy-flow-kw { color:#20d6e5; font-weight:700; }
-    .energy-flow-label { font-size:10px; font-weight:700; writing-mode:vertical-rl; }
-    #energy-flow-power { position:absolute; left:50%; top:auto; bottom:8px; transform:translateX(-50%); writing-mode:horizontal-tb; font-size:9px; }
-    @media(max-width:600px){ .energy-flow{left:8px;width:36px;height:230px;top:calc(50% - 40px)}.energy-flow-label{font-size:8px} }
+    .energy-flow-kw { position:absolute; left:83px; top:75.8%; transform:translateY(-50%); white-space:nowrap; font-size:2rem; color:#fff; font-variant-numeric:tabular-nums; }
+    #energy-flow[data-state="regen"] .energy-flow-kw { color:#fff; font-weight:700; }
+    .energy-flow-label { font-size:13px; font-weight:700; writing-mode:vertical-rl; }
+    #energy-flow-power { position:absolute; left:50%; top:auto; bottom:10px; transform:translateX(-50%); writing-mode:horizontal-tb; font-size:12px; }
+    @media(max-width:600px){ .energy-flow{left:8px;width:47px;height:299px;top:calc(50% - 40px);padding:10px 0}.energy-flow-arrow{font-size:58px}.energy-flow-kw{left:58px;font-size:1.65rem}.energy-flow-label{font-size:10px} }
 
     .speedometer-meta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; color: var(--text-muted); font-size: .9rem; }
     .speedometer-meta strong { color: var(--text-main); }
@@ -655,22 +658,23 @@
     .speedometer-gps-info .speedometer-status { font-size:.78rem; min-height:1em; margin:2px 0; }
     .speedometer-gps-info .speedometer-meta { font-size:.72rem; gap:10px; margin:2px 0; }
 
-    .speedometer-compass { position:absolute; right:22px; top:24%; width:100px; height:100px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
+    .speedometer-compass { position:absolute; right:22px; top:10%; width:130px; height:130px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
     .speedometer-compass-rose { position:relative; width:100%; height:100%; display:grid; place-items:center; color:var(--text-muted); font-size:.78rem; font-weight:700; }
     .speedometer-compass-n { position:absolute; top:7px; color:#ef5964; }
     .speedometer-compass-s { position:absolute; bottom:7px; }
     .speedometer-compass-e { position:absolute; right:8px; }
     .speedometer-compass-w { position:absolute; left:8px; }
-    .speedometer-compass-needle { width:4px; height:50px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); transform-origin:center; background:linear-gradient(to top,#9aa4b8 50%,#ef5964 50%); border-radius:3px; }
+    .speedometer-compass-needle { width:5px; height:65px; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); transform-origin:center; background:linear-gradient(to top,#9aa4b8 50%,#ef5964 50%); border-radius:4px; }
     .speedometer-compass-center { width:10px; height:10px; border-radius:50%; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--text-main); }
     .speedometer-compass-degree { position:absolute; top:calc(100% + 7px); color:var(--text-main); font-size:.9rem; white-space:nowrap; }
     .speedometer-compass-enable { position:absolute; top:calc(100% + 30px); padding:5px 8px; font-size:.75rem; white-space:nowrap; }
-    @media(max-width:600px){.speedometer-compass{right:8px;width:82px;height:82px}.speedometer-compass-needle{height:42px}}
+    @media(max-width:600px){.speedometer-compass{right:8px;width:107px;height:107px}.speedometer-compass-needle{height:55px}}
 
-    .speedometer-altimeter { position:absolute; right:22px; top:57%; transform:translateY(-50%); min-width:100px; padding:16px 10px; border:2px solid var(--border-strong); border-radius:14px; color:var(--text-muted); text-align:center; background:rgba(10,14,25,.2); }
-    .speedometer-altimeter strong { display:block; color:var(--text-main); font-size:1.3rem; font-variant-numeric:tabular-nums; }
-    .speedometer-altimeter span { font-size:.82rem; }
-    @media(max-width:600px){ .speedometer-altimeter{right:8px;top:59%;min-width:78px;padding:12px 7px}.speedometer-altimeter strong{font-size:1.1rem} }    .nearby-traffic-button { position:absolute; right:18px; bottom:56px; z-index:2; padding:7px 10px; font-size:.8rem; }
+    .speedometer-altimeter { position:absolute; right:22px; top:calc(10% + 338px); transform:translateY(-50%); min-width:130px; padding:21px 13px; border:2px solid var(--border-strong); border-radius:18px; color:var(--text-muted); text-align:center; background:rgba(10,14,25,.2); }
+    .speedometer-altimeter strong { display:block; color:var(--text-main); font-size:1.7rem; font-variant-numeric:tabular-nums; }
+    .speedometer-altimeter span { font-size:1.05rem; }
+    @media(max-width:600px){ .speedometer-altimeter{right:8px;top:calc(10% + 308px);min-width:101px;padding:16px 9px}.speedometer-altimeter strong{font-size:1.4rem} }
+    .nearby-traffic-button { position:absolute; right:18px; bottom:56px; z-index:2; padding:7px 10px; font-size:.8rem; }
     .traffic-map-panel { display:none; position:fixed; z-index:9000; inset:12% 8%; padding:12px; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface-elevated); box-shadow:var(--shadow-modal); }
     .traffic-map-panel.open { display:flex; flex-direction:column; gap:8px; }
     .traffic-map-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -682,7 +686,21 @@
 
     .speedometer-mode-switch { position:absolute; left:12px; top:12px; bottom:auto; z-index:11; flex-direction:column; gap:4px; margin:0; }
     .speedometer-mode-switch button { min-width:70px; padding:5px 8px; font-size:.68rem; }
-    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
+    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }    .speedometer-gps-assists { position:absolute; z-index:12; top:10px; left:126px; right:145px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .speedometer-gps-assist { min-width:0; padding:6px 8px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
+    .speedometer-gps-assist-head { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+    .speedometer-gps-assist-title { overflow:hidden; color:var(--text-main); font-size:.76rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+    .speedometer-gps-assist .gps-assist-toggle { gap:2px; padding:2px; border-radius:9px; }
+    .speedometer-gps-assist .gps-assist-toggle button { min-width:34px; min-height:26px; padding:3px 5px; font-size:.66rem; }
+    .speedometer-gps-assist .gps-assist-toggle button[aria-pressed="true"] { background:rgba(145,152,166,.24); color:var(--text-main); border:2px solid #35c96f; box-shadow:none; }
+    .speedometer-gps-assist-value { display:flex; align-items:center; gap:5px; margin-top:5px; color:var(--text-muted); font-size:.68rem; }
+    .speedometer-gps-assist-value input { width:100%; min-width:0; padding:4px 6px; border:1px solid var(--border-strong); border-radius:7px; background:var(--surface-elevated); color:var(--text-main); font-size:.78rem; }
+    .speedometer-gps-assist-status-row { grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 8px; padding:0 2px; color:var(--text-muted); font-size:.68rem; font-weight:600; }
+    .speedometer-gps-assist-status:empty { display:none; }
+    .speedometer-gps-assist-status.is-ok { color:#35d07f; }
+    .speedometer-gps-assist-status.is-over { color:#ff6570; }
+    @media(max-width:600px){ .speedometer-gps-assists { left:76px; right:92px; gap:5px; }.speedometer-gps-assist { padding:5px; }.speedometer-gps-assist-title { font-size:.62rem; }.speedometer-gps-assist .gps-assist-toggle button { min-width:27px; padding:2px 3px; font-size:.58rem; }.speedometer-gps-assist-value { gap:3px; font-size:.6rem; } }
+
 
     .speedometer-sound-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0; color: var(--text-main); font-size: 1rem; cursor: pointer; }
     .speedometer-sound-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
@@ -770,6 +788,41 @@
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 16px;
     }
+
+    .gps-signal-heading { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:12px 0 10px; }
+    .gps-signal-heading h3 { font-size:clamp(1.3rem,2.4vw,1.8rem); font-weight:650; }
+    .gps-signal-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-input); }
+    .gps-signal-toggle button { min-width:64px; padding:8px 14px; }
+    .gps-signal-toggle button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+    .gps-signal-toggle #gps-signal-on[aria-pressed="true"] { background:var(--success); color:#fff; }
+    #gps-signal-toggle[data-state="searching"] #gps-signal-on[aria-pressed="true"] { background:var(--accent); }
+    .gps-signal-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+    .gps-signal-item { min-height:72px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:14px; background:var(--surface-card); }
+    .gps-signal-grid > .gps-signal-item { width:60%; min-width:150px; }
+    .gps-signal-item span { display:block; margin-bottom:5px; color:var(--text-muted); font-size:.78rem; }
+    .gps-signal-item strong { color:var(--text-main); font-size:1.05rem; font-variant-numeric:tabular-nums; }
+    @media(max-width:600px){ .gps-signal-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.gps-signal-grid > .gps-signal-item { min-width:0; } }
+    .gps-trip { margin-top:18px; padding:12px 4px; border-top:1px solid rgba(239,75,85,.7); border-bottom:1px solid rgba(239,75,85,.7); }
+    .gps-trip-controls { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .gps-trip-controls button { min-width:90px; }
+    .gps-trip-controls #gps-trip-start { background:var(--success); color:#fff; }
+    .gps-trip-controls #gps-trip-stop { background:var(--danger); color:#fff; }
+    .gps-trip-status { margin-left:8px; color:var(--text-muted); }
+    .gps-trip-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+    .gps-assist-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-top:14px; }
+    .gps-assist-card { padding:14px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--surface-card); }
+    .gps-assist-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .gps-assist-card h3 { font-size:1.15rem; }
+    .gps-assist-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-input); }
+    .gps-assist-toggle button { min-width:56px; padding:7px 12px; }
+    .gps-assist-toggle button[aria-pressed="true"] { background:var(--success); color:#fff; }
+    .gps-assist-card label { display:block; margin-top:10px; color:var(--text-muted); font-size:.88rem; }
+    .gps-assist-card input { display:block; width:100%; margin-top:5px; padding:8px 10px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-input); color:var(--text-main); font-size:1rem; }
+    .gps-assist-status { margin:10px 0 0; color:var(--text-muted); font-weight:600; }
+    .gps-assist-status:empty { display:none; }
+    .gps-assist-status.is-ok { color:#35d07f; }
+    .gps-assist-status.is-over { color:#ff6570; }
+    .gps-assist-note { margin-top:10px; color:var(--text-muted); font-size:.78rem; }
 
     .car-app-disabled { opacity:.48; filter:grayscale(.8); cursor:not-allowed; }
     .car-app-disabled:hover { transform:none; background:var(--surface-card); }
@@ -1057,7 +1110,7 @@
     .speedometer-card { width: min(100%, 980px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: stretch; }
     .speedometer-mode-switch, .speedometer-status, .speedometer-meta, .speedometer-controls { flex: 0 0 auto; }
     .speedometer-card[data-mode="analog"] .speedometer-analog { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; width: 100%; min-height: 270px; margin: 0 auto; }
-    .speedometer-analog svg { width: auto; height: clamp(270px, 48vh, 440px); max-width: min(82vw, 680px); }
+    .speedometer-analog svg { width: auto; height: clamp(212px, 37.6vh, 345px); max-width: min(64.3vw, 533px); transform:translateY(30px); }
     .speedometer-card[data-mode="digital"] .speedometer-reading { flex: 1 1 auto; align-items: center; }
 
     @media (max-height: 700px) {
@@ -1065,7 +1118,7 @@
       .speedometer-inner { min-height: calc(100dvh - 20px); }
       .speedometer-card { margin: 4px auto; padding: 8px 14px; }
       .speedometer-card[data-mode="analog"] .speedometer-analog { min-height: 200px; }
-      .speedometer-analog svg { height: min(48vh, 360px); max-width: min(82vw, 560px); }
+      .speedometer-analog svg { height: min(37.6vh, 282px); max-width: min(64.3vw, 438px); }
       .speedometer-meta { margin: 0 0 6px; }
       .speedometer-status { margin: 4px 0; }
     }
@@ -1154,6 +1207,13 @@
         </svg>
         <span>Tesla CAR</span>
       </button>
+      <button class="travel-launch gps-launch" type="button" onclick="openGpsPage()">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+        <span>GPS</span>
+      </button>
     </div>
 
     <div class="grid" id="tile-grid"></div>
@@ -1182,6 +1242,32 @@
         <div class="speedometer-mode-switch" role="group" aria-label="Tachoanzeige">
           <button type="button" id="speedometer-digital-btn" aria-pressed="false" onclick="setSpeedometerMode('digital')">DIGITAL</button>
           <button type="button" id="speedometer-analog-btn" aria-pressed="true" onclick="setSpeedometerMode('analog')">ANALOG</button>
+        </div>
+        <div class="speedometer-gps-assists" aria-label="Strecken-Tempomat und Speed Limit">
+          <div class="speedometer-gps-assist">
+            <div class="speedometer-gps-assist-head">
+              <strong class="speedometer-gps-assist-title">Strecken-Tempomat</strong>
+              <div class="gps-assist-toggle" role="group" aria-label="Strecken-Tempomat ein- oder ausschalten">
+                <button type="button" id="speedometer-cruise-on" aria-pressed="false" onclick="setGpsAssistEnabled('cruise', true)">Ein</button>
+                <button type="button" id="speedometer-cruise-off" aria-pressed="true" onclick="setGpsAssistEnabled('cruise', false)">Aus</button>
+              </div>
+            </div>
+            <label class="speedometer-gps-assist-value"><span class="sr-only">Zielgeschwindigkeit</span><input id="speedometer-cruise-speed" type="number" min="1" max="300" step="1" placeholder="100" aria-label="Zielgeschwindigkeit in Kilometer pro Stunde" oninput="updateGpsAssistSettings('speedometer')" /><span>km/h</span></label>
+          </div>
+          <div class="speedometer-gps-assist">
+            <div class="speedometer-gps-assist-head">
+              <strong class="speedometer-gps-assist-title">Speed Limit</strong>
+              <div class="gps-assist-toggle" role="group" aria-label="Speed Limit ein- oder ausschalten">
+                <button type="button" id="speedometer-limit-on" aria-pressed="false" onclick="setGpsAssistEnabled('limit', true)">Ein</button>
+                <button type="button" id="speedometer-limit-off" aria-pressed="true" onclick="setGpsAssistEnabled('limit', false)">Aus</button>
+              </div>
+            </div>
+            <label class="speedometer-gps-assist-value"><span class="sr-only">Tempolimit</span><input id="speedometer-limit-speed" type="number" min="1" max="300" step="1" placeholder="Limit" aria-label="Tempolimit in Kilometer pro Stunde" oninput="updateGpsAssistSettings('speedometer')" /><span>km/h</span></label>
+          </div>
+          <div class="speedometer-gps-assist-status-row" aria-live="polite">
+            <span id="speedometer-cruise-status" class="speedometer-gps-assist-status"></span>
+            <span id="speedometer-limit-status" class="speedometer-gps-assist-status"></span>
+          </div>
         </div>
         <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
         <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h">
@@ -1314,6 +1400,75 @@
           <p class="hint-text">Eigene Web-Apps werden lokal in diesem Browser gespeichert.</p>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- ==================== GPS SEITE ==================== -->
+  <section id="gps-page" class="car-page" aria-labelledby="gps-title" hidden>
+    <div class="car-inner">
+      <div class="car-topbar">
+        <div><h2 id="gps-title">GPS</h2></div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
+        <button type="button" onclick="closeGpsPage()">← Zurück</button>
+      </div>
+      <div class="gps-signal-heading">
+        <div id="gps-signal-toggle" class="gps-signal-toggle" role="group" aria-label="GPS-Signal ein- oder ausschalten">
+          <button type="button" id="gps-signal-on" aria-pressed="false" onclick="startGpsSignal()">Ein</button>
+          <button type="button" id="gps-signal-off" aria-pressed="true" onclick="stopGpsSignal()">Aus</button>
+        </div>
+        <h3>Info über Signal</h3>
+      </div>
+      <div class="gps-signal-grid" aria-live="polite">
+        <div class="gps-signal-item"><span>Status</span><strong id="gps-signal-status">Aus</strong></div>
+        <div class="gps-signal-item"><span>Genauigkeit</span><strong id="gps-signal-accuracy">—</strong></div>
+        <div class="gps-signal-item"><span>Breitengrad</span><strong id="gps-signal-latitude">—</strong></div>
+        <div class="gps-signal-item"><span>Längengrad</span><strong id="gps-signal-longitude">—</strong></div>
+        <div class="gps-signal-item"><span>Höhe</span><strong id="gps-signal-altitude">—</strong></div>
+        <div class="gps-signal-item"><span>Geschwindigkeit</span><strong id="gps-signal-speed">—</strong></div>
+        <div class="gps-signal-item"><span>Richtung</span><strong id="gps-signal-heading-value">—</strong></div>
+        <div class="gps-signal-item"><span>Letztes Signal</span><strong id="gps-signal-updated">—</strong></div>
+      </div>
+      <section class="gps-trip" aria-labelledby="gps-trip-title">
+        <div class="gps-trip-controls">
+          <button type="button" id="gps-trip-start" onclick="startGpsTrip()">Start</button>
+          <button type="button" id="gps-trip-stop" onclick="stopGpsTrip()" disabled>Stopp</button>
+          <span id="gps-trip-status" class="gps-trip-status" role="status">Bereit</span>
+        </div>
+        <div class="gps-trip-results">
+          <div class="gps-signal-item"><span id="gps-trip-title">Fahrtdauer</span><strong id="gps-trip-duration">00:00:00</strong></div>
+          <div class="gps-signal-item"><span>Strecke</span><strong id="gps-trip-distance">0,00 km</strong></div>
+          <div class="gps-signal-item"><span>Ø Geschwindigkeit</span><strong id="gps-trip-average">0,0 km/h</strong></div>
+          <div class="gps-signal-item"><span>Höchstgeschwindigkeit</span><strong id="gps-trip-maximum">—</strong></div>
+        </div>
+      </section>
+      <div class="gps-assist-grid">
+        <section class="gps-assist-card" aria-labelledby="gps-cruise-title">
+          <div class="gps-assist-header">
+            <h3 id="gps-cruise-title">Strecken-Tempomat</h3>
+            <div class="gps-assist-toggle" role="group" aria-label="Strecken-Tempomat ein- oder ausschalten">
+              <button type="button" id="gps-cruise-on" aria-pressed="false" onclick="setGpsAssistEnabled('cruise', true)">Ein</button>
+              <button type="button" id="gps-cruise-off" aria-pressed="true" onclick="setGpsAssistEnabled('cruise', false)">Aus</button>
+            </div>
+          </div>
+          <label for="gps-cruise-speed">Zielgeschwindigkeit (km/h)
+            <input id="gps-cruise-speed" type="number" min="1" max="300" step="1" placeholder="z. B. 100" oninput="updateGpsAssistSettings()" />
+          </label>
+          <p id="gps-cruise-status" class="gps-assist-status" role="status">Aus</p>
+        </section>
+        <section class="gps-assist-card" aria-labelledby="gps-limit-title">
+          <div class="gps-assist-header">
+            <h3 id="gps-limit-title">Speed Limit</h3>
+            <div class="gps-assist-toggle" role="group" aria-label="Speed Limit ein- oder ausschalten">
+              <button type="button" id="gps-limit-on" aria-pressed="false" onclick="setGpsAssistEnabled('limit', true)">Ein</button>
+              <button type="button" id="gps-limit-off" aria-pressed="true" onclick="setGpsAssistEnabled('limit', false)">Aus</button>
+            </div>
+          </div>
+          <label for="gps-limit-speed">Tempolimit (km/h)
+            <input id="gps-limit-speed" type="number" min="1" max="300" step="1" placeholder="Limit eingeben" oninput="updateGpsAssistSettings()" />
+          </label>
+          <p id="gps-limit-status" class="gps-assist-status" role="status">Aus</p>
+        </section>
+      </div>
     </div>
   </section>
 
@@ -1626,6 +1781,18 @@
     let isEditMode = false;
     let currentIframeUrl = "";
     let speedometerWatchId = null;
+    let gpsSignalWatchId = null;
+    let gpsTripActive = false;
+    let gpsTripStartedAt = 0;
+    let gpsTripDistanceMeters = 0;
+    let gpsTripMaximumSpeedKmh = 0;
+    let gpsTripLastPoint = null;
+    let gpsTripTimerId = null;
+    let gpsCurrentSpeedKmh = null;
+    let gpsAssistLastPosition = null;
+    let speedometerGpsSpeedAvailable = false;
+    let gpsAssistEnabled = { cruise: false, limit: false };
+    const GPS_ASSIST_SETTINGS_KEY = "tacho-gps-assist-v1";
     let motorAudio = null;
     let motorSoundEnabled = false;
     let motorSpeedKmh = 0;
@@ -1760,6 +1927,7 @@
     }
 
     function openSpeedometerPage() {
+      loadGpsAssistSettings();
       setSpeedometerMode("analog");
       updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
       document.getElementById("speedometer-page").hidden = false;
@@ -1854,8 +2022,11 @@
 
       flow.dataset.state = state === "regen" ? "regen" : state === "idle" ? "idle" : "drive";
       arrow.textContent = state === "regen" ? "↓" : state === "idle" ? "0" : "↑";
-      const arrowLength = state === "idle" ? 0.72 : 0.85 + Math.min(1.65, estimatedKw / 55);
-      arrow.style.transform = `translate(-50%,-50%) scaleX(0.82) scaleY(${arrowLength})`;
+      const accelBoost = state === "drive" ? normAccel * 1.98 : 0;
+      const baseArrowLength = state === "idle" ? 0.72 : 0.85 + Math.min(3.375, estimatedKw / 70 + accelBoost);
+      const arrowLength = state === "drive" ? baseArrowLength * 1.5 : baseArrowLength;
+      const arrowWidth = 0.82 + Math.max(0, arrowLength - 0.72) * 0.45;
+      arrow.style.transform = `translate(-50%,-50%) scaleX(${arrowWidth}) scaleY(${arrowLength})`;
       power.textContent = state === "regen" ? "REKUP." : state === "drive" ? "ANTRIEB" : state === "cruise" ? "FAHRT" : "BEREIT";
 
       const formattedKw = estimatedKw.toFixed(1).replace(".", ",");
@@ -1957,6 +2128,8 @@
         const nextSpeedKmh = hasSpeed ? Math.max(0, speed * 3.6) : 0;
         updateSoundSpeed(nextSpeedKmh, position.timestamp || Date.now(), hasSpeed);
         motorSpeedKmh = nextSpeedKmh;
+        speedometerGpsSpeedAvailable = hasSpeed;
+        updateGpsAssistStatus();
         document.getElementById("speedometer-value").textContent = String(Math.round(motorSpeedKmh));
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
@@ -1984,6 +2157,8 @@
     function stopSpeedometer() {
       if (speedometerWatchId !== null) navigator.geolocation.clearWatch(speedometerWatchId);
       speedometerWatchId = null;
+      speedometerGpsSpeedAvailable = false;
+      updateGpsAssistStatus();
       document.getElementById("motor-sound-speed").disabled = false;    }
 
     async function toggleMotorSound(enabled) {
@@ -2465,6 +2640,248 @@
       document.body.style.overflow = "";
     }
 
+    function openGpsPage() {
+      document.getElementById("gps-page").hidden = false;
+      document.body.style.overflow = "hidden";
+      loadGpsAssistSettings();
+    }
+
+    function closeGpsPage() {
+      document.getElementById("gps-page").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    function setGpsSignalButtons(isOn) {
+      document.getElementById("gps-signal-on").setAttribute("aria-pressed", String(isOn));
+      document.getElementById("gps-signal-off").setAttribute("aria-pressed", String(!isOn));
+    }
+
+    function startGpsSignal() {
+      if (gpsSignalWatchId !== null) return;
+      if (!navigator.geolocation) {
+        document.getElementById("gps-signal-status").textContent = "GPS wird vom Browser nicht unterstützt";
+        return;
+      }
+      setGpsSignalButtons(true);
+      document.getElementById("gps-signal-toggle").dataset.state = "searching";
+      document.getElementById("gps-signal-status").textContent = "Suche GPS-Signal …";
+      gpsSignalWatchId = navigator.geolocation.watchPosition(position => {
+        const coords = position.coords;
+        document.getElementById("gps-signal-toggle").dataset.state = "active";
+        document.getElementById("gps-signal-status").textContent = "Signal aktiv";
+        gpsCurrentSpeedKmh = Number.isFinite(coords.speed) && coords.speed >= 0 ? coords.speed * 3.6 : null;
+        if (gpsCurrentSpeedKmh === null && gpsAssistLastPosition) {
+          const elapsedSeconds = (position.timestamp - gpsAssistLastPosition.timestamp) / 1000;
+          if (elapsedSeconds > 0) {
+            const segmentSpeed = gpsDistanceMeters(gpsAssistLastPosition.latitude, gpsAssistLastPosition.longitude, coords.latitude, coords.longitude) / elapsedSeconds;
+            if (segmentSpeed < 70) gpsCurrentSpeedKmh = segmentSpeed * 3.6;
+          }
+        }
+        gpsAssistLastPosition = { latitude: coords.latitude, longitude: coords.longitude, timestamp: position.timestamp };
+        document.getElementById("gps-signal-accuracy").textContent = Number.isFinite(coords.accuracy) ? `± ${Math.round(coords.accuracy)} m` : "—";
+        document.getElementById("gps-signal-latitude").textContent = coords.latitude.toFixed(6);
+        document.getElementById("gps-signal-longitude").textContent = coords.longitude.toFixed(6);
+        document.getElementById("gps-signal-altitude").textContent = Number.isFinite(coords.altitude) ? `${Math.round(coords.altitude)} m` : "Nicht verfügbar";
+        document.getElementById("gps-signal-speed").textContent = Number.isFinite(coords.speed) ? `${Math.round(coords.speed * 3.6)} km/h` : "Nicht verfügbar";
+        document.getElementById("gps-signal-heading-value").textContent = Number.isFinite(coords.heading) ? `${Math.round(coords.heading)}°` : "Nicht verfügbar";
+        document.getElementById("gps-signal-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE");
+        updateGpsAssistStatus();
+        recordGpsTripPosition(position);
+      }, error => {
+        const messages = {
+          1: "Standortzugriff verweigert",
+          2: "GPS-Signal nicht verfügbar",
+          3: "Zeitüberschreitung bei der GPS-Suche"
+        };
+        document.getElementById("gps-signal-status").textContent = messages[error.code] || "GPS-Signal konnte nicht gelesen werden";
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+    }
+
+    function stopGpsSignal() {
+      stopGpsTrip("GPS-Signal aus");
+      if (gpsSignalWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsSignalWatchId);
+      gpsSignalWatchId = null;
+      gpsCurrentSpeedKmh = null;
+      gpsAssistLastPosition = null;
+      document.getElementById("gps-signal-toggle").removeAttribute("data-state");
+      setGpsSignalButtons(false);
+      document.getElementById("gps-signal-status").textContent = "Aus";
+      ["accuracy", "latitude", "longitude", "altitude", "speed", "heading-value", "updated"].forEach(field => {
+        document.getElementById(`gps-signal-${field}`).textContent = "—";
+      });
+      updateGpsAssistStatus();
+    }
+
+    function loadGpsAssistSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GPS_ASSIST_SETTINGS_KEY) || "{}");
+        gpsAssistEnabled = { cruise: saved.cruiseEnabled === true, limit: saved.limitEnabled === true };
+        if (saved.cruiseSpeed) document.getElementById("gps-cruise-speed").value = saved.cruiseSpeed;
+        if (saved.limitSpeed) document.getElementById("gps-limit-speed").value = saved.limitSpeed;
+      } catch {
+        gpsAssistEnabled = { cruise: false, limit: false };
+      }
+      syncGpsAssistControls("gps");
+      updateGpsAssistStatus();
+    }
+
+    function syncGpsAssistControls(source = "gps") {
+      ["cruise", "limit"].forEach(kind => {
+        const gpsInput = document.getElementById(`gps-${kind}-speed`);
+        const speedometerInput = document.getElementById(`speedometer-${kind}-speed`);
+        if (source === "speedometer") gpsInput.value = speedometerInput.value;
+        else speedometerInput.value = gpsInput.value;
+        ["gps", "speedometer"].forEach(prefix => {
+          document.getElementById(`${prefix}-${kind}-on`).setAttribute("aria-pressed", String(gpsAssistEnabled[kind]));
+          document.getElementById(`${prefix}-${kind}-off`).setAttribute("aria-pressed", String(!gpsAssistEnabled[kind]));
+        });
+      });
+    }
+
+    function saveGpsAssistSettings() {
+      try {
+        localStorage.setItem(GPS_ASSIST_SETTINGS_KEY, JSON.stringify({
+          cruiseEnabled: gpsAssistEnabled.cruise,
+          limitEnabled: gpsAssistEnabled.limit,
+          cruiseSpeed: document.getElementById("gps-cruise-speed").value,
+          limitSpeed: document.getElementById("gps-limit-speed").value
+        }));
+      } catch { /* Einstellungen bleiben bis zum Neuladen im Formular verfügbar. */ }
+    }
+
+    function setGpsAssistEnabled(kind, enabled) {
+      gpsAssistEnabled[kind] = enabled;
+      syncGpsAssistControls("gps");
+      saveGpsAssistSettings();
+      updateGpsAssistStatus();
+    }
+
+    function updateGpsAssistSettings(source = "gps") {
+      syncGpsAssistControls(source);
+      saveGpsAssistSettings();
+      updateGpsAssistStatus();
+    }
+
+    function updateGpsAssistStatus() {
+      const current = gpsSignalWatchId !== null
+        ? gpsCurrentSpeedKmh
+        : speedometerWatchId !== null && speedometerGpsSpeedAvailable ? motorSpeedKmh : null;
+      const cruiseStatus = document.getElementById("gps-cruise-status");
+      const cruiseTarget = Number(document.getElementById("gps-cruise-speed").value);
+      cruiseStatus.classList.remove("is-ok", "is-over");
+      if (!gpsAssistEnabled.cruise) {
+        cruiseStatus.textContent = "";
+      } else if (!(cruiseTarget > 0 && cruiseTarget <= 300)) {
+        cruiseStatus.textContent = "";
+      } else if (current === null) {
+        cruiseStatus.textContent = "";
+      } else {
+        const difference = Math.round(cruiseTarget - current);
+        if (Math.abs(difference) <= 3) {
+          cruiseStatus.textContent = `Zielgeschwindigkeit erreicht · ${Math.round(current)} km/h`;
+          cruiseStatus.classList.add("is-ok");
+        } else {
+          cruiseStatus.textContent = `${Math.abs(difference)} km/h ${difference > 0 ? "unter" : "über"} dem Ziel · aktuell ${Math.round(current)} km/h`;
+        }
+      }
+
+      const limitStatus = document.getElementById("gps-limit-status");
+      const limit = Number(document.getElementById("gps-limit-speed").value);
+      limitStatus.classList.remove("is-ok", "is-over");
+      if (!gpsAssistEnabled.limit) {
+        limitStatus.textContent = "";
+      } else if (!(limit > 0 && limit <= 300)) {
+        limitStatus.textContent = "";
+      } else if (current === null) {
+        limitStatus.textContent = "";
+      } else if (current > limit) {
+        limitStatus.textContent = `Limit um ${Math.round(current - limit)} km/h überschritten`;
+        limitStatus.classList.add("is-over");
+      } else {
+        limitStatus.textContent = `Unter dem Limit · aktuell ${Math.round(current)} km/h`;
+        limitStatus.classList.add("is-ok");
+      }
+
+      ["cruise", "limit"].forEach(kind => {
+        const source = document.getElementById(`gps-${kind}-status`);
+        const mirror = document.getElementById(`speedometer-${kind}-status`);
+        mirror.textContent = source.textContent;
+        mirror.classList.toggle("is-ok", source.classList.contains("is-ok"));
+        mirror.classList.toggle("is-over", source.classList.contains("is-over"));
+      });
+    }
+
+    function startGpsTrip() {
+      if (gpsTripActive) return;
+      if (!navigator.geolocation) {
+        document.getElementById("gps-trip-status").textContent = "GPS wird vom Browser nicht unterstützt";
+        return;
+      }
+      gpsTripDistanceMeters = 0;
+      gpsTripMaximumSpeedKmh = 0;
+      gpsTripLastPoint = null;
+      gpsTripStartedAt = Date.now();
+      gpsTripActive = true;
+      document.getElementById("gps-trip-status").textContent = "Fahrt läuft · warte auf GPS";
+      document.getElementById("gps-trip-start").disabled = true;
+      document.getElementById("gps-trip-stop").disabled = false;
+      if (gpsSignalWatchId === null) startGpsSignal();
+      updateGpsTripDisplay();
+      gpsTripTimerId = setInterval(updateGpsTripDisplay, 1000);
+    }
+
+    function stopGpsTrip(statusText = "Gestoppt") {
+      if (!gpsTripActive) return;
+      gpsTripActive = false;
+      if (gpsTripTimerId !== null) clearInterval(gpsTripTimerId);
+      gpsTripTimerId = null;
+      document.getElementById("gps-trip-status").textContent = statusText;
+      document.getElementById("gps-trip-start").disabled = false;
+      document.getElementById("gps-trip-stop").disabled = true;
+      updateGpsTripDisplay();
+    }
+
+    function recordGpsTripPosition(position) {
+      if (!gpsTripActive) return;
+      const { latitude, longitude, accuracy, speed } = position.coords;
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || (Number.isFinite(accuracy) && accuracy > 150)) return;
+      const point = { latitude, longitude, accuracy: Number.isFinite(accuracy) ? accuracy : 0, timestamp: position.timestamp };
+      if (gpsTripLastPoint) {
+        const elapsedSeconds = (point.timestamp - gpsTripLastPoint.timestamp) / 1000;
+        if (elapsedSeconds > 0) {
+          const distance = gpsDistanceMeters(gpsTripLastPoint.latitude, gpsTripLastPoint.longitude, latitude, longitude);
+          const noiseThreshold = Math.max(2, Math.min(8, (point.accuracy + gpsTripLastPoint.accuracy) * 0.025));
+          const segmentSpeed = distance / elapsedSeconds;
+          if (distance > noiseThreshold && segmentSpeed < 70) gpsTripDistanceMeters += distance;
+          const speedKmh = Number.isFinite(speed) && speed >= 0 ? speed * 3.6 : segmentSpeed * 3.6;
+          if (speedKmh < 260) gpsTripMaximumSpeedKmh = Math.max(gpsTripMaximumSpeedKmh, speedKmh);
+        }
+      }
+      gpsTripLastPoint = point;
+      document.getElementById("gps-trip-status").textContent = "Fahrt läuft";
+      updateGpsTripDisplay();
+    }
+
+    function gpsDistanceMeters(lat1, lon1, lat2, lon2) {
+      const radians = degrees => degrees * Math.PI / 180;
+      const latitudeDelta = radians(lat2 - lat1);
+      const longitudeDelta = radians(lon2 - lon1);
+      const haversine = Math.sin(latitudeDelta / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(longitudeDelta / 2) ** 2;
+      return 6371000 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+    }
+
+    function updateGpsTripDisplay() {
+      const elapsedSeconds = gpsTripStartedAt ? Math.max(0, Math.floor((Date.now() - gpsTripStartedAt) / 1000)) : 0;
+      const hours = String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, "0");
+      const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+      const averageSpeed = elapsedSeconds > 0 ? gpsTripDistanceMeters / elapsedSeconds * 3.6 : 0;
+      document.getElementById("gps-trip-duration").textContent = `${hours}:${minutes}:${seconds}`;
+      document.getElementById("gps-trip-distance").textContent = `${(gpsTripDistanceMeters / 1000).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} km`;
+      document.getElementById("gps-trip-average").textContent = `${averageSpeed.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h`;
+      document.getElementById("gps-trip-maximum").textContent = gpsTripMaximumSpeedKmh > 0 ? `${gpsTripMaximumSpeedKmh.toLocaleString("de-DE", { maximumFractionDigits: 0 })} km/h` : "—";
+    }
+
     function openTravelPage() {
       const page = document.getElementById("travel-page");
       page.hidden = false;
@@ -2835,7 +3252,8 @@
         if (!document.getElementById("clock-overlay").hidden) closeClockOverlay();
         if (!document.getElementById("travel-page").hidden) closeTravelPage();
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
-        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
+        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();        if (!document.getElementById("gps-page").hidden) closeGpsPage();
+        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
         if (!document.getElementById("settings-panel").hidden) closeSettings();
         closeSosModal();
       }
@@ -3306,6 +3724,7 @@
     updateClock();
     setInterval(updateClock, 1000);
     loadTiles();
+    startGpsSignal();
   </script>
 </body>
 </html>
