@@ -657,6 +657,11 @@
     .speedometer-gps-info { margin: 8px auto 4px; width:100%; }
     .speedometer-gps-info .speedometer-status { font-size:.78rem; min-height:1em; margin:2px 0; }
     .speedometer-gps-info .speedometer-meta { font-size:.72rem; gap:10px; margin:2px 0; }
+    .speedometer-trip-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:6px auto 0; }
+    .speedometer-trip-controls button { min-width:64px; min-height:32px; padding:5px 10px; touch-action:manipulation; }
+    .speedometer-trip-controls #speedometer-trip-start { background:var(--success); color:#fff; }
+    .speedometer-trip-controls #speedometer-trip-stop { background:var(--danger); color:#fff; }
+    .speedometer-trip-status { color:var(--text-muted); font-size:.75rem; }
 
     .speedometer-compass { position:absolute; right:22px; top:10%; width:130px; height:130px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
     .speedometer-compass-rose { position:relative; width:100%; height:100%; display:grid; place-items:center; color:var(--text-muted); font-size:.78rem; font-weight:700; }
@@ -695,10 +700,12 @@
     .speedometer-gps-assist .gps-assist-toggle button[aria-pressed="true"] { background:rgba(145,152,166,.24); color:var(--text-main); border:2px solid #35c96f; box-shadow:none; }
     .speedometer-gps-assist-value { display:flex; align-items:center; gap:5px; margin-top:5px; color:var(--text-muted); font-size:.68rem; }
     .speedometer-gps-assist-value input { width:100%; min-width:0; padding:4px 6px; border:1px solid var(--border-strong); border-radius:7px; background:var(--surface-elevated); color:var(--text-main); font-size:.78rem; }
-    .speedometer-gps-assist-status-row { grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 8px; padding:0 2px; color:var(--text-muted); font-size:.68rem; font-weight:600; }
-    .speedometer-gps-assist-status:empty { display:none; }
-    .speedometer-gps-assist-status.is-ok { color:#35d07f; }
-    .speedometer-gps-assist-status.is-over { color:#ff6570; }
+    .speedometer-gps-assist-value input:focus { outline:2px solid #fff; outline-offset:1px; border-color:#fff; box-shadow:0 0 0 3px rgba(62,106,225,.45); }
+    .speedometer-gps-assist-value input[type="number"]::-webkit-inner-spin-button,
+    .speedometer-gps-assist-value input[type="number"]::-webkit-outer-spin-button { opacity:1; }
+    .speedometer-gps-assist-status { display:block; min-height:1.2em; margin-top:4px; text-align:center; color:var(--text-muted); font-size:25px; line-height:1.1; font-weight:700; }
+    .speedometer-gps-assist-status.is-ok { color:#35d07f; font-size:25px; }
+    .speedometer-gps-assist-status.is-over { color:#ff6570; font-size:25px; }
     @media(max-width:600px){ .speedometer-gps-assists { left:76px; right:92px; gap:5px; }.speedometer-gps-assist { padding:5px; }.speedometer-gps-assist-title { font-size:.62rem; }.speedometer-gps-assist .gps-assist-toggle button { min-width:27px; padding:2px 3px; font-size:.58rem; }.speedometer-gps-assist-value { gap:3px; font-size:.6rem; } }
 
 
@@ -820,8 +827,8 @@
     .gps-assist-card input { display:block; width:100%; margin-top:5px; padding:8px 10px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-input); color:var(--text-main); font-size:1rem; }
     .gps-assist-status { margin:10px 0 0; color:var(--text-muted); font-weight:600; }
     .gps-assist-status:empty { display:none; }
-    .gps-assist-status.is-ok { color:#35d07f; }
-    .gps-assist-status.is-over { color:#ff6570; }
+    .gps-assist-status.is-ok { color:#35d07f; font-size:14px; }
+    .gps-assist-status.is-over { color:#ff6570; font-size:20px; }
     .gps-assist-note { margin-top:10px; color:var(--text-muted); font-size:.78rem; }
 
     .car-app-disabled { opacity:.48; filter:grayscale(.8); cursor:not-allowed; }
@@ -1122,6 +1129,37 @@
       .speedometer-meta { margin: 0 0 6px; }
       .speedometer-status { margin: 4px 0; }
     }
+
+    /* Stabilere Anordnung für breite, niedrige Infotainment-Bildschirme. */
+    @media (min-width: 701px) and (max-width: 1200px) and (max-height: 850px) {
+      .speedometer-page { padding: 10px 24px; }
+      .speedometer-inner { min-height: calc(100dvh - 50px); }
+      .speedometer-card { width: min(100%, 980px); min-height: 0; padding: 76px 24px 18px; }
+      .speedometer-card[data-mode="analog"] .speedometer-analog { min-height: 380px; flex: 0 0 380px; align-items: flex-start; }
+      .speedometer-analog svg { height: 304px; max-width: min(64vw, 462px); transform: translateY(40px); }
+      .speedometer-controls { margin: 40px 128px 0 92px; gap: 8px 12px; flex-wrap: nowrap; }
+      .speedometer-card[data-mode="analog"] .speedometer-controls { margin-top: -35px; }
+      .speedometer-card[data-mode="digital"] .speedometer-controls { margin-left: 122px; margin-right: 98px; }
+      .speedometer-card[data-mode="digital"] { padding-bottom: 88px; }
+      .speedometer-card[data-mode="digital"] .speedometer-controls,
+      .speedometer-card[data-mode="digital"] .speedometer-gps-info,
+      .speedometer-card[data-mode="digital"] .speedometer-trip-controls { position: relative; top: 70px; }
+      .speedometer-card[data-mode="digital"] .speedometer-reading { position: relative; top: 30px; }
+      .speedometer-sound-style select { max-width: 190px; }
+      .speedometer-volume-control { white-space: normal; }
+      .speedometer-gps-info { margin: 8px 0 4px; }
+      .speedometer-compass { right: 18px; top: 131px; width: 112px; height: 112px; }
+      .speedometer-compass-needle { height: 56px; }
+      .speedometer-altimeter { right: 18px; top: auto; bottom: 256px; transform: none; min-width: 112px; padding: 12px 8px; }
+      .speedometer-card[data-mode="analog"] .speedometer-altimeter { bottom: 165px; }
+      .speedometer-card[data-mode="digital"] .speedometer-altimeter { bottom: 163px; }
+      .speedometer-altimeter strong { font-size: 1.35rem; }
+      .energy-flow { left: 18px; top: calc(52% - 60px); height: 300px; }
+      .speedometer-card[data-mode="analog"] .energy-flow { top: calc(52% - 20px); }
+      .speedometer-card[data-mode="digital"] .energy-flow { top: calc(52% - 20px); }
+      .energy-flow-kw { left: 78px; font-size: 1.65rem; }
+      .nearby-traffic-button { position: absolute; top: 12px; right: 18px; bottom: auto; align-self: auto; margin: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1243,16 +1281,17 @@
           <button type="button" id="speedometer-digital-btn" aria-pressed="false" onclick="setSpeedometerMode('digital')">DIGITAL</button>
           <button type="button" id="speedometer-analog-btn" aria-pressed="true" onclick="setSpeedometerMode('analog')">ANALOG</button>
         </div>
-        <div class="speedometer-gps-assists" aria-label="Strecken-Tempomat und Speed Limit">
+        <div class="speedometer-gps-assists" aria-label="Strecken-Kontrolle und Speed Limit">
           <div class="speedometer-gps-assist">
             <div class="speedometer-gps-assist-head">
-              <strong class="speedometer-gps-assist-title">Strecken-Tempomat</strong>
-              <div class="gps-assist-toggle" role="group" aria-label="Strecken-Tempomat ein- oder ausschalten">
+              <strong class="speedometer-gps-assist-title">Strecken-Kontrolle</strong>
+              <div class="gps-assist-toggle" role="group" aria-label="Strecken-Kontrolle ein- oder ausschalten">
                 <button type="button" id="speedometer-cruise-on" aria-pressed="false" onclick="setGpsAssistEnabled('cruise', true)">Ein</button>
                 <button type="button" id="speedometer-cruise-off" aria-pressed="true" onclick="setGpsAssistEnabled('cruise', false)">Aus</button>
               </div>
             </div>
             <label class="speedometer-gps-assist-value"><span class="sr-only">Zielgeschwindigkeit</span><input id="speedometer-cruise-speed" type="number" min="1" max="300" step="1" placeholder="100" aria-label="Zielgeschwindigkeit in Kilometer pro Stunde" oninput="updateGpsAssistSettings('speedometer')" /><span>km/h</span></label>
+            <span id="speedometer-cruise-status" class="speedometer-gps-assist-status" aria-live="polite"></span>
           </div>
           <div class="speedometer-gps-assist">
             <div class="speedometer-gps-assist-head">
@@ -1263,10 +1302,7 @@
               </div>
             </div>
             <label class="speedometer-gps-assist-value"><span class="sr-only">Tempolimit</span><input id="speedometer-limit-speed" type="number" min="1" max="300" step="1" placeholder="Limit" aria-label="Tempolimit in Kilometer pro Stunde" oninput="updateGpsAssistSettings('speedometer')" /><span>km/h</span></label>
-          </div>
-          <div class="speedometer-gps-assist-status-row" aria-live="polite">
-            <span id="speedometer-cruise-status" class="speedometer-gps-assist-status"></span>
-            <span id="speedometer-limit-status" class="speedometer-gps-assist-status"></span>
+            <span id="speedometer-limit-status" class="speedometer-gps-assist-status" aria-live="polite"></span>
           </div>
         </div>
         <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
@@ -1310,19 +1346,24 @@
           <p id="speedometer-status" class="speedometer-status">Warte auf GPS-Signal …</p>
           <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         </div>
-        <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
-          <div class="speedometer-tuning-row"><label for="energy-consumption-setting"><span>Verbrauch</span><span><output id="energy-consumption-value">100</output> %</span></label><input id="energy-consumption-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Leistungsaufnahme an.</small></div>
-          <div class="speedometer-tuning-row"><label for="energy-regen-setting"><span>Rekuperation</span><span><output id="energy-regen-value">100</output> %</span></label><input id="energy-regen-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Rückgewinnungsleistung an.</small></div>
-        </div></details>
-        <details class="speedometer-tuning"><summary>Soundregler</summary><div class="speedometer-tuning-grid">
-          <div class="speedometer-tuning-row"><label for="motor-sound-speed"><span>Geschwindigkeit</span><span><output id="motor-sound-speed-value">45</output> km/h</span></label><input id="motor-sound-speed" type="range" min="0" max="220" step="1" value="45" oninput="setManualSoundSpeed(this.value)" /></div>
-          <div class="speedometer-tuning-row"><label for="motor-sound-load"><span>Schub / Last</span><span><output id="motor-sound-load-value">35</output> %</span></label><input id="motor-sound-load" type="range" min="0" max="100" step="1" value="35" oninput="updateMotorSoundControls()" /></div>
-          <div class="speedometer-tuning-row"><label for="motor-sound-cutoff"><span>Filter-Cutoff</span><span><output id="motor-sound-cutoff-value">900</output> Hz</span></label><input id="motor-sound-cutoff" type="range" min="180" max="4200" step="10" value="900" oninput="updateMotorSoundControls()" /></div>
-          <div class="speedometer-tuning-row"><label for="motor-sound-curve"><span>Kurvenverlauf</span><span><output id="motor-sound-curve-value">50</output> %</span></label><input id="motor-sound-curve" type="range" min="0" max="100" step="1" value="50" aria-label="Kurvenverlauf von weich bis direkt" oninput="updateMotorSoundControls()" /><div class="speedometer-curve-hints"><span>Weich</span><span>Direkt</span></div></div>
-          <div class="speedometer-tuning-row"><label for="motor-sound-bass"><span>Bass</span><span><output id="motor-sound-bass-value">0</output> dB</span></label><input id="motor-sound-bass" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
-          <div class="speedometer-tuning-row"><label for="motor-sound-treble"><span>Höhen</span><span><output id="motor-sound-treble-value">0</output> dB</span></label><input id="motor-sound-treble" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
-        </div></details>
+        <div class="speedometer-trip-controls" aria-label="GPS-Streckenmessung">
+          <button type="button" id="speedometer-trip-start" onclick="startGpsTrip()">Start</button>
+          <button type="button" id="speedometer-trip-stop" onclick="stopGpsTrip()" disabled>Stopp</button>
+          <span id="speedometer-trip-status" class="speedometer-trip-status" role="status">Bereit</span>
+        </div>
       </article>
+      <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
+        <div class="speedometer-tuning-row"><label for="energy-consumption-setting"><span>Verbrauch</span><span><output id="energy-consumption-value">100</output> %</span></label><input id="energy-consumption-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Leistungsaufnahme an.</small></div>
+        <div class="speedometer-tuning-row"><label for="energy-regen-setting"><span>Rekuperation</span><span><output id="energy-regen-value">100</output> %</span></label><input id="energy-regen-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Rückgewinnungsleistung an.</small></div>
+      </div></details>
+      <details class="speedometer-tuning"><summary>Soundregler</summary><div class="speedometer-tuning-grid">
+        <div class="speedometer-tuning-row"><label for="motor-sound-speed"><span>Geschwindigkeit</span><span><output id="motor-sound-speed-value">45</output> km/h</span></label><input id="motor-sound-speed" type="range" min="0" max="220" step="1" value="45" oninput="setManualSoundSpeed(this.value)" /></div>
+        <div class="speedometer-tuning-row"><label for="motor-sound-load"><span>Schub / Last</span><span><output id="motor-sound-load-value">35</output> %</span></label><input id="motor-sound-load" type="range" min="0" max="100" step="1" value="35" oninput="updateMotorSoundControls()" /></div>
+        <div class="speedometer-tuning-row"><label for="motor-sound-cutoff"><span>Filter-Cutoff</span><span><output id="motor-sound-cutoff-value">900</output> Hz</span></label><input id="motor-sound-cutoff" type="range" min="180" max="4200" step="10" value="900" oninput="updateMotorSoundControls()" /></div>
+        <div class="speedometer-tuning-row"><label for="motor-sound-curve"><span>Kurvenverlauf</span><span><output id="motor-sound-curve-value">50</output> %</span></label><input id="motor-sound-curve" type="range" min="0" max="100" step="1" value="50" aria-label="Kurvenverlauf von weich bis direkt" oninput="updateMotorSoundControls()" /><div class="speedometer-curve-hints"><span>Weich</span><span>Direkt</span></div></div>
+        <div class="speedometer-tuning-row"><label for="motor-sound-bass"><span>Bass</span><span><output id="motor-sound-bass-value">0</output> dB</span></label><input id="motor-sound-bass" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
+        <div class="speedometer-tuning-row"><label for="motor-sound-treble"><span>Höhen</span><span><output id="motor-sound-treble-value">0</output> dB</span></label><input id="motor-sound-treble" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
+      </div></details>
     </div>
   </section>
 
@@ -1444,8 +1485,8 @@
       <div class="gps-assist-grid">
         <section class="gps-assist-card" aria-labelledby="gps-cruise-title">
           <div class="gps-assist-header">
-            <h3 id="gps-cruise-title">Strecken-Tempomat</h3>
-            <div class="gps-assist-toggle" role="group" aria-label="Strecken-Tempomat ein- oder ausschalten">
+            <h3 id="gps-cruise-title">Strecken-Kontrolle</h3>
+            <div class="gps-assist-toggle" role="group" aria-label="Strecken-Kontrolle ein- oder ausschalten">
               <button type="button" id="gps-cruise-on" aria-pressed="false" onclick="setGpsAssistEnabled('cruise', true)">Ein</button>
               <button type="button" id="gps-cruise-off" aria-pressed="true" onclick="setGpsAssistEnabled('cruise', false)">Aus</button>
             </div>
@@ -2767,23 +2808,11 @@
         ? gpsCurrentSpeedKmh
         : speedometerWatchId !== null && speedometerGpsSpeedAvailable ? motorSpeedKmh : null;
       const cruiseStatus = document.getElementById("gps-cruise-status");
-      const cruiseTarget = Number(document.getElementById("gps-cruise-speed").value);
       cruiseStatus.classList.remove("is-ok", "is-over");
-      if (!gpsAssistEnabled.cruise) {
-        cruiseStatus.textContent = "";
-      } else if (!(cruiseTarget > 0 && cruiseTarget <= 300)) {
-        cruiseStatus.textContent = "";
-      } else if (current === null) {
-        cruiseStatus.textContent = "";
-      } else {
-        const difference = Math.round(cruiseTarget - current);
-        if (Math.abs(difference) <= 3) {
-          cruiseStatus.textContent = `Zielgeschwindigkeit erreicht · ${Math.round(current)} km/h`;
-          cruiseStatus.classList.add("is-ok");
-        } else {
-          cruiseStatus.textContent = `${Math.abs(difference)} km/h ${difference > 0 ? "unter" : "über"} dem Ziel · aktuell ${Math.round(current)} km/h`;
-        }
-      }
+      const tripElapsedSeconds = gpsTripStartedAt ? Math.max(0, (Date.now() - gpsTripStartedAt) / 1000) : 0;
+      const tripAverageKmh = tripElapsedSeconds > 0 ? gpsTripDistanceMeters / tripElapsedSeconds * 3.6 : null;
+      cruiseStatus.textContent = tripAverageKmh === null ? "" : `Ø ${tripAverageKmh.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h`;
+      if (tripAverageKmh !== null) cruiseStatus.classList.add("is-ok");
 
       const limitStatus = document.getElementById("gps-limit-status");
       const limit = Number(document.getElementById("gps-limit-speed").value);
@@ -2794,11 +2823,11 @@
         limitStatus.textContent = "";
       } else if (current === null) {
         limitStatus.textContent = "";
-      } else if (current > limit) {
-        limitStatus.textContent = `Limit um ${Math.round(current - limit)} km/h überschritten`;
+      } else if (current > limit * 1.02) {
+        limitStatus.textContent = String(Math.round(current));
         limitStatus.classList.add("is-over");
       } else {
-        limitStatus.textContent = `Unter dem Limit · aktuell ${Math.round(current)} km/h`;
+        limitStatus.textContent = String(Math.round(current));
         limitStatus.classList.add("is-ok");
       }
 
@@ -2814,7 +2843,7 @@
     function startGpsTrip() {
       if (gpsTripActive) return;
       if (!navigator.geolocation) {
-        document.getElementById("gps-trip-status").textContent = "GPS wird vom Browser nicht unterstützt";
+        syncGpsTripControls("GPS wird vom Browser nicht unterstützt");
         return;
       }
       gpsTripDistanceMeters = 0;
@@ -2822,9 +2851,7 @@
       gpsTripLastPoint = null;
       gpsTripStartedAt = Date.now();
       gpsTripActive = true;
-      document.getElementById("gps-trip-status").textContent = "Fahrt läuft · warte auf GPS";
-      document.getElementById("gps-trip-start").disabled = true;
-      document.getElementById("gps-trip-stop").disabled = false;
+      syncGpsTripControls("Fahrt läuft · warte auf GPS");
       if (gpsSignalWatchId === null) startGpsSignal();
       updateGpsTripDisplay();
       gpsTripTimerId = setInterval(updateGpsTripDisplay, 1000);
@@ -2835,10 +2862,19 @@
       gpsTripActive = false;
       if (gpsTripTimerId !== null) clearInterval(gpsTripTimerId);
       gpsTripTimerId = null;
-      document.getElementById("gps-trip-status").textContent = statusText;
-      document.getElementById("gps-trip-start").disabled = false;
-      document.getElementById("gps-trip-stop").disabled = true;
+      syncGpsTripControls(statusText);
       updateGpsTripDisplay();
+    }
+
+    function syncGpsTripControls(statusText) {
+      ["gps", "speedometer"].forEach(prefix => {
+        const status = document.getElementById(`${prefix}-trip-status`);
+        const start = document.getElementById(`${prefix}-trip-start`);
+        const stop = document.getElementById(`${prefix}-trip-stop`);
+        if (status) status.textContent = statusText;
+        if (start) start.disabled = gpsTripActive;
+        if (stop) stop.disabled = !gpsTripActive;
+      });
     }
 
     function recordGpsTripPosition(position) {
@@ -2858,7 +2894,7 @@
         }
       }
       gpsTripLastPoint = point;
-      document.getElementById("gps-trip-status").textContent = "Fahrt läuft";
+      syncGpsTripControls("Fahrt läuft");
       updateGpsTripDisplay();
     }
 
@@ -2880,6 +2916,7 @@
       document.getElementById("gps-trip-distance").textContent = `${(gpsTripDistanceMeters / 1000).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} km`;
       document.getElementById("gps-trip-average").textContent = `${averageSpeed.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km/h`;
       document.getElementById("gps-trip-maximum").textContent = gpsTripMaximumSpeedKmh > 0 ? `${gpsTripMaximumSpeedKmh.toLocaleString("de-DE", { maximumFractionDigits: 0 })} km/h` : "—";
+      updateGpsAssistStatus();
     }
 
     function openTravelPage() {
