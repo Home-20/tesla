@@ -129,7 +129,8 @@
     body.no-glass header,
     body.no-glass .settings-panel,
     body.no-glass .travel-card,
-    body.no-glass .car-app,    body.no-glass .modal {
+    body.no-glass .car-app,
+    body.no-glass .modal {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
@@ -691,7 +692,8 @@
 
     .speedometer-mode-switch { position:absolute; left:12px; top:12px; bottom:auto; z-index:11; flex-direction:column; gap:4px; margin:0; }
     .speedometer-mode-switch button { min-width:70px; padding:5px 8px; font-size:.68rem; }
-    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }    .speedometer-gps-assists { position:absolute; z-index:12; top:10px; left:126px; right:145px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media(max-width:600px){ .speedometer-mode-switch { left:4px; top:12px; bottom:auto; } .speedometer-mode-switch button { min-width:62px; padding:4px 6px; font-size:.62rem; } }
+    .speedometer-gps-assists { position:absolute; z-index:12; top:10px; left:126px; right:145px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .speedometer-gps-assist { min-width:0; padding:6px 8px; border:1px solid var(--border-subtle); border-radius:12px; background:rgba(10,14,25,.22); }
     .speedometer-gps-assist-head { display:flex; align-items:center; justify-content:space-between; gap:5px; }
     .speedometer-gps-assist-title { overflow:hidden; color:var(--text-main); font-size:.76rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
@@ -1157,7 +1159,6 @@
       .speedometer-status { margin: 4px 0; }
     }
 
-    /* Stabilere Anordnung für breite, niedrige Infotainment-Bildschirme. */
     @media (min-width: 701px) and (max-width: 1200px) and (max-height: 850px) {
       .speedometer-page { padding: 10px 24px; }
       .speedometer-inner { min-height: calc(100dvh - 50px); }
@@ -1302,7 +1303,8 @@
     <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
+        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>
+        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
       <article id="speedometer-card" class="speedometer-card" data-mode="analog" aria-live="polite">
@@ -1877,6 +1879,7 @@
     let gpsAccelLastSpeed = null;
     let gpsAccelLastTimestamp = null;
     let gpsSmoothedAcceleration = 0;
+    let lastGpsTelemetryTimestamp = 0;
     let speedometerGpsSpeedAvailable = false;
     let gpsAssistEnabled = { cruise: false, limit: false };
     const GPS_ASSIST_SETTINGS_KEY = "tacho-gps-assist-v1";
@@ -2060,10 +2063,12 @@
       const arrow = document.getElementById("energy-flow-arrow");
       const power = document.getElementById("energy-flow-power");
       const kw = document.getElementById("energy-flow-kw");
-      const usingGpsTelemetry = gpsSignalWatchId !== null && Number.isFinite(gpsCurrentSpeedKmh);
+      const now = Date.now();
+      const gpsTelemetryFresh = (now - lastGpsTelemetryTimestamp) <= 4000;
+      const usingGpsTelemetry = gpsSignalWatchId !== null && gpsTelemetryFresh && Number.isFinite(gpsCurrentSpeedKmh);
       if (usingGpsTelemetry) {
         speed = gpsCurrentSpeedKmh;
-        acceleration = gpsSmoothedAcceleration * 3.6;
+        acceleration = gpsSmoothedAcceleration;
       }
 
       const table = [
@@ -2118,19 +2123,21 @@
         estimatedKw = baseKw;
       }
 
-      const now = Date.now();
       if (state === "regen") {
         energyRegenHeldKw = estimatedKw;
-        energyRegenHoldUntil = now + 2600;
+        energyRegenHoldUntil = now + 800;
       } else if (state === "drive") {
         energyRegenHeldKw = 0;
         energyRegenHoldUntil = 0;
       } else if (energyRegenHeldKw > 0) {
-        if (now <= energyRegenHoldUntil) {
+        if (accel > 0.08) {
+          energyRegenHeldKw = 0;
+          energyRegenHoldUntil = 0;
+        } else if (now <= energyRegenHoldUntil) {
           state = "regen";
           estimatedKw = energyRegenHeldKw;
         } else {
-          const fade = Math.max(0, 1 - (now - energyRegenHoldUntil) / 1200);
+          const fade = Math.max(0, 1 - (now - energyRegenHoldUntil) / 500);
           if (fade > 0.05) {
             state = "regen";
             estimatedKw = energyRegenHeldKw * fade;
@@ -2235,13 +2242,16 @@
     function toggleSpeedometer() {
       if (speedometerWatchId !== null) { stopSpeedometer(); return; }
       const status = document.getElementById("speedometer-status");
-      if (!navigator.geolocation) {        status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt.";
+      if (!navigator.geolocation) {
+        status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt.";
         return;
       }
-      if (!window.isSecureContext) {        status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost.";
+      if (!window.isSecureContext) {
+        status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost.";
         return;
       }
-      status.textContent = "Warte auf GPS-Signal …";      document.getElementById("motor-sound-speed").disabled = true;
+      status.textContent = "Warte auf GPS-Signal …";
+      document.getElementById("motor-sound-speed").disabled = true;
 
       speedometerWatchId = navigator.geolocation.watchPosition(position => {
         const speed = position.coords.speed;
@@ -2280,7 +2290,8 @@
       speedometerWatchId = null;
       speedometerGpsSpeedAvailable = false;
       updateGpsAssistStatus();
-      document.getElementById("motor-sound-speed").disabled = false;    }
+      document.getElementById("motor-sound-speed").disabled = false;
+    }
 
     async function toggleMotorSound(enabled) {
       motorSoundEnabled = enabled;
@@ -2819,15 +2830,19 @@
         ? position.coords.speed
         : Number.isFinite(gpsCurrentSpeedKmh) ? gpsCurrentSpeedKmh / 3.6 : null;
       if (speed === null) return;
+      const timestamp = Number.isFinite(position.timestamp) ? position.timestamp : Date.now();
       if (gpsAccelLastSpeed !== null && gpsAccelLastTimestamp !== null) {
-        const elapsed = (position.timestamp - gpsAccelLastTimestamp) / 1000;
-        if (elapsed >= 0.25 && elapsed < 10) {
+        const elapsed = (timestamp - gpsAccelLastTimestamp) / 1000;
+        if (elapsed >= 0.25 && elapsed < 15) {
           const instantaneous = (speed - gpsAccelLastSpeed) / elapsed;
           gpsSmoothedAcceleration = 0.35 * instantaneous + 0.65 * gpsSmoothedAcceleration;
+        } else if (elapsed >= 15) {
+          gpsSmoothedAcceleration = 0;
         }
       }
       gpsAccelLastSpeed = speed;
-      gpsAccelLastTimestamp = position.timestamp;
+      gpsAccelLastTimestamp = timestamp;
+      lastGpsTelemetryTimestamp = Date.now();
       const activeId = gpsSmoothedAcceleration < -0.25 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.25 ? "gps-accel-up" : "gps-accel-steady";
       ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
         const box = document.getElementById(id);
@@ -2888,6 +2903,7 @@
       gpsAccelLastSpeed = null;
       gpsAccelLastTimestamp = null;
       gpsSmoothedAcceleration = 0;
+      lastGpsTelemetryTimestamp = 0;
       ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
         const box = document.getElementById(id);
         box.classList.remove("active");
@@ -3439,7 +3455,8 @@
         if (!document.getElementById("clock-overlay").hidden) closeClockOverlay();
         if (!document.getElementById("travel-page").hidden) closeTravelPage();
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
-        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();        if (!document.getElementById("gps-page").hidden) closeGpsPage();
+        if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
+        if (!document.getElementById("gps-page").hidden) closeGpsPage();
         if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
         if (!document.getElementById("settings-panel").hidden) closeSettings();
         closeSosModal();
@@ -3583,7 +3600,8 @@
     }
 
     function collectFavoriteItems() {
-      renderCarApps();      const items = [
+      renderCarApps();
+      const items = [
         { type: "tile", name: "Verkehrsinfo", url: "https://maps.adac.de/verkehr", mode: "direct", icon: "🚦" },
         { type: "tile", name: "Windy Wetter", url: "https://embed.windy.com", mode: "iframe", icon: "🌦️" },
         { type: "tile", name: "ABRP Routenplaner", url: "https://abetterrouteplanner.com", mode: "iframe", icon: "🛣️" },
@@ -3592,7 +3610,8 @@
       ];
       document.querySelectorAll("#car-app-grid .car-app:not([hidden])").forEach(app => {
         items.push({ type: "car", id: app.dataset.carApp || `custom-${app.dataset.customIndex}`, name: app.querySelector("strong")?.textContent || "Tesla-App", url: app.href, icon: app.querySelector(".car-icon")?.textContent || "🚗" });
-      });      return items;
+      });
+      return items;
     }
 
     function renderFavoritesPage() {
@@ -3650,7 +3669,8 @@
       const next = favorites.includes(key) ? favorites.filter(item => item !== key) : [...favorites, key];
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
       renderTiles();
-      renderCarApps();      if (!document.getElementById("favorites-page").hidden) renderFavoritesPage();
+      renderCarApps();
+      if (!document.getElementById("favorites-page").hidden) renderFavoritesPage();
     }
 
     function openTile(tile) {
@@ -3777,90 +3797,88 @@
     function clearSavedCloudId() {
       localStorage.removeItem(SYNC_ID_KEY);
       document.getElementById("cloud-current-id").value = "";
-      document.getElementById("cloud-restore-id").value = "";
-      setCloudFeedback("Gespeicherter Backup-Code entfernt.", "ok");
+      setCloudFeedback("Gespeicherter Backup-Code wurde verworfen.", "ok");
     }
 
-    async function copyCloudId() {
-      const idVal = document.getElementById("cloud-current-id").value.trim().replace(/\s/g, "");
-      if (!idVal) {
-        setCloudFeedback("Es liegt noch kein Backup-Code vor.", "err");
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(idVal);
-        setCloudFeedback("Backup-Code in die Zwischenablage kopiert.", "ok");
-      } catch {
-        setCloudFeedback("Backup-Code bitte manuell markieren und kopieren.", "ok");
-      }
-    }
-
-    function encodeBackupCode(value) {
-      const bytes = new TextEncoder().encode(JSON.stringify(value));
+    function encodeBackupCode(tileList) {
+      const jsonStr = JSON.stringify(tileList);
+      const bytes = new TextEncoder().encode(jsonStr);
       let binary = "";
-      bytes.forEach(byte => binary += String.fromCharCode(byte));
-      return "TCL1-" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return "TCL1-" + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function decodeBackupCode(code) {
-      const normalized = code.trim().replace(/\s/g, "");
-      if (!normalized.startsWith("TCL1-")) {
-        throw new Error("Der Code ist ungültig oder stammt aus einem alten Cloud-Backup.");
+      const trimmed = code.trim().replace(/\s+/g, "");
+      if (!trimmed.startsWith("TCL1-")) {
+        throw new Error("Ungültiges Code-Format (erwartet wird TCL1-…).");
       }
-      const base64 = normalized.slice(5).replace(/-/g, "+").replace(/_/g, "/");
-      const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
-      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-      const parsed = JSON.parse(new TextDecoder().decode(bytes));
-      if (
-        !Array.isArray(parsed) ||
-        !parsed.every(tile =>
-          tile &&
-          typeof tile.name === "string" &&
-          typeof tile.url === "string" &&
-          /^https?:\/\//i.test(tile.url) &&
-          ["iframe", "direct"].includes(tile.mode)
-        )
-      ) {
-        throw new Error("Der Code enthält keine gültige Kachel-Konfiguration.");
+      let base64 = trimmed.slice(5).replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4) base64 += "=";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
       }
-      return parsed;
+      const jsonStr = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(jsonStr);
+      if (!Array.isArray(parsed)) {
+        throw new Error("Backup-Code enthält keine gültige Kachelliste.");
+      }
+      return parsed.filter(item => item && item.name && item.url).map(item => ({
+        name: String(item.name),
+        url: String(item.url),
+        mode: item.mode === "direct" ? "direct" : "iframe"
+      }));
     }
 
-    async function handleCloudSave() {
-      const saveBtn = document.getElementById("cloud-save-btn");
-      saveBtn.disabled = true;
-      clearCloudFeedback();
+    function handleCloudSave() {
       try {
         const code = encodeBackupCode(tiles);
+        localStorage.setItem(SYNC_ID_KEY, code);
         document.getElementById("cloud-current-id").value = code;
         document.getElementById("cloud-restore-id").value = code;
-        localStorage.setItem(SYNC_ID_KEY, code);
-        setCloudFeedback(`Backup-Code erstellt (${tiles.length} Kacheln). Kopiere ihn und übertrage ihn auf dein anderes Gerät.`, "ok");
+        setCloudFeedback(`Backup-Code erstellt (${tiles.length} Kacheln). Jetzt kopieren und auf dem anderen Gerät einfügen.`, "ok");
       } catch (err) {
-        setCloudFeedback(err.message || "Backup-Code konnte nicht erstellt werden.", "err");
-      } finally {
-        saveBtn.disabled = false;
+        setCloudFeedback("Fehler beim Erstellen: " + err.message, "err");
       }
     }
 
-    async function handleCloudLoad() {
-      const loadBtn = document.getElementById("cloud-load-btn");
-      const code = document.getElementById("cloud-restore-id").value;
-      loadBtn.disabled = true;
-      clearCloudFeedback();
+    function handleCloudLoad() {
+      const input = document.getElementById("cloud-restore-id").value.trim();
+      if (!input) {
+        setCloudFeedback("Bitte zuerst einen Backup-Code einfügen.", "err");
+        return;
+      }
       try {
-        const restoredTiles = decodeBackupCode(code);
-        tiles = restoredTiles;
+        const imported = decodeBackupCode(input);
+        tiles = imported;
         persistTiles();
-        const cleanCode = code.trim().replace(/\s/g, "");
-        localStorage.setItem(SYNC_ID_KEY, cleanCode);
-        document.getElementById("cloud-current-id").value = cleanCode;
         renderTiles();
-        setCloudFeedback(`${tiles.length} Kacheln aus dem Backup-Code geladen.`, "ok");
+        localStorage.setItem(SYNC_ID_KEY, input);
+        document.getElementById("cloud-current-id").value = input;
+        setCloudFeedback(`${tiles.length} Kacheln erfolgreich geladen.`, "ok");
       } catch (err) {
-        setCloudFeedback(err.message || "Backup-Code konnte nicht geladen werden.", "err");
-      } finally {
-        loadBtn.disabled = false;
+        setCloudFeedback("Laden fehlgeschlagen: " + err.message, "err");
+      }
+    }
+
+    async function copyCloudId() {
+      const val = document.getElementById("cloud-current-id").value.trim();
+      if (!val) {
+        setCloudFeedback("Noch kein Backup-Code vorhanden.", "err");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(val);
+        setCloudFeedback("Backup-Code in die Zwischenablage kopiert.", "ok");
+      } catch {
+        const el = document.getElementById("cloud-current-id");
+        el.select();
+        document.execCommand("copy");
+        setCloudFeedback("Backup-Code markiert/kopiert.", "ok");
       }
     }
 
@@ -3874,18 +3892,22 @@
     function importBackup() {
       try {
         const parsed = JSON.parse(document.getElementById("backup-json").value);
-        if (!Array.isArray(parsed)) throw new Error("Ungültiges Format");
-        tiles = parsed;
+        if (!Array.isArray(parsed)) throw new Error("Kein Array");
+        tiles = parsed.filter(t => t && t.name && t.url).map(t => ({
+          name: String(t.name),
+          url: String(t.url),
+          mode: t.mode === "direct" ? "direct" : "iframe"
+        }));
         persistTiles();
         renderTiles();
         closeBackupModal();
       } catch {
-        alert("Fehler beim Import: Bitte gültiges JSON-Format prüfen.");
+        alert("Ungültiges JSON-Format.");
       }
     }
 
     function resetDefaults() {
-      if (confirm("Alle Kacheln auf die Standardwerte zurücksetzen?")) {
+      if (confirm("Alle Kacheln auf Standard zurücksetzen?")) {
         tiles = [...DEFAULT_TILES];
         persistTiles();
         renderTiles();
@@ -3894,23 +3916,29 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
+    applyAppearance();
+    updateClock();
+    setInterval(updateClock, 1000);
+    loadTiles();
+    renderCarApps();
+    drawSpeedometerTicks();
+    loadEnergySettings();
+    updateMotorSoundControls();
+    updateSoundSpeed(45, Date.now(), true);
+    updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
     document.getElementById("travel-origin").addEventListener("input", updateDepartureSummary);
     document.getElementById("travel-destination").addEventListener("input", () => {
       updateDepartureSummary();
       syncWeatherDestination();
     });
-    syncWeatherDestination();
-    document.getElementById("departure-time").addEventListener("input", updateDepartureSummary);
-    drawSpeedometerTicks();
-    applyAppearance();
-    updateClock();
-    setInterval(updateClock, 1000);
-    loadTiles();
+    document.getElementById("departure-time").addEventListener("change", updateDepartureSummary);
     startGpsSignal();
   </script>
 </body>
