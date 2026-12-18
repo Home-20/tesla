@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPS-Telemetrie & Beschleunigungs-Monitor (Kompakt)</title>
+    <!-- Tailwind CSS CDN für modernes, responsives Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow-blue': '0 0 24px rgba(59, 130, 246, 0.9), inset 0 0 14px rgba(147, 197, 253, 0.6)',
+                        'glow-yellow': '0 0 24px rgba(234, 179, 8, 0.9), inset 0 0 14px rgba(253, 224, 71, 0.6)',
+                        'glow-red': '0 0 24px rgba(239, 68, 68, 0.9), inset 0 0 14px rgba(252, 165, 165, 0.6)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .signal-box {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .signal-box.inactive {
+            opacity: 0.2;
+            filter: grayscale(45%);
+            transform: scale(0.96);
+        }
+        .signal-box.active {
+            opacity: 1;
+            filter: grayscale(0%);
+            transform: scale(1.03);
+        }
+        input[type="range"] {
+            accent-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white p-2 sm:p-3">
+
+    <div class="max-w-5xl mx-auto space-y-2">
+        
+        <!-- 1. Kompakte Kopfzeile in einer einzigen Reihe -->
+        <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/95 border border-slate-800 rounded-xl px-3 py-2 shadow-md">
+            <div class="flex items-center gap-2.5">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="statusPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="statusDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500"></span>
+                </span>
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">GPS-Telemetrie</h1>
+                <span id="statusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Inaktiv</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Kompakter Schalter für den Simulationsmodus -->
+                <label class="inline-flex items-center cursor-pointer gap-1.5 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1 hover:bg-slate-800 transition">
+                    <input id="simToggle" type="checkbox" class="sr-only peer">
+                    <div class="relative w-8 h-4 bg-slate-600 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                    <span class="text-xs font-medium text-slate-200">Simulation</span>
+                </label>
+
+                <!-- GPS Ein-/Ausschalter -->
+                <button id="gpsToggleBtn" type="button"
+                    class="flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold text-xs transition-all shadow bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white border border-emerald-400/30 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v10m6.364-5.364a9 9 0 11-12.728 0" />
+                    </svg>
+                    <span id="gpsBtnLabel">GPS ein</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Kompaktes Hinweis-/Fehlerbanner (nur bei Bedarf sichtbar) -->
+        <div id="alertBox" class="hidden rounded-lg border border-amber-500/40 bg-amber-950/60 px-3 py-1.5 text-amber-200 text-xs flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <span id="alertMessage" class="truncate"></span>
+        </div>
+
+        <!-- 2. Platzsparende, mehrspaltige Übersicht aller relevanten GPS-Infos (2 flache Zeilen) -->
+        <section aria-label="GPS-Daten" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+            <!-- Geschwindigkeit -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Speed</span>
+                <div class="text-right">
+                    <span id="valSpeedKmh" class="text-lg font-extrabold font-mono text-white">0.0</span>
+                    <span class="text-[10px] text-slate-400 ml-0.5">km/h</span>
+                    <div class="text-[10px] font-mono text-slate-500 leading-none"><span id="valSpeedMs">0.00</span> m/s</div>
+                </div>
+            </div>
+
+            <!-- Beschleunigung -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Accel</span>
+                    <span id="badgeState" class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">Inaktiv</span>
+                </div>
+                <div class="text-right">
+                    <span id="valAccel" class="text-lg font-extrabold font-mono text-white">0.00</span>
+                    <span class="text-[10px] text-slate-400 ml-0.5">m/s²</span>
+                </div>
+            </div>
+
+            <!-- Höhe -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Höhe</span>
+                <div class="text-right font-mono font-bold text-sm text-slate-100">
+                    <span id="valAlt">--</span><span class="text-[10px] text-slate-400 ml-0.5 font-sans">m</span>
+                </div>
+            </div>
+
+            <!-- Genauigkeit -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Genauigkeit</span>
+                <div class="text-right font-mono font-bold text-sm text-slate-100">
+                    <span id="valAcc">--</span><span class="text-[10px] text-slate-400 ml-0.5 font-sans">m</span>
+                </div>
+            </div>
+
+            <!-- Breitengrad -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lat</span>
+                <span id="valLat" class="text-xs font-mono font-bold text-slate-100 truncate">--.--°</span>
+            </div>
+
+            <!-- Längengrad -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lon</span>
+                <span id="valLon" class="text-xs font-mono font-bold text-slate-100 truncate">--.--°</span>
+            </div>
+
+            <!-- Kurs / Richtung -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kurs</span>
+                <div class="text-right font-mono font-bold text-xs text-slate-100">
+                    <span id="valHeading">--</span><span class="text-[10px] text-slate-400 ml-0.5">°</span>
+                </div>
+            </div>
+
+            <!-- Zeitstempel -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Zeit</span>
+                <span id="valTime" class="text-xs font-mono font-bold text-slate-200">--:--:--</span>
+            </div>
+        </section>
+
+        <!-- 3. Drei kompakte, aber deutlich sichtbare Leuchtfelder nebeneinander -->
+        <section aria-label="Fahrzustand-Signalfelder" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 shadow-lg">
+            <div class="flex items-center justify-center gap-4 sm:gap-8">
+                
+                <!-- Blaues Feld: Bremsen -->
+                <div id="boxBrake" class="signal-box inactive w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-2xl bg-blue-600 border-2 border-blue-300/80 flex flex-col items-center justify-center text-center p-1.5 select-none">
+                    <svg class="w-7 h-7 text-white mb-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+                    </svg>
+                    <span class="text-xs sm:text-sm font-extrabold text-white tracking-wide uppercase">Bremsen</span>
+                    <span class="text-[9px] font-mono text-blue-100">&lt; -0.3 m/s²</span>
+                </div>
+
+                <!-- Gelbes Feld: Gleichbleibende Geschwindigkeit -->
+                <div id="boxSteady" class="signal-box inactive w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-2xl bg-yellow-500 border-2 border-yellow-200/90 flex flex-col items-center justify-center text-center p-1.5 select-none">
+                    <svg class="w-7 h-7 text-slate-950 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+                    </svg>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-950 tracking-wide uppercase leading-tight">Konstant</span>
+                    <span class="text-[9px] font-mono text-slate-900 font-semibold">-0.3..+0.3</span>
+                </div>
+
+                <!-- Rotes Feld: Beschleunigung -->
+                <div id="boxAccel" class="signal-box inactive w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-2xl bg-red-600 border-2 border-red-300/80 flex flex-col items-center justify-center text-center p-1.5 select-none">
+                    <svg class="w-7 h-7 text-white mb-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+                    </svg>
+                    <span class="text-[11px] sm:text-xs font-extrabold text-white tracking-wide uppercase leading-tight">Beschleunigen</span>
+                    <span class="text-[9px] font-mono text-red-100">&gt; +0.3 m/s²</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Kompakte Simulations-Steuerleiste (direkt unter den Leuchtfeldern) -->
+        <section id="simControls" class="opacity-40 pointer-events-none transition-opacity duration-200 flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-sim-val="-2.5" class="sim-preset px-2.5 py-1 text-[11px] font-bold rounded-md bg-blue-900/70 hover:bg-blue-800 text-blue-200 border border-blue-700/60 transition cursor-pointer">Bremsen</button>
+                <button type="button" data-sim-val="0.0" class="sim-preset px-2.5 py-1 text-[11px] font-bold rounded-md bg-yellow-900/60 hover:bg-yellow-800/80 text-yellow-200 border border-yellow-700/60 transition cursor-pointer">Halten</button>
+                <button type="button" data-sim-val="2.5" class="sim-preset px-2.5 py-1 text-[11px] font-bold rounded-md bg-red-900/70 hover:bg-red-800 text-red-200 border border-red-700/60 transition cursor-pointer">Gas</button>
+            </div>
+            <div class="flex items-center gap-2 flex-1 min-w-[160px] max-w-xs">
+                <input id="simAccelSlider" type="range" min="-5.0" max="5.0" step="0.1" value="0.0" class="w-full h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                <span id="simAccelReadout" class="text-[11px] font-mono font-bold text-blue-400 w-16 text-right">0.0 m/s²</span>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const ACCEL_THRESHOLD = 0.3;
+            const SMOOTHING_ALPHA = 0.35;
+
+            let watchId = null;
+            let isGpsActive = false;
+            let isSimActive = false;
+            let simIntervalId = null;
+
+            let lastSpeedMs = null;
+            let lastTimestampMs = null;
+            let smoothedAccel = 0;
+            let simSpeedMs = 50 / 3.6;
+
+            // DOM-Elemente
+            const gpsToggleBtn = document.getElementById('gpsToggleBtn');
+            const gpsBtnLabel = document.getElementById('gpsBtnLabel');
+            const statusBadge = document.getElementById('statusBadge');
+            const statusDot = document.getElementById('statusDot');
+            const statusPing = document.getElementById('statusPing');
+            const alertBox = document.getElementById('alertBox');
+            const alertMessage = document.getElementById('alertMessage');
+
+            const valSpeedKmh = document.getElementById('valSpeedKmh');
+            const valSpeedMs = document.getElementById('valSpeedMs');
+            const valAccel = document.getElementById('valAccel');
+            const badgeState = document.getElementById('badgeState');
+            const valLat = document.getElementById('valLat');
+            const valLon = document.getElementById('valLon');
+            const valAlt = document.getElementById('valAlt');
+            const valAcc = document.getElementById('valAcc');
+            const valHeading = document.getElementById('valHeading');
+            const valTime = document.getElementById('valTime');
+
+            const boxBrake = document.getElementById('boxBrake');
+            const boxSteady = document.getElementById('boxSteady');
+            const boxAccel = document.getElementById('boxAccel');
+
+            const simToggle = document.getElementById('simToggle');
+            const simControls = document.getElementById('simControls');
+            const simAccelSlider = document.getElementById('simAccelSlider');
+            const simAccelReadout = document.getElementById('simAccelReadout');
+            const simPresets = document.querySelectorAll('.sim-preset');
+
+            function showAlert(message) {
+                alertMessage.textContent = message;
+                alertBox.classList.remove('hidden');
+            }
+
+            function hideAlert() {
+                alertBox.classList.add('hidden');
+                alertMessage.textContent = '';
+            }
+
+            function setStatus(label, type) {
+                statusBadge.textContent = label;
+                statusDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5';
+                statusPing.classList.add('hidden');
+
+                if (type === 'active') {
+                    statusDot.classList.add('bg-emerald-500');
+                    statusPing.classList.remove('hidden');
+                    statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700/60';
+                } else if (type === 'waiting') {
+                    statusDot.classList.add('bg-amber-400');
+                    statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-300 border border-amber-700/60';
+                } else if (type === 'error') {
+                    statusDot.classList.add('bg-red-500');
+                    statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-900/60 text-red-300 border border-red-700/60';
+                } else {
+                    statusDot.classList.add('bg-slate-500');
+                    statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                }
+            }
+
+            function updateSignalBoxes(accel) {
+                boxBrake.classList.remove('active', 'shadow-glow-blue');
+                boxBrake.classList.add('inactive');
+
+                boxSteady.classList.remove('active', 'shadow-glow-yellow');
+                boxSteady.classList.add('inactive');
+
+                boxAccel.classList.remove('active', 'shadow-glow-red');
+                boxAccel.classList.add('inactive');
+
+                if (accel === null) {
+                    badgeState.textContent = 'Inaktiv';
+                    badgeState.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700';
+                    return;
+                }
+
+                if (accel < -ACCEL_THRESHOLD) {
+                    boxBrake.classList.remove('inactive');
+                    boxBrake.classList.add('active', 'shadow-glow-blue');
+                    badgeState.textContent = 'Bremsen';
+                    badgeState.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-600/30 text-blue-300 border border-blue-500/50';
+                } else if (accel > ACCEL_THRESHOLD) {
+                    boxAccel.classList.remove('inactive');
+                    boxAccel.classList.add('active', 'shadow-glow-red');
+                    badgeState.textContent = 'Gas';
+                    badgeState.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded bg-red-600/30 text-red-300 border border-red-500/50';
+                } else {
+                    boxSteady.classList.remove('inactive');
+                    boxSteady.classList.add('active', 'shadow-glow-yellow');
+                    badgeState.textContent = 'Konstant';
+                    badgeState.className = 'text-[9px] font-bold px-1.5 py-0.2 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/50';
+                }
+            }
+
+            function formatTime(timestamp) {
+                const d = new Date(timestamp);
+                return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+
+            function onGpsSuccess(position) {
+                hideAlert();
+                setStatus('GPS Aktiv', 'active');
+
+                const coords = position.coords;
+                const currentTimeMs = position.timestamp;
+                const rawSpeedMs = (typeof coords.speed === 'number' && !isNaN(coords.speed)) ? Math.max(0, coords.speed) : 0;
+
+                if (lastSpeedMs !== null && lastTimestampMs !== null) {
+                    const dt = (currentTimeMs - lastTimestampMs) / 1000;
+                    if (dt >= 0.2) {
+                        const instantAccel = (rawSpeedMs - lastSpeedMs) / dt;
+                        smoothedAccel = (SMOOTHING_ALPHA * instantAccel) + ((1 - SMOOTHING_ALPHA) * smoothedAccel);
+                        lastSpeedMs = rawSpeedMs;
+                        lastTimestampMs = currentTimeMs;
+                    }
+                } else {
+                    lastSpeedMs = rawSpeedMs;
+                    lastTimestampMs = currentTimeMs;
+                    smoothedAccel = 0;
+                }
+
+                valSpeedMs.textContent = rawSpeedMs.toFixed(2);
+                valSpeedKmh.textContent = (rawSpeedMs * 3.6).toFixed(1);
+                valAccel.textContent = (smoothedAccel >= 0 ? '+' : '') + smoothedAccel.toFixed(2);
+
+                valLat.textContent = coords.latitude.toFixed(5) + '°';
+                valLon.textContent = coords.longitude.toFixed(5) + '°';
+                valAlt.textContent = (coords.altitude !== null) ? coords.altitude.toFixed(1) : '--';
+                valAcc.textContent = (coords.accuracy !== null) ? coords.accuracy.toFixed(0) : '--';
+                valHeading.textContent = (coords.heading !== null && !isNaN(coords.heading)) ? coords.heading.toFixed(0) : '--';
+                valTime.textContent = formatTime(currentTimeMs);
+
+                updateSignalBoxes(smoothedAccel);
+            }
+
+            function onGpsError(error) {
+                let msg = 'GPS-Fehler.';
+                if (error.code === error.PERMISSION_DENIED) msg = 'Standortzugriff verweigert.';
+                else if (error.code === error.POSITION_UNAVAILABLE) msg = 'Standort nicht verfügbar.';
+                else if (error.code === error.TIMEOUT) msg = 'GPS-Timeout (5s).';
+                showAlert(msg);
+                setStatus(msg, 'error');
+            }
+
+            function startGps() {
+                if (isSimActive) {
+                    simToggle.checked = false;
+                    stopSimulation();
+                }
+
+                if (!('geolocation' in navigator)) {
+                    showAlert('Geolocation wird vom Browser nicht unterstützt.');
+                    setStatus('Nicht unterstützt', 'error');
+                    return;
+                }
+
+                hideAlert();
+                setStatus('Suche...', 'waiting');
+                lastSpeedMs = null;
+                lastTimestampMs = null;
+                smoothedAccel = 0;
+
+                try {
+                    watchId = navigator.geolocation.watchPosition(onGpsSuccess, onGpsError, {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 5000
+                    });
+                    isGpsActive = true;
+                    gpsBtnLabel.textContent = 'GPS aus';
+                    gpsToggleBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'border-emerald-400/30');
+                    gpsToggleBtn.classList.add('bg-red-600', 'hover:bg-red-500', 'border-red-400/30');
+                } catch (err) {
+                    showAlert('Fehler: ' + err.message);
+                    setStatus('Fehler', 'error');
+                }
+            }
+
+            function stopGps() {
+                if (watchId !== null) {
+                    navigator.geolocation.clearWatch(watchId);
+                    watchId = null;
+                }
+                isGpsActive = false;
+                lastSpeedMs = null;
+                lastTimestampMs = null;
+                smoothedAccel = 0;
+
+                gpsBtnLabel.textContent = 'GPS ein';
+                gpsToggleBtn.classList.remove('bg-red-600', 'hover:bg-red-500', 'border-red-400/30');
+                gpsToggleBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'border-emerald-400/30');
+
+                setStatus('Inaktiv', 'idle');
+                updateSignalBoxes(null);
+            }
+
+            gpsToggleBtn.addEventListener('click', function () {
+                if (isGpsActive) stopGps();
+                else startGps();
+            });
+
+            function startSimulation() {
+                if (isGpsActive) stopGps();
+                hideAlert();
+                isSimActive = true;
+                simControls.classList.remove('opacity-40', 'pointer-events-none');
+                setStatus('Simulation', 'active');
+
+                simSpeedMs = 50 / 3.6;
+                const updateStepMs = 200;
+
+                simIntervalId = setInterval(function () {
+                    const simAccel = parseFloat(simAccelSlider.value);
+                    simSpeedMs = Math.max(0, Math.min(220 / 3.6, simSpeedMs + simAccel * (updateStepMs / 1000)));
+
+                    valSpeedMs.textContent = simSpeedMs.toFixed(2);
+                    valSpeedKmh.textContent = (simSpeedMs * 3.6).toFixed(1);
+                    valAccel.textContent = (simAccel >= 0 ? '+' : '') + simAccel.toFixed(2);
+
+                    valLat.textContent = '51.59820°';
+                    valLon.textContent = '7.75680°';
+                    valAlt.textContent = '68.5';
+                    valAcc.textContent = '3';
+                    valHeading.textContent = '90';
+                    valTime.textContent = formatTime(Date.now());
+
+                    updateSignalBoxes(simAccel);
+                }, updateStepMs);
+            }
+
+            function stopSimulation() {
+                isSimActive = false;
+                if (simIntervalId !== null) {
+                    clearInterval(simIntervalId);
+                    simIntervalId = null;
+                }
+                simControls.classList.add('opacity-40', 'pointer-events-none');
+                simAccelSlider.value = '0.0';
+                simAccelReadout.textContent = '0.0 m/s²';
+                setStatus('Inaktiv', 'idle');
+                updateSignalBoxes(null);
+            }
+
+            simToggle.addEventListener('change', function () {
+                if (simToggle.checked) startSimulation();
+                else stopSimulation();
+            });
+
+            simAccelSlider.addEventListener('input', function () {
+                const v = parseFloat(simAccelSlider.value);
+                simAccelReadout.textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + ' m/s²';
+            });
+
+            simPresets.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const val = parseFloat(btn.getAttribute('data-sim-val'));
+                    simAccelSlider.value = val;
+                    simAccelReadout.textContent = (val >= 0 ? '+' : '') + val.toFixed(1) + ' m/s²';
+                });
+            });
+
+            updateSignalBoxes(null);
+        })();
+    </script>
+</body>
+</html>
