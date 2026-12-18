@@ -1547,6 +1547,46 @@
     .cockpit-home .speedometer-footer details summary {
       padding:8px 2px; font-size:.78rem; font-weight:600;
     }
+  
+    /* Geschwindigkeitswarnung bei mehr als 110 Prozent des Limits */
+    .speedometer-card.is-speeding .speedometer-value {
+      animation:speed-warning-digital 1.2s ease-in-out infinite;
+    }
+    .speedometer-card.is-speeding .speedometer-analog-value {
+      animation:speed-warning-analog 1.2s ease-in-out infinite;
+    }
+    @keyframes speed-warning-digital {
+      0%, 100% { color:#ff4d5a; opacity:1; }
+      50% { color:#ff4d5a; opacity:.35; }
+    }
+    @keyframes speed-warning-analog {
+      0%, 100% { fill:#ff4d5a; opacity:1; }
+      50% { fill:#ff4d5a; opacity:.35; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .speedometer-card.is-speeding .speedometer-value { animation:none; color:#ff4d5a; }
+      .speedometer-card.is-speeding .speedometer-analog-value { animation:none; fill:#ff4d5a; }
+    }
+
+  
+    .speedometer-gps-assist .speed-limit-settings-button {
+      background:transparent; border:0; box-shadow:none; padding:0; min-height:0;
+      cursor:pointer; text-align:left; color:var(--text-main); font-weight:650;
+    }
+    .speedometer-gps-assist .speed-limit-settings-button:hover,
+    .speedometer-gps-assist .speed-limit-settings-button:focus-visible { text-decoration:underline; }
+    #speed-warning-settings {
+      width:min(360px, calc(100vw - 32px)); padding:20px; border:1px solid var(--border-strong);
+      border-radius:16px; background:var(--surface-elevated); color:var(--text-main); box-shadow:var(--shadow-modal);
+    }
+    #speed-warning-settings::backdrop { background:rgba(0,0,0,.5); }
+    #speed-warning-settings h2 { font-size:1.2rem; margin-bottom:8px; }
+    #speed-warning-settings p { color:var(--text-muted); margin-bottom:14px; }
+    #speed-warning-settings label { display:flex; justify-content:space-between; margin:8px 0; }
+    #speed-warning-range { width:100%; accent-color:var(--accent); }
+    #speed-warning-number { width:90px; padding:6px; color:var(--text-main); background:var(--surface-input); border:1px solid var(--border-strong); border-radius:8px; }
+    .speed-warning-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+
   </style>
 </head>
 <body>
@@ -1696,7 +1736,7 @@
           </div>
           <div class="speedometer-gps-assist">
             <div class="speedometer-gps-assist-head">
-              <strong class="speedometer-gps-assist-title">Speed Limit</strong>
+              <button type="button" class="speedometer-gps-assist-title speed-limit-settings-button" onclick="openSpeedWarningSettings()" aria-haspopup="dialog" title="Warnschwelle einstellen">Speed Limit</button>
               <div class="gps-assist-toggle" role="group" aria-label="Speed Limit ein- oder ausschalten">
                 <button type="button" id="speedometer-limit-on" aria-pressed="false" onclick="setGpsAssistEnabled('limit', true)">Ein</button>
                 <button type="button" id="speedometer-limit-off" aria-pressed="true" onclick="setGpsAssistEnabled('limit', false)">Aus</button>
@@ -3349,6 +3389,9 @@
 
       const limitStatus = document.getElementById("gps-limit-status");
       const limit = Number(document.getElementById("gps-limit-speed").value);
+      const speedWarning = gpsAssistEnabled.limit && limit > 0 && limit <= 300 &&
+        Number.isFinite(current) && current > limit * (1 + speedWarningPercent / 100);
+      document.getElementById("speedometer-card").classList.toggle("is-speeding", speedWarning);
       limitStatus.classList.remove("is-ok", "is-over");
       if (!gpsAssistEnabled.limit) {
         limitStatus.textContent = "";
@@ -4291,6 +4334,31 @@
         .replace(/"/g, "&quot;");
     }
 
+    let speedWarningPercent = 10;
+    try {
+      const savedWarning = localStorage.getItem("tacho-speed-warning-percent");
+      if (savedWarning !== null && Number.isFinite(Number(savedWarning))) {
+        speedWarningPercent = Math.min(100, Math.max(0, Math.round(Number(savedWarning))));
+      }
+    } catch {}
+    function previewSpeedWarning(value) {
+      if (value === "" || !Number.isFinite(Number(value))) return;
+      const percent = Math.min(100, Math.max(0, Math.round(Number(value))));
+      document.getElementById("speed-warning-range").value = percent;
+      document.getElementById("speed-warning-number").value = percent;
+      document.getElementById("speed-warning-output").textContent = percent + " %";
+    }
+    function openSpeedWarningSettings() {
+      previewSpeedWarning(speedWarningPercent);
+      document.getElementById("speed-warning-settings").showModal();
+    }
+    function saveSpeedWarningSettings() {
+      speedWarningPercent = Number(document.getElementById("speed-warning-range").value);
+      try { localStorage.setItem("tacho-speed-warning-percent", String(speedWarningPercent)); } catch {}
+      updateGpsAssistStatus();
+      document.getElementById("speed-warning-settings").close();
+    }
+
     applyAppearance();
     updateClock();
     setInterval(updateClock, 1000);
@@ -4309,5 +4377,17 @@
     document.getElementById("departure-time").addEventListener("change", updateDepartureSummary);
     openSpeedometerPage();
   </script>
+  <dialog id="speed-warning-settings" aria-labelledby="speed-warning-title">
+    <h2 id="speed-warning-title">Speed Limit</h2>
+    <p>Ab welcher Überschreitung soll der Tacho blinken?</p>
+    <label for="speed-warning-range">Überschreitung <output id="speed-warning-output">10 %</output></label>
+    <input id="speed-warning-range" type="range" min="0" max="100" step="1" value="10" oninput="previewSpeedWarning(this.value)" />
+    <label for="speed-warning-number">Prozent</label>
+    <input id="speed-warning-number" type="number" min="0" max="100" step="1" value="10" oninput="previewSpeedWarning(this.value)" />
+    <div class="speed-warning-actions">
+      <button type="button" onclick="document.getElementById('speed-warning-settings').close()">Abbrechen</button>
+      <button type="button" onclick="saveSpeedWarningSettings()">Speichern</button>
+    </div>
+  </dialog>
 </body>
 </html>
