@@ -6,6 +6,68 @@
   <title>Tesla Cockpit Launcher</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    /* Die Tachoansicht bildet die Startseite. */
+    main[hidden] { display:none !important; }
+    .cockpit-home:not([hidden]) {
+      position:relative; inset:auto; z-index:auto; overflow:visible;
+      background:none; padding:24px clamp(12px, 2vw, 32px) 32px;
+      display:grid; grid-template-columns:clamp(88px, 10vw, 145px) minmax(0,1fr) clamp(94px, 11vw, 155px);
+      align-items:start; gap:clamp(10px, 1.5vw, 24px); width:100%; max-width:1600px; margin:0 auto;
+    }
+    .cockpit-home .speedometer-topbar { display:none; }
+    .cockpit-shortcuts { display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:8px; }
+    .cockpit-shortcuts-left { grid-column:1; grid-row:1; }
+    .cockpit-shortcuts-right { grid-column:3; grid-row:1; }
+    .cockpit-home .speedometer-inner { grid-column:2; grid-row:1; }
+    .cockpit-shortcuts button { width:100%; min-height:44px; padding:9px 5px; font-size:clamp(.75rem, 1.15vw, .95rem); white-space:nowrap; }
+    .cockpit-shortcuts-right button:last-child { background:var(--surface-card); border:1px solid var(--border-strong); color:var(--text-main); }
+    .cockpit-home .speedometer-inner { min-height:0; width:100%; min-width:0; }
+    .cockpit-home .speedometer-card {
+      width:100%; max-width:none; margin:0 0 16px; padding:104px 18px 20px;
+      min-height:clamp(460px, 65vh, 700px); justify-content:center;
+    }
+    .cockpit-home .speedometer-gps-assists { left:104px; right:135px; top:12px; }
+    .cockpit-home .nearby-traffic-button { top:12px; right:12px; bottom:auto; }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog {
+      min-height:clamp(210px, 34vh, 370px); flex:1 0 auto; align-items:center; width:100%; margin:0;
+    }
+    .cockpit-home .speedometer-analog svg { height:clamp(210px, 32vh, 345px); width:auto; max-width:57%; transform:none; }
+    .cockpit-home .energy-flow { left:12px; top:52%; height:clamp(190px, 34vh, 340px); width:clamp(42px, 6vw, 68px); }
+    .cockpit-home .energy-flow-kw { left:calc(100% + 10px); font-size:clamp(1rem, 2vw, 1.8rem); }
+    .cockpit-home .speedometer-compass { top:29%; right:14px; width:clamp(78px, 10vw, 125px); height:clamp(78px, 10vw, 125px); }
+    .cockpit-home .speedometer-compass-needle { height:50%; }
+    .cockpit-home .speedometer-altimeter,
+    .cockpit-home .speedometer-card[data-mode] .speedometer-altimeter { top:62%; bottom:auto; right:14px; transform:none; min-width:0; padding:9px 12px; }
+    .cockpit-home .speedometer-controls,
+    .cockpit-home .speedometer-gps-info,
+    .cockpit-home .speedometer-trip-controls { position:static; margin:6px 0 0; }
+    .cockpit-home .speedometer-controls { flex-wrap:wrap; gap:8px 14px; }
+    .cockpit-home .speedometer-card[data-mode="digital"] { padding-bottom:20px; }
+    .cockpit-home .speedometer-vehicle-settings, .cockpit-home .speedometer-tuning { width:100%; }
+    @media(max-width:850px) {
+      .cockpit-home:not([hidden]) { grid-template-columns:1fr 1fr; gap:12px; padding:14px 12px 24px; }
+      .cockpit-shortcuts-right { grid-column:2; }
+      .cockpit-shortcuts { flex-direction:row; flex-wrap:wrap; padding:0; gap:6px; justify-content:center; }
+      .cockpit-shortcuts button { width:auto; padding:7px 10px; min-height:38px; }
+      .cockpit-home .speedometer-inner { grid-column:1 / -1; grid-row:2; }
+      .cockpit-home .speedometer-card { min-height:430px; }
+    }
+    @media(max-width:560px) {
+      .cockpit-home:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; }
+      .cockpit-home .speedometer-inner { order:3; flex-basis:100%; }
+      .cockpit-home .speedometer-card { padding:156px 8px 14px; min-height:380px; }
+      .cockpit-home .speedometer-gps-assists { left:8px; right:8px; top:50px; }
+      .cockpit-home .speedometer-mode-switch { flex-direction:row; top:10px; left:8px; }
+      .cockpit-home .nearby-traffic-button { top:10px; right:8px; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog { min-height:165px; }
+      .cockpit-home .speedometer-analog svg { max-width:60%; height:175px; }
+      .cockpit-home .energy-flow { left:5px; top:62%; height:125px; width:32px; }
+      .cockpit-home .energy-flow-kw { left:35px; font-size:.8rem; }
+      .cockpit-home .speedometer-compass { top:46%; right:6px; width:57px; height:57px; font-size:.65rem; }
+      .cockpit-home .speedometer-compass-enable { top:calc(100% + 23px); padding:3px; }
+      .cockpit-home .speedometer-altimeter, .cockpit-home .speedometer-card[data-mode] .speedometer-altimeter { top:77%; right:6px; padding:4px; font-size:.65rem; }
+      .cockpit-home .speedometer-altimeter strong { font-size:1rem; }
+    }
     :root {
       --bg-base: #0b0d14;
       --bg-gradient:
@@ -660,8 +722,16 @@
     .speedometer-gps-info .speedometer-meta { font-size:.72rem; gap:10px; margin:2px 0; }
     .speedometer-trip-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:6px auto 0; }
     .speedometer-trip-controls button { min-width:64px; min-height:32px; padding:5px 10px; touch-action:manipulation; }
-    .speedometer-trip-controls #speedometer-trip-start { background:var(--success); color:#fff; }
-    .speedometer-trip-controls #speedometer-trip-stop { background:var(--danger); color:#fff; }
+    .speedometer-gps-dot { display:none; }
+    .speedometer-card[data-gps-fix="true"] .speedometer-gps-dot { display:inline-block; }
+    span.speedometer-gps-dot { width:9px; height:9px; align-self:center; border-radius:50%; background:#35d07f; }
+    circle.speedometer-gps-dot { fill:#35d07f; }
+    .speedometer-trip-controls #speedometer-trip-start,
+    .speedometer-trip-controls #speedometer-trip-stop { background:transparent; color:var(--text-main); border:2px solid; opacity:1; }
+    .speedometer-trip-controls #speedometer-trip-start { border-color:#35c96f; }
+    .speedometer-trip-controls #speedometer-trip-stop { border-color:#ef4b55; }
+    .speedometer-trip-controls[data-trip-active="true"] #speedometer-trip-start { background:#218544; color:#fff; }
+    .speedometer-trip-controls .speedometer-trip-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .speedometer-trip-status { color:var(--text-muted); font-size:.75rem; }
 
     .speedometer-compass { position:absolute; right:22px; top:10%; width:130px; height:130px; border:2px solid var(--border-strong); border-radius:50%; background:rgba(10,14,25,.22); display:grid; place-items:center; }
@@ -699,7 +769,7 @@
     .speedometer-gps-assist-title { overflow:hidden; color:var(--text-main); font-size:.76rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
     .speedometer-gps-assist .gps-assist-toggle { gap:2px; padding:2px; border-radius:9px; }
     .speedometer-gps-assist .gps-assist-toggle button { min-width:34px; min-height:26px; padding:3px 5px; font-size:.66rem; }
-    .speedometer-gps-assist .gps-assist-toggle button[aria-pressed="true"] { background:rgba(145,152,166,.24); color:var(--text-main); border:2px solid #35c96f; box-shadow:none; }
+
     .speedometer-gps-assist-value { display:flex; align-items:center; gap:5px; margin-top:5px; color:var(--text-muted); font-size:.68rem; }
     .speedometer-gps-assist-value input { width:100%; min-width:0; padding:4px 6px; border:1px solid var(--border-strong); border-radius:7px; background:var(--surface-elevated); color:var(--text-main); font-size:.78rem; }
     .speedometer-gps-assist-value input:focus { outline:2px solid #fff; outline-offset:1px; border-color:#fff; box-shadow:0 0 0 3px rgba(62,106,225,.45); }
@@ -814,9 +884,7 @@
     .gps-signal-heading h3 { font-size:clamp(1.3rem,2.4vw,1.8rem); font-weight:650; }
     .gps-signal-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-input); }
     .gps-signal-toggle button { min-width:64px; padding:8px 14px; }
-    .gps-signal-toggle button[aria-pressed="true"] { background:var(--accent); color:#fff; }
-    .gps-signal-toggle #gps-signal-on[aria-pressed="true"] { background:var(--success); color:#fff; }
-    #gps-signal-toggle[data-state="searching"] #gps-signal-on[aria-pressed="true"] { background:var(--accent); }
+
     .gps-signal-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
     .gps-signal-item { min-height:72px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:14px; background:var(--surface-card); }
     .gps-signal-grid > .gps-signal-item { width:60%; min-width:150px; }
@@ -851,7 +919,11 @@
     .gps-assist-card h3 { font-size:1.15rem; }
     .gps-assist-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-input); }
     .gps-assist-toggle button { min-width:56px; padding:7px 12px; }
-    .gps-assist-toggle button[aria-pressed="true"] { background:var(--success); color:#fff; }
+    .gps-signal-toggle button, .gps-assist-toggle button { border:2px solid; background:transparent; color:var(--text-main); box-shadow:none; }
+    .gps-signal-toggle #gps-signal-on, .gps-assist-toggle button[id$="-on"] { border-color:#35c96f; }
+    .gps-signal-toggle #gps-signal-off, .gps-assist-toggle button[id$="-off"] { border-color:#59bfff; }
+    .gps-signal-toggle button[aria-pressed="true"], .gps-assist-toggle button[aria-pressed="true"] { background:#218544; color:#fff; }
+    .gps-signal-toggle #gps-signal-off[aria-pressed="true"], .gps-assist-toggle button[id$="-off"][aria-pressed="true"] { background:transparent; color:var(--text-main); border-color:#59bfff; }
     .gps-assist-card label { display:block; margin-top:10px; color:var(--text-muted); font-size:.88rem; }
     .gps-assist-card input { display:block; width:100%; margin-top:5px; padding:8px 10px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-input); color:var(--text-main); font-size:1rem; }
     .gps-assist-status { margin:10px 0 0; color:var(--text-muted); font-weight:600; }
@@ -1188,6 +1260,293 @@
       .energy-flow-kw { left: 78px; font-size: 1.65rem; }
       .nearby-traffic-button { position: absolute; top: 12px; right: 18px; bottom: auto; align-self: auto; margin: 0; }
     }
+  
+    /* Digitalanzeige: eigenständiges Raster für Instrumente und Bedienung */
+    .cockpit-home .speedometer-card[data-mode="digital"] {
+      display:grid;
+      grid-template-columns:minmax(76px, 1fr) minmax(0, 4fr) minmax(100px, 1.2fr);
+      grid-template-rows:auto minmax(120px, 1fr) auto auto auto auto;
+      align-items:center; justify-items:stretch; gap:12px;
+      padding:16px; min-height:0;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-mode-switch {
+      position:static; grid-column:1; grid-row:1; flex-direction:column; align-items:flex-start;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-assists {
+      position:static; grid-column:2; grid-row:1; display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .nearby-traffic-button {
+      position:static; grid-column:3; grid-row:1; justify-self:end;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-reading {
+      position:static; grid-column:2; grid-row:2 / 4; display:flex;
+      align-items:baseline; justify-content:center; gap:clamp(5px,1vw,14px);
+      min-width:0; flex-wrap:nowrap;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-value {
+      font-size:clamp(4.5rem, 12vw, 11rem); line-height:1; letter-spacing:-.06em;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-unit {
+      font-size:clamp(1.1rem, 3vw, 2.5rem); white-space:nowrap;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow {
+      position:relative; inset:auto; transform:none; grid-column:1; grid-row:2 / 4;
+      justify-self:center; width:100%; height:100%; min-height:150px; max-height:250px;
+      padding:8px 4px; display:flex; flex-direction:column; justify-content:space-between;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow-kw {
+      position:static; transform:none; font-size:clamp(.75rem,1.3vw,1.15rem); order:2;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow-arrow { font-size:36px; }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-compass {
+      position:relative; inset:auto; transform:none; grid-column:3; grid-row:2;
+      justify-self:center; width:clamp(70px,8vw,100px); height:clamp(70px,8vw,100px);
+      margin:0 0 42px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-altimeter {
+      position:static; transform:none; grid-column:3; grid-row:3; justify-self:stretch;
+      padding:8px; min-width:0;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-controls {
+      grid-column:1 / -1; grid-row:4; margin:4px 0 0; padding-top:12px;
+      border-top:1px solid var(--border-subtle); flex-wrap:wrap; gap:8px 14px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-info {
+      grid-column:1 / -1; grid-row:5; margin:0; width:100%;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-trip-controls {
+      grid-column:1 / -1; grid-row:6; margin:0;
+    }
+    @media(max-width:850px) {
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-value { font-size:clamp(4rem,16vw,9rem); }
+    }
+    @media(max-width:560px) {
+      .cockpit-home .speedometer-card[data-mode="digital"] {
+        grid-template-columns:58px minmax(0,1fr) 70px;
+        grid-template-rows:auto auto minmax(100px,1fr) auto auto auto auto;
+        gap:8px; padding:10px;
+      }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-mode-switch {
+        grid-column:1 / 3; grid-row:1; flex-direction:row;
+      }
+      .cockpit-home .speedometer-card[data-mode="digital"] .nearby-traffic-button { grid-column:3; grid-row:1; font-size:.65rem; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-assists { grid-column:1 / -1; grid-row:2; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-reading { grid-row:3 / 5; gap:3px; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-value { font-size:clamp(3rem,15vw,5rem); }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-unit { font-size:1rem; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow { grid-row:3 / 5; min-height:120px; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-compass { grid-row:3; width:55px; height:55px; margin-bottom:40px; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-altimeter { grid-row:4; padding:4px; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-controls { grid-row:5; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-info { grid-row:6; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-trip-controls { grid-row:7; }
+    }
+
+  
+    /* Digitalansicht: Abstände ohne versetzte Elemente */
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-controls,
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-info,
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-trip-controls {
+      position:static; inset:auto; margin:0;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-trip-controls {
+      padding:4px 0; justify-content:center;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow {
+      display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+      gap:6px; min-height:160px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow-arrow {
+      position:static; transform:none; order:1;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow-kw {
+      position:static; transform:none; white-space:nowrap; order:2;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] #energy-flow-power {
+      position:static; transform:none; order:3; writing-mode:horizontal-tb;
+      font-size:.65rem; text-align:center;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] #energy-flow-power:empty { display:none; }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-dot {
+      align-self:baseline; margin-left:2px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-compass {
+      margin-bottom:58px;
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-compass-enable {
+      top:calc(100% + 27px);
+    }
+    .cockpit-home .speedometer-card[data-mode="digital"] .speedometer-gps-assist-title {
+      white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;
+    }
+    @media(max-width:560px) {
+      .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow { min-height:120px; }
+      .cockpit-home .speedometer-card[data-mode="digital"] .energy-flow-kw { font-size:.65rem; }
+    }
+
+  
+    /* Analogansicht mit getrennten Bereichen */
+    .cockpit-home .speedometer-card[data-mode="analog"] {
+      display:grid; grid-template-columns:minmax(76px,1fr) minmax(0,4fr) minmax(100px,1.2fr);
+      grid-template-rows:auto minmax(110px,auto) auto auto auto auto;
+      align-items:center; justify-items:stretch; gap:12px; padding:16px; min-height:0;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-mode-switch {
+      position:static; grid-column:1; grid-row:1; flex-direction:column; align-items:flex-start;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-gps-assists {
+      position:static; grid-column:2; grid-row:1; display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-gps-assist-title {
+      white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .nearby-traffic-button {
+      position:static; grid-column:3; grid-row:1; justify-self:end;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog {
+      position:static; grid-column:2; grid-row:2 / 4; display:flex;
+      align-items:center; justify-content:center; width:100%; min-height:0; margin:0; flex:none;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog svg {
+      width:100%; height:auto; max-width:440px; max-height:350px; transform:none;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .energy-flow {
+      position:relative; inset:auto; transform:none; grid-column:1; grid-row:2 / 4;
+      justify-self:center; width:100%; height:100%; min-height:160px; max-height:250px;
+      display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+      padding:8px 4px; gap:6px;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .energy-flow-arrow {
+      position:static; transform:none; order:1; font-size:36px;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .energy-flow-kw {
+      position:static; transform:none; white-space:nowrap; order:2; font-size:clamp(.75rem,1.3vw,1.15rem);
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] #energy-flow-power {
+      position:static; transform:none; order:3; writing-mode:horizontal-tb; font-size:.65rem; text-align:center;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] #energy-flow-power:empty { display:none; }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-compass {
+      position:relative; inset:auto; transform:none; grid-column:3; grid-row:2;
+      justify-self:center; width:clamp(70px,8vw,100px); height:clamp(70px,8vw,100px); margin:0 0 58px;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-compass-enable { top:calc(100% + 27px); }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-altimeter {
+      position:static; transform:none; grid-column:3; grid-row:3; justify-self:stretch; padding:8px; min-width:0;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-controls {
+      position:static; inset:auto; grid-column:1 / -1; grid-row:4; margin:0; padding-top:12px;
+      border-top:1px solid var(--border-subtle); flex-wrap:wrap; gap:8px 14px;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-gps-info {
+      position:static; inset:auto; grid-column:1 / -1; grid-row:5; margin:0; width:100%;
+    }
+    .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-trip-controls {
+      position:static; inset:auto; grid-column:1 / -1; grid-row:6; margin:0; padding:4px 0;
+    }
+    @media(max-width:560px) {
+      .cockpit-home .speedometer-card[data-mode="analog"] {
+        grid-template-columns:58px minmax(0,1fr) 70px;
+        grid-template-rows:auto auto minmax(100px,auto) auto auto auto auto;
+        gap:8px; padding:10px;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-mode-switch {
+        grid-column:1 / 3; grid-row:1; flex-direction:row;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .nearby-traffic-button {
+        grid-column:3; grid-row:1; font-size:.65rem;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-gps-assists { grid-column:1 / -1; grid-row:2; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog,
+      .cockpit-home .speedometer-card[data-mode="analog"] .energy-flow { grid-row:3 / 5; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .energy-flow { min-height:120px; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-compass { grid-row:3; width:55px; height:55px; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-altimeter { grid-row:4; padding:4px; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-controls { grid-row:5; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-gps-info { grid-row:6; }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-trip-controls { grid-row:7; }
+    }
+
+  
+    /* Analog und Digital verwenden dieselben Rastermaße */
+    @media(min-width:561px) {
+      .cockpit-home .speedometer-card[data-mode="analog"],
+      .cockpit-home .speedometer-card[data-mode="digital"] {
+        grid-template-columns:minmax(76px,1fr) minmax(0,4fr) minmax(100px,1.2fr);
+        grid-template-rows:auto minmax(120px,1fr) auto auto auto auto;
+        gap:12px; padding:16px; min-height:0;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog {
+        align-self:center; min-height:0;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog svg {
+        width:auto; height:clamp(170px, 28vh, 245px); max-width:100%; max-height:none;
+      }
+    }
+    @media(max-width:560px) {
+      .cockpit-home .speedometer-card[data-mode="analog"],
+      .cockpit-home .speedometer-card[data-mode="digital"] {
+        grid-template-columns:58px minmax(0,1fr) 70px;
+        grid-template-rows:auto auto minmax(100px,1fr) auto auto auto auto;
+        gap:8px; padding:10px; min-height:0;
+      }
+      .cockpit-home .speedometer-card[data-mode="analog"] .speedometer-analog svg {
+        width:100%; height:auto; max-height:175px;
+      }
+    }
+
+  
+    .cockpit-home .speedometer-card[data-mode] .speedometer-footer {
+      display:grid; grid-column:1 / -1; grid-row:6;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center; gap:8px; width:100%; min-width:0;
+    }
+    .cockpit-home .speedometer-card[data-mode] .speedometer-footer .speedometer-trip-controls {
+      grid-column:2; grid-row:1; margin:0; padding:0;
+    }
+    .cockpit-home .speedometer-footer details {
+      width:100%; margin:0; min-width:0; align-self:center;
+    }
+    .cockpit-home .speedometer-footer details summary { padding:7px 8px; font-size:.78rem; }
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:1; }
+    .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:3; grid-row:1; }
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open],
+    .cockpit-home .speedometer-footer .speedometer-tuning[open] { grid-column:1 / -1; grid-row:2; }
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning[open] { grid-row:3; }
+    @media(max-width:560px) {
+      .cockpit-home .speedometer-card[data-mode] .speedometer-footer {
+        grid-row:7; grid-template-columns:1fr 1fr;
+      }
+      .cockpit-home .speedometer-card[data-mode] .speedometer-footer .speedometer-trip-controls {
+        grid-column:1 / -1; grid-row:1;
+      }
+      .cockpit-home .speedometer-footer .speedometer-vehicle-settings { grid-column:1; grid-row:2; }
+      .cockpit-home .speedometer-footer .speedometer-tuning { grid-column:2; grid-row:2; }
+      .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open],
+      .cockpit-home .speedometer-footer .speedometer-tuning[open] { grid-column:1 / -1; grid-row:3; }
+      .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning,
+      .cockpit-home .speedometer-footer .speedometer-vehicle-settings[open] ~ .speedometer-tuning[open] { grid-row:4; }
+    }
+
+  
+    /* Verbrauch & Rekuperation ohne Hintergrund */
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings,
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings summary {
+      background:transparent; border:0; box-shadow:none;
+      backdrop-filter:none; -webkit-backdrop-filter:none;
+    }
+  
+    /* Gleiche Trennlinie über beiden Reglerbereichen */
+    .cockpit-home .speedometer-footer .speedometer-vehicle-settings,
+    .cockpit-home .speedometer-footer .speedometer-tuning {
+      background:transparent; border:0; border-top:1px solid var(--border-subtle);
+      border-radius:0; padding:0; box-shadow:none;
+    }
+    .cockpit-home .speedometer-footer details summary {
+      padding:8px 2px; font-size:.78rem; font-weight:600;
+    }
   </style>
 </head>
 <body>
@@ -1248,7 +1607,7 @@
     </section>
   </div>
 
-  <main>
+  <main id="launcher-page" hidden>
     <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="main-actions">
       <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">
@@ -1299,7 +1658,17 @@
   </main>
 
   <!-- ==================== TACHO ==================== -->
-  <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
+  <section id="speedometer-page" class="speedometer-page cockpit-home" aria-labelledby="speedometer-title">
+    <nav class="cockpit-shortcuts cockpit-shortcuts-left" aria-label="Schnellzugriffe">
+      <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen"><span class="sos-dot" aria-hidden="true"></span>SOS</button>
+      <button class="travel-launch" type="button" onclick="openFavoritesPage()"><span aria-hidden="true">★</span> Favoriten</button>
+      <button class="travel-launch" type="button" onclick="openGpsPage()"><span aria-hidden="true">⌖</span> GPS</button>
+    </nav>
+    <nav class="cockpit-shortcuts cockpit-shortcuts-right" aria-label="Weitere Bereiche">
+      <button class="travel-launch" type="button" onclick="openTeslaCar()"><span aria-hidden="true">▰</span> Tesla CAR</button>
+      <button class="travel-launch" type="button" onclick="openTravelPage()"><span aria-hidden="true">◎</span> Unterwegs</button>
+      <button class="travel-launch" type="button" onclick="openLauncherPage()">Start</button>
+    </nav>
     <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
@@ -1337,7 +1706,7 @@
             <span id="speedometer-limit-status" class="speedometer-gps-assist-status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span></div>
+        <div class="speedometer-reading"><span id="speedometer-value" class="speedometer-value">—</span><span class="speedometer-unit">km/h</span><span class="speedometer-gps-dot" aria-hidden="true"></span></div>
         <div class="speedometer-analog" aria-label="Analoger Tacho bis 240 km/h">
           <svg viewBox="0 0 300 250" role="img" aria-labelledby="speedometer-dial-title">
             <title id="speedometer-dial-title">Analoge GPS-Geschwindigkeit</title>
@@ -1347,6 +1716,7 @@
             <circle class="speedometer-hub" cx="150" cy="150" r="9"/>
             <text id="speedometer-analog-value" class="speedometer-analog-value" x="150" y="198">0</text>
             <text id="speedometer-analog-unit" class="speedometer-analog-unit" x="150" y="220">km/h</text>
+            <circle class="speedometer-gps-dot" cx="173" cy="216" r="4" aria-hidden="true"/>
           </svg>
         </div>
         <div id="energy-flow" class="energy-flow" data-state="idle" role="img" aria-label="Energiefluss: rollend">
@@ -1378,13 +1748,8 @@
           <p id="speedometer-status" class="speedometer-status">Warte auf GPS-Signal …</p>
           <div class="speedometer-meta"><span>GPS-Genauigkeit: <strong id="speedometer-accuracy">—</strong></span><span>Aktualisiert: <strong id="speedometer-updated">—</strong></span></div>
         </div>
-        <div class="speedometer-trip-controls" aria-label="GPS-Streckenmessung">
-          <button type="button" id="speedometer-trip-start" onclick="startGpsTrip()">Start</button>
-          <button type="button" id="speedometer-trip-stop" onclick="stopGpsTrip()" disabled>Stopp</button>
-          <span id="speedometer-trip-status" class="speedometer-trip-status" role="status">Bereit</span>
-        </div>
-      </article>
-      <details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
+        <div class="speedometer-footer">
+<details class="speedometer-vehicle-settings"><summary>Verbrauch &amp; Rekuperation</summary><div class="speedometer-tuning-grid">
         <div class="speedometer-tuning-row"><label for="energy-consumption-setting"><span>Verbrauch</span><span><output id="energy-consumption-value">100</output> %</span></label><input id="energy-consumption-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Leistungsaufnahme an.</small></div>
         <div class="speedometer-tuning-row"><label for="energy-regen-setting"><span>Rekuperation</span><span><output id="energy-regen-value">100</output> %</span></label><input id="energy-regen-setting" type="range" min="0" max="250" step="5" value="100" oninput="updateEnergySettings()" /><small>Passt die geschätzte Rückgewinnungsleistung an.</small></div>
       </div></details>
@@ -1396,6 +1761,14 @@
         <div class="speedometer-tuning-row"><label for="motor-sound-bass"><span>Bass</span><span><output id="motor-sound-bass-value">0</output> dB</span></label><input id="motor-sound-bass" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
         <div class="speedometer-tuning-row"><label for="motor-sound-treble"><span>Höhen</span><span><output id="motor-sound-treble-value">0</output> dB</span></label><input id="motor-sound-treble" type="range" min="-12" max="12" step="1" value="0" oninput="updateMotorSoundControls()" /></div>
       </div></details>
+<div class="speedometer-trip-controls" aria-label="GPS-Streckenmessung">
+          <button type="button" id="speedometer-trip-start" onclick="startGpsTrip()">Start</button>
+          <button type="button" id="speedometer-trip-stop" onclick="stopGpsTrip()" disabled>Stopp</button>
+          <span id="speedometer-trip-status" class="speedometer-trip-status" role="status">Bereit</span>
+        </div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -1953,18 +2326,13 @@
         const points = (data.elements || [])
           .map(el => ({ el, lat: el.lat ?? el.center?.lat, lon: el.lon ?? el.center?.lon }))
           .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
-        for (let index = 0; index < points.length; index++) {
-          if (index > 0 && index % 75 === 0) await new Promise(resolve => setTimeout(resolve, 0));
-          const { el, lat: plat, lon: plon } = points[index];
+        points.forEach(({ el, lat: plat, lon: plon }) => {
           const t = el.tags || {};
           const label = t.highway === "traffic_signals" ? "Ampel" : t.maxspeed ? `Tempolimit ${t.maxspeed}` : t.hazard ? `Gefahrenstelle: ${t.hazard}` : t.traffic_calming ? `Verkehrsberuhigung: ${t.traffic_calming}` : "Verkehrsinformation";
           L.marker([plat, plon]).bindPopup(label).addTo(trafficLayer);
-        }
+        });
         trafficMap.setView([lat, lon], 15);
-        const nearby = points.reduce((closest, p) => {
-          const d = trafficMap.distance([lat, lon], [p.lat, p.lon]);
-          return d <= 350 && (!closest || d < closest.d) ? { p, d } : closest;
-        }, null);
+        const nearby = points.map(p => ({ p, d: trafficMap.distance([lat, lon], [p.lat, p.lon]) })).filter(x => x.d <= 350).sort((a, b) => a.d - b.d)[0];
         if (nearby) {
           document.getElementById("traffic-map-note").textContent = `${nearby.p.el.tags?.highway === "traffic_signals" ? "Ampel" : nearby.p.el.tags?.maxspeed ? `Tempolimit ${nearby.p.el.tags.maxspeed}` : nearby.p.el.tags?.hazard ? "Gefahrenstelle" : "Verkehrsberuhigung"} in ${Math.round(nearby.d)} m · Kartendaten können unvollständig sein.`;
           document.getElementById("traffic-map-panel").classList.add("open");
@@ -1977,51 +2345,21 @@
       }
     }
 
-    let gpsSupplementaryTimer = null;
-    let pendingGpsSupplementary = null;
-    let elevationGeneration = 0;
     let lastElevationLookup = 0;
-
-    function queueGpsSupplementary(position) {
-      const { latitude, longitude, altitude } = position.coords;
-      pendingGpsSupplementary = { latitude, longitude, hasAltitude: Number.isFinite(altitude) };
-      if (Number.isFinite(altitude)) elevationGeneration++;
-    }
-
-    function startGpsSupplementaryTimer() {
-      if (gpsSupplementaryTimer !== null) return;
-      gpsSupplementaryTimer = setInterval(() => {
-        const fix = pendingGpsSupplementary;
-        pendingGpsSupplementary = null;
-        if (!fix || !speedometerUsesGps()) return;
-        refreshNearbyTraffic(fix.latitude, fix.longitude);
-        if (!fix.hasAltitude) lookupTerrainElevation(fix.latitude, fix.longitude);
-      }, 5000);
-    }
-
-    function cancelGpsSupplementary() {
-      if (gpsSupplementaryTimer !== null) clearInterval(gpsSupplementaryTimer);
-      gpsSupplementaryTimer = null;
-      pendingGpsSupplementary = null;
-      elevationGeneration++;
-    }
-
     async function lookupTerrainElevation(latitude, longitude) {
       const output = document.getElementById("speedometer-altitude");
       const now = Date.now();
       if (now - lastElevationLookup < 30000) return;
       lastElevationLookup = now;
-      const generation = ++elevationGeneration;
       output.textContent = "…";
       try {
         const response = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`);
         if (!response.ok) throw new Error("Höhenabfrage fehlgeschlagen");
         const data = await response.json();
-        if (generation !== elevationGeneration || !speedometerUsesGps()) return;
         const elevation = data.elevation?.[0];
         output.textContent = Number.isFinite(elevation) ? `≈ ${Math.round(elevation)} m` : "— m";
       } catch {
-        if (generation === elevationGeneration && speedometerUsesGps()) output.textContent = "— m";
+        output.textContent = "— m";
       }
     }
 
@@ -2060,10 +2398,12 @@
       { id: "gps-page", open: openGpsPage, close: closeGpsPage }
     ];
     function stepCockpitPage(direction) {
-      const currentIndex = cockpitPageSequence.findIndex(page => page.id ? !document.getElementById(page.id).hidden : !cockpitPageSequence.slice(1).some(item => !document.getElementById(item.id).hidden));
-      const next = cockpitPageSequence[(currentIndex + direction + cockpitPageSequence.length) % cockpitPageSequence.length];
-      cockpitPageSequence[currentIndex].close();
-      next.open();
+      const currentIndex = cockpitPageSequence.findIndex(page => page.id && page.id !== "speedometer-page" && !document.getElementById(page.id).hidden);
+      const index = currentIndex >= 0 ? currentIndex : document.getElementById("launcher-page").hidden ? 2 : 0;
+      const next = cockpitPageSequence[(index + direction + cockpitPageSequence.length) % cockpitPageSequence.length];
+      if (index !== 2) cockpitPageSequence[index].close();
+      if (next.id === null) openLauncherPage();
+      else next.open();
     }
     let cockpitSwipeStart = null;
     document.addEventListener("touchstart", event => {
@@ -2084,18 +2424,21 @@
       loadGpsAssistSettings();
       setSpeedometerMode("analog");
       updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
+      document.getElementById("launcher-page").hidden = true;
       document.getElementById("speedometer-page").hidden = false;
       speedometerGpsActive = true;
       document.getElementById("motor-sound-speed").disabled = true;
       startGpsSignal();
-      startGpsSupplementaryTimer();
     }
 
-    function closeSpeedometerPage() {
-      cancelGpsSupplementary();
+    function openLauncherPage() {
       document.getElementById("speedometer-page").hidden = true;
+      document.getElementById("launcher-page").hidden = false;
       speedometerGpsActive = false;
       document.getElementById("motor-sound-speed").disabled = false;
+    }
+    function closeSpeedometerPage() {
+      openLauncherPage();
     }
 
     function updateEnergyFlow(speed, acceleration) {
@@ -2295,12 +2638,13 @@
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
         if (Number.isFinite(position.coords.heading)) updateCompass(position.coords.heading);
+        refreshNearbyTraffic(position.coords.latitude, position.coords.longitude);
         document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
         updateMotorSound();
         document.getElementById("speedometer-accuracy").textContent = Number.isFinite(position.coords.accuracy) ? `± ${Math.round(position.coords.accuracy)} m` : "—";
         const altitude = position.coords.altitude;
         if (Number.isFinite(altitude)) document.getElementById("speedometer-altitude").textContent = `${Math.round(altitude)} m`;
-        queueGpsSupplementary(position);
+        else lookupTerrainElevation(position.coords.latitude, position.coords.longitude);
         document.getElementById("speedometer-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         document.getElementById("speedometer-status").textContent = hasSpeed ? "GPS aktiv" : "GPS aktiv · Koordinaten-Fallback aktiv";
     }
@@ -2847,7 +3191,7 @@
         const elapsed = (timestamp - gpsAccelLastTimestamp) / 1000;
         if (elapsed >= 0.25 && elapsed < 15) {
           const instantaneous = (speed - gpsAccelLastSpeed) / elapsed;
-          gpsSmoothedAcceleration = 0.65 * instantaneous + 0.35 * gpsSmoothedAcceleration;
+          gpsSmoothedAcceleration = 0.35 * instantaneous + 0.65 * gpsSmoothedAcceleration;
         } else if (elapsed >= 15) {
           gpsSmoothedAcceleration = 0;
         }
@@ -2855,7 +3199,7 @@
       gpsAccelLastSpeed = speed;
       gpsAccelLastTimestamp = timestamp;
       lastGpsTelemetryTimestamp = Date.now();
-      const activeId = gpsSmoothedAcceleration < -0.15 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.15 ? "gps-accel-up" : "gps-accel-steady";
+      const activeId = gpsSmoothedAcceleration < -0.25 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.25 ? "gps-accel-up" : "gps-accel-steady";
       ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
         const box = document.getElementById(id);
         box.classList.toggle("active", id === activeId);
@@ -2864,7 +3208,6 @@
     }
 
     function startGpsSignal() {
-      if (speedometerGpsActive) startGpsSupplementaryTimer();
       if (gpsSignalWatchId !== null) return;
       if (!navigator.geolocation) {
         document.getElementById("gps-signal-status").textContent = "GPS wird vom Browser nicht unterstützt";
@@ -2877,6 +3220,7 @@
       document.getElementById("gps-signal-status").textContent = "Suche GPS-Signal …";
       gpsSignalWatchId = navigator.geolocation.watchPosition(position => {
         const coords = position.coords;
+        document.querySelector(".speedometer-card").dataset.gpsFix = "true";
         document.getElementById("gps-signal-toggle").dataset.state = "active";
         document.getElementById("gps-signal-status").textContent = "Signal aktiv";
         gpsCurrentSpeedKmh = Number.isFinite(coords.speed) && coords.speed >= 0 ? coords.speed * 3.6 : null;
@@ -2901,6 +3245,7 @@
         updateSpeedometerPosition(position);
         recordGpsTripPosition(position);
       }, error => {
+        document.querySelector(".speedometer-card").dataset.gpsFix = "false";
         const messages = {
           1: "Standortzugriff verweigert",
           2: "GPS-Signal nicht verfügbar",
@@ -2909,14 +3254,14 @@
         if (error.code === 1) stopGpsSignal();
         document.getElementById("gps-signal-status").textContent = messages[error.code] || "GPS-Signal konnte nicht gelesen werden";
         if (speedometerGpsActive) document.getElementById("speedometer-status").textContent = messages[error.code] || "GPS-Signal konnte nicht gelesen werden";
-      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 });
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
     }
 
     function stopGpsSignal() {
-      cancelGpsSupplementary();
       stopGpsTrip("GPS-Signal aus");
       if (gpsSignalWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsSignalWatchId);
       gpsSignalWatchId = null;
+      document.querySelector(".speedometer-card").dataset.gpsFix = "false";
       speedometerGpsSpeedAvailable = false;
       document.getElementById("motor-sound-speed").disabled = false;
       if (speedometerGpsActive) document.getElementById("speedometer-status").textContent = "GPS aus";
@@ -3060,6 +3405,7 @@
         const start = document.getElementById(`${prefix}-trip-start`);
         const stop = document.getElementById(`${prefix}-trip-stop`);
         if (status) status.textContent = statusText;
+        if (prefix === "speedometer" && start) start.parentElement.dataset.tripActive = String(gpsTripActive);
         if (start) start.disabled = gpsTripActive;
         if (stop) stop.disabled = !gpsTripActive;
       });
@@ -3479,7 +3825,7 @@
         if (!document.getElementById("favorites-page").hidden) closeFavoritesPage();
         if (!document.getElementById("tesla-car-page").hidden) closeTeslaCar();
         if (!document.getElementById("gps-page").hidden) closeGpsPage();
-        if (!document.getElementById("speedometer-page").hidden) closeSpeedometerPage();
+        
         if (!document.getElementById("settings-panel").hidden) closeSettings();
         closeSosModal();
       }
@@ -3961,7 +4307,7 @@
       syncWeatherDestination();
     });
     document.getElementById("departure-time").addEventListener("change", updateDepartureSummary);
-    startGpsSignal();
+    openSpeedometerPage();
   </script>
 </body>
 </html>
