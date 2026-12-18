@@ -743,6 +743,12 @@
     .favorites-page[hidden],
     .speedometer-page[hidden] { display: none; }
 
+    .page-stepper { position: fixed; z-index: 8990; top: 50%; left: 10px; right: 10px; display:flex; justify-content:space-between; pointer-events:none; transform:translateY(-50%); }
+    .page-stepper button { pointer-events:auto; width:58px; height:76px; padding:0; border-radius:18px; font-size:2.5rem; line-height:1; color:var(--text-main); background:transparent; border:1px solid transparent; box-shadow:none; touch-action:manipulation; }
+    .page-stepper button:active { transform:scale(.94); }
+    @media(max-width:700px) { .page-stepper { left:4px; right:4px; }.page-stepper button { width:46px;height:62px;font-size:2rem; } }
+    @media(pointer:coarse) { button, [role="button"], .tile { touch-action:manipulation; } button { min-height:44px; } }
+
     .car-inner,
     .ai-inner,
     .travel-page-inner,
@@ -797,6 +803,12 @@
     }
 
     .gps-signal-heading { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:12px 0 10px; }
+    .gps-signal-details { flex:1 1 540px; min-width:0; }
+    .gps-signal-details > summary { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:6px 12px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--surface-card); cursor:pointer; touch-action:manipulation; font-size:clamp(1.15rem,2.4vw,1.45rem); font-weight:650; list-style:none; }
+    .gps-signal-details > summary::-webkit-details-marker { display:none; }
+    .gps-signal-details > summary::after { content:"＋"; color:var(--text-muted); font-size:1.2rem; }
+    .gps-signal-details[open] > summary { margin-bottom:10px; }
+    .gps-signal-details[open] > summary::after { content:"−"; }
     .gps-signal-heading h3 { font-size:clamp(1.3rem,2.4vw,1.8rem); font-weight:650; }
     .gps-signal-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border-strong); border-radius:12px; background:var(--surface-input); }
     .gps-signal-toggle button { min-width:64px; padding:8px 14px; }
@@ -816,6 +828,21 @@
     .gps-trip-controls #gps-trip-stop { background:var(--danger); color:#fff; }
     .gps-trip-status { margin-left:8px; color:var(--text-muted); }
     .gps-trip-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+    .gps-accel-panel { margin-top:14px; padding:16px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--surface-card); }
+    .gps-accel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .gps-accel-box { min-height:132px; padding:14px 10px; border:2px solid transparent; border-radius:17px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; transition:opacity .2s,transform .2s,filter .2s,box-shadow .2s; user-select:none; }
+    .gps-accel-box svg { width:34px;height:34px;margin-bottom:6px; }
+    .gps-accel-title { font-size:clamp(.75rem,1.35vw,1rem);font-weight:800;letter-spacing:.04em;text-transform:uppercase; }
+    .gps-accel-range { margin-top:4px;font: .72rem ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .gps-accel-box.brake { background:#2563eb;border-color:#93c5fd; }
+    .gps-accel-box.steady { background:#eab308;border-color:#fef08a;color:#090d16; }
+    .gps-accel-box.accel { background:#dc2626;border-color:#fca5a5; }
+    .gps-accel-box.inactive { opacity:.22;filter:grayscale(45%);transform:scale(.97); }
+    .gps-accel-box.active { opacity:1;filter:none;transform:scale(1.02); }
+    .gps-accel-box.brake.active { box-shadow:0 0 24px rgba(59,130,246,.7),inset 0 0 14px rgba(147,197,253,.45); }
+    .gps-accel-box.steady.active { box-shadow:0 0 24px rgba(234,179,8,.7),inset 0 0 14px rgba(254,240,138,.5); }
+    .gps-accel-box.accel.active { box-shadow:0 0 24px rgba(239,68,68,.7),inset 0 0 14px rgba(252,165,165,.45); }
+    @media(max-width:600px){ .gps-accel-grid{gap:7px}.gps-accel-box{min-height:110px;padding:10px 5px}.gps-accel-box svg{width:26px;height:26px}.gps-accel-range{font-size:.62rem} }
     .gps-assist-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-top:14px; }
     .gps-assist-card { padding:14px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--surface-card); }
     .gps-assist-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
@@ -1206,6 +1233,7 @@
           </div>
           <button type="button" id="appearance-toggle" onclick="toggleAppearance()">☼ Hell</button>
           <button type="button" id="blur-toggle" onclick="toggleGlass()">Blur: Mittel</button>
+          <button type="button" id="key-sound-toggle" aria-pressed="true" onclick="toggleKeySound()">Tastenton: Ein</button>
         </div>
       </section>
     </div>
@@ -1220,6 +1248,7 @@
   </div>
 
   <main>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="main-actions">
       <button class="sos-launch" type="button" onclick="openSosModal()" aria-label="SOS-Hilfe öffnen">
         <span class="sos-dot" aria-hidden="true"></span>
@@ -1270,6 +1299,7 @@
 
   <!-- ==================== TACHO ==================== -->
   <section id="speedometer-page" class="speedometer-page" aria-labelledby="speedometer-title" hidden>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
         <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>        <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
@@ -1380,6 +1410,7 @@
 
   <!-- ==================== FAVORITEN ==================== -->
   <section id="favorites-page" class="favorites-page" aria-labelledby="favorites-page-title" hidden>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="favorites-inner">
       <div class="favorites-topbar">
         <div><h2 id="favorites-page-title">Favoriten</h2></div>
@@ -1392,6 +1423,7 @@
 
   <!-- ==================== TESLA CAR SEITE ==================== -->
   <section id="tesla-car-page" class="car-page" aria-labelledby="tesla-car-title" hidden>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="car-inner">
       <div class="car-topbar">
         <div><h2 id="tesla-car-title">Tesla CAR</h2></div>
@@ -1446,6 +1478,7 @@
 
   <!-- ==================== GPS SEITE ==================== -->
   <section id="gps-page" class="car-page" aria-labelledby="gps-title" hidden>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="car-inner">
       <div class="car-topbar">
         <div><h2 id="gps-title">GPS</h2></div>
@@ -1457,17 +1490,19 @@
           <button type="button" id="gps-signal-on" aria-pressed="false" onclick="startGpsSignal()">Ein</button>
           <button type="button" id="gps-signal-off" aria-pressed="true" onclick="stopGpsSignal()">Aus</button>
         </div>
-        <h3>Info über Signal</h3>
-      </div>
-      <div class="gps-signal-grid" aria-live="polite">
-        <div class="gps-signal-item"><span>Status</span><strong id="gps-signal-status">Aus</strong></div>
-        <div class="gps-signal-item"><span>Genauigkeit</span><strong id="gps-signal-accuracy">—</strong></div>
-        <div class="gps-signal-item"><span>Breitengrad</span><strong id="gps-signal-latitude">—</strong></div>
-        <div class="gps-signal-item"><span>Längengrad</span><strong id="gps-signal-longitude">—</strong></div>
-        <div class="gps-signal-item"><span>Höhe</span><strong id="gps-signal-altitude">—</strong></div>
-        <div class="gps-signal-item"><span>Geschwindigkeit</span><strong id="gps-signal-speed">—</strong></div>
-        <div class="gps-signal-item"><span>Richtung</span><strong id="gps-signal-heading-value">—</strong></div>
-        <div class="gps-signal-item"><span>Letztes Signal</span><strong id="gps-signal-updated">—</strong></div>
+        <details class="gps-signal-details">
+          <summary>Info über Signal</summary>
+          <div class="gps-signal-grid" aria-live="polite">
+            <div class="gps-signal-item"><span>Status</span><strong id="gps-signal-status">Aus</strong></div>
+            <div class="gps-signal-item"><span>Genauigkeit</span><strong id="gps-signal-accuracy">—</strong></div>
+            <div class="gps-signal-item"><span>Breitengrad</span><strong id="gps-signal-latitude">—</strong></div>
+            <div class="gps-signal-item"><span>Längengrad</span><strong id="gps-signal-longitude">—</strong></div>
+            <div class="gps-signal-item"><span>Höhe</span><strong id="gps-signal-altitude">—</strong></div>
+            <div class="gps-signal-item"><span>Geschwindigkeit</span><strong id="gps-signal-speed">—</strong></div>
+            <div class="gps-signal-item"><span>Richtung</span><strong id="gps-signal-heading-value">—</strong></div>
+            <div class="gps-signal-item"><span>Letztes Signal</span><strong id="gps-signal-updated">—</strong></div>
+          </div>
+        </details>
       </div>
       <section class="gps-trip" aria-labelledby="gps-trip-title">
         <div class="gps-trip-controls">
@@ -1480,6 +1515,13 @@
           <div class="gps-signal-item"><span>Strecke</span><strong id="gps-trip-distance">0,00 km</strong></div>
           <div class="gps-signal-item"><span>Ø Geschwindigkeit</span><strong id="gps-trip-average">0,0 km/h</strong></div>
           <div class="gps-signal-item"><span>Höchstgeschwindigkeit</span><strong id="gps-trip-maximum">—</strong></div>
+        </div>
+      </section>
+      <section class="gps-accel-panel" aria-label="Beschleunigungsmonitor">
+        <div class="gps-accel-grid" aria-live="polite">
+          <div id="gps-accel-brake" class="gps-accel-box brake inactive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg><div class="gps-accel-title">Bremsen</div><div class="gps-accel-range">&lt; −0,25 m/s²</div></div>
+          <div id="gps-accel-steady" class="gps-accel-box steady inactive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg><div class="gps-accel-title">Gleichbleibend</div><div class="gps-accel-range">−0,25 bis +0,25 m/s²</div></div>
+          <div id="gps-accel-up" class="gps-accel-box accel inactive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg><div class="gps-accel-title">Beschleunigung</div><div class="gps-accel-range">&gt; +0,25 m/s²</div></div>
         </div>
       </section>
       <div class="gps-assist-grid">
@@ -1515,6 +1557,7 @@
 
   <!-- ==================== UNTERWEGS SEITE ==================== -->
   <section id="travel-page" class="travel-page" aria-labelledby="travel-title" hidden>
+    <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="travel-page-inner">
       <div class="travel-topbar">
         <div><h2 id="travel-title" tabindex="-1">Unterwegs</h2></div>
@@ -1831,6 +1874,9 @@
     let gpsTripTimerId = null;
     let gpsCurrentSpeedKmh = null;
     let gpsAssistLastPosition = null;
+    let gpsAccelLastSpeed = null;
+    let gpsAccelLastTimestamp = null;
+    let gpsSmoothedAcceleration = 0;
     let speedometerGpsSpeedAvailable = false;
     let gpsAssistEnabled = { cruise: false, limit: false };
     const GPS_ASSIST_SETTINGS_KEY = "tacho-gps-assist-v1";
@@ -1967,6 +2013,35 @@
       }
     }
 
+    const cockpitPageSequence = [
+      { id: null, open: () => {}, close: () => {} },
+      { id: "favorites-page", open: openFavoritesPage, close: closeFavoritesPage },
+      { id: "speedometer-page", open: openSpeedometerPage, close: closeSpeedometerPage },
+      { id: "travel-page", open: openTravelPage, close: closeTravelPage },
+      { id: "tesla-car-page", open: openTeslaCar, close: closeTeslaCar },
+      { id: "gps-page", open: openGpsPage, close: closeGpsPage }
+    ];
+    function stepCockpitPage(direction) {
+      const currentIndex = cockpitPageSequence.findIndex(page => page.id ? !document.getElementById(page.id).hidden : !cockpitPageSequence.slice(1).some(item => !document.getElementById(item.id).hidden));
+      const next = cockpitPageSequence[(currentIndex + direction + cockpitPageSequence.length) % cockpitPageSequence.length];
+      cockpitPageSequence[currentIndex].close();
+      next.open();
+    }
+    let cockpitSwipeStart = null;
+    document.addEventListener("touchstart", event => {
+      if (event.touches.length === 1) cockpitSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    document.addEventListener("touchend", event => {
+      if (!cockpitSwipeStart) return;
+      const dx = event.changedTouches[0].clientX - cockpitSwipeStart.x;
+      const dy = event.changedTouches[0].clientY - cockpitSwipeStart.y;
+      cockpitSwipeStart = null;
+      if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      const target = event.target;
+      if (target.closest("button, a, input, select, textarea, #viewer-container, .leaflet-container")) return;
+      stepCockpitPage(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
     function openSpeedometerPage() {
       loadGpsAssistSettings();
       setSpeedometerMode("analog");
@@ -1985,6 +2060,11 @@
       const arrow = document.getElementById("energy-flow-arrow");
       const power = document.getElementById("energy-flow-power");
       const kw = document.getElementById("energy-flow-kw");
+      const usingGpsTelemetry = gpsSignalWatchId !== null && Number.isFinite(gpsCurrentSpeedKmh);
+      if (usingGpsTelemetry) {
+        speed = gpsCurrentSpeedKmh;
+        acceleration = gpsSmoothedAcceleration * 3.6;
+      }
 
       const table = [
         { speed: 10, wh: 200 }, { speed: 20, wh: 130 }, { speed: 30, wh: 105 },
@@ -2072,7 +2152,7 @@
 
       const formattedKw = estimatedKw.toFixed(1).replace(".", ",");
       kw.textContent = `${state === "regen" ? "−" : ""}${formattedKw} kW`;
-      flow.title = `${Math.round(whPerKm)} Wh/km Referenzverbrauch`;
+      flow.title = `${usingGpsTelemetry ? "GPS-Telemetrie" : "Tacho"}: ${Math.round(whPerKm)} Wh/km Referenzverbrauch`;
       flow.setAttribute("aria-label", `Energiefluss: ${power.textContent}, ${formattedKw} kW, Referenz ${Math.round(whPerKm)} Wh/km bei ${Math.round(speed)} km/h`);
     }
 
@@ -2471,6 +2551,43 @@
       document.getElementById("title-settings-trigger").setAttribute("aria-expanded", "false");
     }
 
+    const KEY_SOUND_KEY = "tesla-cockpit-key-sound-v1";
+    let keySoundEnabled = localStorage.getItem(KEY_SOUND_KEY) !== "off";
+    let keySoundContext;
+    function updateKeySoundButton() {
+      const button = document.getElementById("key-sound-toggle");
+      if (!button) return;
+      button.textContent = `Tastenton: ${keySoundEnabled ? "Ein" : "Aus"}`;
+      button.setAttribute("aria-pressed", String(keySoundEnabled));
+    }
+    function toggleKeySound() {
+      keySoundEnabled = !keySoundEnabled;
+      localStorage.setItem(KEY_SOUND_KEY, keySoundEnabled ? "on" : "off");
+      updateKeySoundButton();
+    }
+    document.addEventListener("click", event => {
+      if (!keySoundEnabled || event.detail === 0 || event.target.closest("input, textarea, select, audio, video")) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        keySoundContext ||= new AudioContextClass();
+        if (keySoundContext.state === "suspended") keySoundContext.resume();
+        const oscillator = keySoundContext.createOscillator();
+        const gain = keySoundContext.createGain();
+        const start = keySoundContext.currentTime;
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(720, start);
+        oscillator.frequency.exponentialRampToValueAtTime(520, start + 0.025);
+        gain.gain.setValueAtTime(0.035, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.035);
+        oscillator.connect(gain);
+        gain.connect(keySoundContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.04);
+      } catch { /* Audio ist optional; die Bedienung bleibt verfügbar. */ }
+    }, true);
+    updateKeySoundButton();
+
     function openSosModal() { document.getElementById("sos-modal").classList.add("open"); }
     function closeSosModal() { document.getElementById("sos-modal").classList.remove("open"); }
 
@@ -2697,6 +2814,28 @@
       document.getElementById("gps-signal-off").setAttribute("aria-pressed", String(!isOn));
     }
 
+    function updateGpsAcceleration(position) {
+      const speed = Number.isFinite(position.coords.speed) && position.coords.speed >= 0
+        ? position.coords.speed
+        : Number.isFinite(gpsCurrentSpeedKmh) ? gpsCurrentSpeedKmh / 3.6 : null;
+      if (speed === null) return;
+      if (gpsAccelLastSpeed !== null && gpsAccelLastTimestamp !== null) {
+        const elapsed = (position.timestamp - gpsAccelLastTimestamp) / 1000;
+        if (elapsed >= 0.25 && elapsed < 10) {
+          const instantaneous = (speed - gpsAccelLastSpeed) / elapsed;
+          gpsSmoothedAcceleration = 0.35 * instantaneous + 0.65 * gpsSmoothedAcceleration;
+        }
+      }
+      gpsAccelLastSpeed = speed;
+      gpsAccelLastTimestamp = position.timestamp;
+      const activeId = gpsSmoothedAcceleration < -0.25 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.25 ? "gps-accel-up" : "gps-accel-steady";
+      ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
+        const box = document.getElementById(id);
+        box.classList.toggle("active", id === activeId);
+        box.classList.toggle("inactive", id !== activeId);
+      });
+    }
+
     function startGpsSignal() {
       if (gpsSignalWatchId !== null) return;
       if (!navigator.geolocation) {
@@ -2719,6 +2858,8 @@
           }
         }
         gpsAssistLastPosition = { latitude: coords.latitude, longitude: coords.longitude, timestamp: position.timestamp };
+        updateGpsAcceleration(position);
+        updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
         document.getElementById("gps-signal-accuracy").textContent = Number.isFinite(coords.accuracy) ? `± ${Math.round(coords.accuracy)} m` : "—";
         document.getElementById("gps-signal-latitude").textContent = coords.latitude.toFixed(6);
         document.getElementById("gps-signal-longitude").textContent = coords.longitude.toFixed(6);
@@ -2744,6 +2885,15 @@
       gpsSignalWatchId = null;
       gpsCurrentSpeedKmh = null;
       gpsAssistLastPosition = null;
+      gpsAccelLastSpeed = null;
+      gpsAccelLastTimestamp = null;
+      gpsSmoothedAcceleration = 0;
+      ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
+        const box = document.getElementById(id);
+        box.classList.remove("active");
+        box.classList.add("inactive");
+      });
+      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
       document.getElementById("gps-signal-toggle").removeAttribute("data-state");
       setGpsSignalButtons(false);
       document.getElementById("gps-signal-status").textContent = "Aus";
