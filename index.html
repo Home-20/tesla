@@ -1303,7 +1303,7 @@
     <nav class="page-stepper" aria-label="Seiten wechseln"><button type="button" aria-label="Vorherige Seite" onclick="stepCockpitPage(-1)">‹</button><button type="button" aria-label="Nächste Seite" onclick="stepCockpitPage(1)">›</button></nav>
     <div class="speedometer-inner">
       <div class="speedometer-topbar">
-        <div><h2 id="speedometer-title">Tacho</h2><p>Geschwindigkeit über GPS</p></div>
+        <div><h2 id="speedometer-title">Tacho V18</h2><p>Geschwindigkeit über GPS</p></div>
         <div class="subpage-clock" aria-label="Uhrzeit und Datum"><span class="clock-time subpage-time"></span><div class="clock-date subpage-date"></div></div>
         <button type="button" onclick="closeSpeedometerPage()">← Zurück</button>
       </div>
@@ -1866,7 +1866,7 @@
     let tiles = [];
     let isEditMode = false;
     let currentIframeUrl = "";
-    let speedometerWatchId = null;
+    let speedometerGpsActive = false;
     let gpsSignalWatchId = null;
     let gpsTripActive = false;
     let gpsTripStartedAt = 0;
@@ -1953,13 +1953,18 @@
         const points = (data.elements || [])
           .map(el => ({ el, lat: el.lat ?? el.center?.lat, lon: el.lon ?? el.center?.lon }))
           .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
-        points.forEach(({ el, lat: plat, lon: plon }) => {
+        for (let index = 0; index < points.length; index++) {
+          if (index > 0 && index % 75 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+          const { el, lat: plat, lon: plon } = points[index];
           const t = el.tags || {};
           const label = t.highway === "traffic_signals" ? "Ampel" : t.maxspeed ? `Tempolimit ${t.maxspeed}` : t.hazard ? `Gefahrenstelle: ${t.hazard}` : t.traffic_calming ? `Verkehrsberuhigung: ${t.traffic_calming}` : "Verkehrsinformation";
           L.marker([plat, plon]).bindPopup(label).addTo(trafficLayer);
-        });
+        }
         trafficMap.setView([lat, lon], 15);
-        const nearby = points.map(p => ({ p, d: trafficMap.distance([lat, lon], [p.lat, p.lon]) })).filter(x => x.d <= 350).sort((a, b) => a.d - b.d)[0];
+        const nearby = points.reduce((closest, p) => {
+          const d = trafficMap.distance([lat, lon], [p.lat, p.lon]);
+          return d <= 350 && (!closest || d < closest.d) ? { p, d } : closest;
+        }, null);
         if (nearby) {
           document.getElementById("traffic-map-note").textContent = `${nearby.p.el.tags?.highway === "traffic_signals" ? "Ampel" : nearby.p.el.tags?.maxspeed ? `Tempolimit ${nearby.p.el.tags.maxspeed}` : nearby.p.el.tags?.hazard ? "Gefahrenstelle" : "Verkehrsberuhigung"} in ${Math.round(nearby.d)} m · Kartendaten können unvollständig sein.`;
           document.getElementById("traffic-map-panel").classList.add("open");
@@ -1972,21 +1977,51 @@
       }
     }
 
+    let gpsSupplementaryTimer = null;
+    let pendingGpsSupplementary = null;
+    let elevationGeneration = 0;
     let lastElevationLookup = 0;
+
+    function queueGpsSupplementary(position) {
+      const { latitude, longitude, altitude } = position.coords;
+      pendingGpsSupplementary = { latitude, longitude, hasAltitude: Number.isFinite(altitude) };
+      if (Number.isFinite(altitude)) elevationGeneration++;
+    }
+
+    function startGpsSupplementaryTimer() {
+      if (gpsSupplementaryTimer !== null) return;
+      gpsSupplementaryTimer = setInterval(() => {
+        const fix = pendingGpsSupplementary;
+        pendingGpsSupplementary = null;
+        if (!fix || !speedometerUsesGps()) return;
+        refreshNearbyTraffic(fix.latitude, fix.longitude);
+        if (!fix.hasAltitude) lookupTerrainElevation(fix.latitude, fix.longitude);
+      }, 5000);
+    }
+
+    function cancelGpsSupplementary() {
+      if (gpsSupplementaryTimer !== null) clearInterval(gpsSupplementaryTimer);
+      gpsSupplementaryTimer = null;
+      pendingGpsSupplementary = null;
+      elevationGeneration++;
+    }
+
     async function lookupTerrainElevation(latitude, longitude) {
       const output = document.getElementById("speedometer-altitude");
       const now = Date.now();
       if (now - lastElevationLookup < 30000) return;
       lastElevationLookup = now;
+      const generation = ++elevationGeneration;
       output.textContent = "…";
       try {
         const response = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`);
         if (!response.ok) throw new Error("Höhenabfrage fehlgeschlagen");
         const data = await response.json();
+        if (generation !== elevationGeneration || !speedometerUsesGps()) return;
         const elevation = data.elevation?.[0];
         output.textContent = Number.isFinite(elevation) ? `≈ ${Math.round(elevation)} m` : "— m";
       } catch {
-        output.textContent = "— m";
+        if (generation === elevationGeneration && speedometerUsesGps()) output.textContent = "— m";
       }
     }
 
@@ -2050,12 +2085,17 @@
       setSpeedometerMode("analog");
       updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
       document.getElementById("speedometer-page").hidden = false;
-      if (speedometerWatchId === null) toggleSpeedometer();
+      speedometerGpsActive = true;
+      document.getElementById("motor-sound-speed").disabled = true;
+      startGpsSignal();
+      startGpsSupplementaryTimer();
     }
 
     function closeSpeedometerPage() {
+      cancelGpsSupplementary();
       document.getElementById("speedometer-page").hidden = true;
-      stopSpeedometer();
+      speedometerGpsActive = false;
+      document.getElementById("motor-sound-speed").disabled = false;
     }
 
     function updateEnergyFlow(speed, acceleration) {
@@ -2187,12 +2227,12 @@
     }
 
     function setManualSoundSpeed(value) {
-      if (speedometerWatchId !== null) return;
+      if (speedometerUsesGps()) return;
       updateSoundSpeed(value, Date.now(), true);
       updateEnergyFlow(soundSpeedKmh, motorAccelerationKmhPerSec);
       clearInterval(manualAccelerationTimer);
       manualAccelerationTimer = setInterval(() => {
-        if (speedometerWatchId !== null) {
+        if (speedometerUsesGps()) {
           clearInterval(manualAccelerationTimer);
           return;
         }
@@ -2212,7 +2252,7 @@
       document.getElementById("energy-consumption-value").textContent = consumption;
       document.getElementById("energy-regen-value").textContent = regen;
       localStorage.setItem("tacho-energy-settings-v1", JSON.stringify({ consumption, regen }));
-      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
+      updateEnergyFlow(!speedometerUsesGps() ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
     }
 
     function loadEnergySettings() {
@@ -2236,27 +2276,17 @@
       document.getElementById("motor-sound-bass-value").textContent = bass;
       document.getElementById("motor-sound-treble-value").textContent = treble;
       updateMotorSound();
-      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
+      updateEnergyFlow(!speedometerUsesGps() ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
     }
 
-    function toggleSpeedometer() {
-      if (speedometerWatchId !== null) { stopSpeedometer(); return; }
-      const status = document.getElementById("speedometer-status");
-      if (!navigator.geolocation) {
-        status.textContent = "GPS-Standort wird von diesem Browser nicht unterstützt.";
-        return;
-      }
-      if (!window.isSecureContext) {
-        status.textContent = "Standortzugriff erfordert eine sichere Verbindung (HTTPS) oder localhost.";
-        return;
-      }
-      status.textContent = "Warte auf GPS-Signal …";
-      document.getElementById("motor-sound-speed").disabled = true;
+    function speedometerUsesGps() {
+      return speedometerGpsActive && gpsSignalWatchId !== null;
+    }
 
-      speedometerWatchId = navigator.geolocation.watchPosition(position => {
-        const speed = position.coords.speed;
-        const hasSpeed = Number.isFinite(speed) && speed >= 0;
-        const nextSpeedKmh = hasSpeed ? Math.max(0, speed * 3.6) : 0;
+    function updateSpeedometerPosition(position) {
+      if (!speedometerGpsActive) return;
+        const hasSpeed = Number.isFinite(gpsCurrentSpeedKmh);
+        const nextSpeedKmh = hasSpeed ? Math.max(0, gpsCurrentSpeedKmh) : 0;
         updateSoundSpeed(nextSpeedKmh, position.timestamp || Date.now(), hasSpeed);
         motorSpeedKmh = nextSpeedKmh;
         speedometerGpsSpeedAvailable = hasSpeed;
@@ -2265,32 +2295,14 @@
         document.getElementById("speedometer-analog-value").textContent = String(Math.round(motorSpeedKmh));
         updateEnergyFlow(motorSpeedKmh, motorAccelerationKmhPerSec);
         if (Number.isFinite(position.coords.heading)) updateCompass(position.coords.heading);
-        refreshNearbyTraffic(position.coords.latitude, position.coords.longitude);
         document.getElementById("speedometer-needle").setAttribute("transform", `rotate(${(-90 + Math.min(motorSpeedKmh, 240) / 240 * 180)} 150 150)`);
         updateMotorSound();
         document.getElementById("speedometer-accuracy").textContent = Number.isFinite(position.coords.accuracy) ? `± ${Math.round(position.coords.accuracy)} m` : "—";
         const altitude = position.coords.altitude;
         if (Number.isFinite(altitude)) document.getElementById("speedometer-altitude").textContent = `${Math.round(altitude)} m`;
-        else lookupTerrainElevation(position.coords.latitude, position.coords.longitude);
+        queueGpsSupplementary(position);
         document.getElementById("speedometer-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        status.textContent = hasSpeed ? "GPS aktiv" : "GPS aktiv · Koordinaten-Fallback aktiv";
-      }, error => {
-        const messages = {
-          1: "Standortzugriff verweigert. Bitte in den Browsereinstellungen erlauben.",
-          2: "GPS-Position gerade nicht verfügbar.",
-          3: "GPS-Zeitüberschreitung. Suche weiter …"
-        };
-        status.textContent = messages[error.code] || "GPS-Fehler beim Abrufen der Position.";
-        if (error.code === 1) stopSpeedometer();
-      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
-    }
-
-    function stopSpeedometer() {
-      if (speedometerWatchId !== null) navigator.geolocation.clearWatch(speedometerWatchId);
-      speedometerWatchId = null;
-      speedometerGpsSpeedAvailable = false;
-      updateGpsAssistStatus();
-      document.getElementById("motor-sound-speed").disabled = false;
+        document.getElementById("speedometer-status").textContent = hasSpeed ? "GPS aktiv" : "GPS aktiv · Koordinaten-Fallback aktiv";
     }
 
     async function toggleMotorSound(enabled) {
@@ -2835,7 +2847,7 @@
         const elapsed = (timestamp - gpsAccelLastTimestamp) / 1000;
         if (elapsed >= 0.25 && elapsed < 15) {
           const instantaneous = (speed - gpsAccelLastSpeed) / elapsed;
-          gpsSmoothedAcceleration = 0.35 * instantaneous + 0.65 * gpsSmoothedAcceleration;
+          gpsSmoothedAcceleration = 0.65 * instantaneous + 0.35 * gpsSmoothedAcceleration;
         } else if (elapsed >= 15) {
           gpsSmoothedAcceleration = 0;
         }
@@ -2843,7 +2855,7 @@
       gpsAccelLastSpeed = speed;
       gpsAccelLastTimestamp = timestamp;
       lastGpsTelemetryTimestamp = Date.now();
-      const activeId = gpsSmoothedAcceleration < -0.25 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.25 ? "gps-accel-up" : "gps-accel-steady";
+      const activeId = gpsSmoothedAcceleration < -0.15 ? "gps-accel-brake" : gpsSmoothedAcceleration > 0.15 ? "gps-accel-up" : "gps-accel-steady";
       ["gps-accel-brake", "gps-accel-steady", "gps-accel-up"].forEach(id => {
         const box = document.getElementById(id);
         box.classList.toggle("active", id === activeId);
@@ -2852,12 +2864,15 @@
     }
 
     function startGpsSignal() {
+      if (speedometerGpsActive) startGpsSupplementaryTimer();
       if (gpsSignalWatchId !== null) return;
       if (!navigator.geolocation) {
         document.getElementById("gps-signal-status").textContent = "GPS wird vom Browser nicht unterstützt";
         return;
       }
       setGpsSignalButtons(true);
+      if (speedometerGpsActive) document.getElementById("motor-sound-speed").disabled = true;
+      document.getElementById("speedometer-status").textContent = "Warte auf GPS-Signal …";
       document.getElementById("gps-signal-toggle").dataset.state = "searching";
       document.getElementById("gps-signal-status").textContent = "Suche GPS-Signal …";
       gpsSignalWatchId = navigator.geolocation.watchPosition(position => {
@@ -2883,6 +2898,7 @@
         document.getElementById("gps-signal-heading-value").textContent = Number.isFinite(coords.heading) ? `${Math.round(coords.heading)}°` : "Nicht verfügbar";
         document.getElementById("gps-signal-updated").textContent = new Date(position.timestamp).toLocaleTimeString("de-DE");
         updateGpsAssistStatus();
+        updateSpeedometerPosition(position);
         recordGpsTripPosition(position);
       }, error => {
         const messages = {
@@ -2890,14 +2906,20 @@
           2: "GPS-Signal nicht verfügbar",
           3: "Zeitüberschreitung bei der GPS-Suche"
         };
+        if (error.code === 1) stopGpsSignal();
         document.getElementById("gps-signal-status").textContent = messages[error.code] || "GPS-Signal konnte nicht gelesen werden";
-      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+        if (speedometerGpsActive) document.getElementById("speedometer-status").textContent = messages[error.code] || "GPS-Signal konnte nicht gelesen werden";
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 });
     }
 
     function stopGpsSignal() {
+      cancelGpsSupplementary();
       stopGpsTrip("GPS-Signal aus");
       if (gpsSignalWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsSignalWatchId);
       gpsSignalWatchId = null;
+      speedometerGpsSpeedAvailable = false;
+      document.getElementById("motor-sound-speed").disabled = false;
+      if (speedometerGpsActive) document.getElementById("speedometer-status").textContent = "GPS aus";
       gpsCurrentSpeedKmh = null;
       gpsAssistLastPosition = null;
       gpsAccelLastSpeed = null;
@@ -2909,7 +2931,7 @@
         box.classList.remove("active");
         box.classList.add("inactive");
       });
-      updateEnergyFlow(speedometerWatchId === null ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
+      updateEnergyFlow(!speedometerUsesGps() ? soundSpeedKmh : motorSpeedKmh, motorAccelerationKmhPerSec);
       document.getElementById("gps-signal-toggle").removeAttribute("data-state");
       setGpsSignalButtons(false);
       document.getElementById("gps-signal-status").textContent = "Aus";
@@ -2972,7 +2994,7 @@
     function updateGpsAssistStatus() {
       const current = gpsSignalWatchId !== null
         ? gpsCurrentSpeedKmh
-        : speedometerWatchId !== null && speedometerGpsSpeedAvailable ? motorSpeedKmh : null;
+        : speedometerUsesGps() && speedometerGpsSpeedAvailable ? motorSpeedKmh : null;
       const cruiseStatus = document.getElementById("gps-cruise-status");
       cruiseStatus.classList.remove("is-ok", "is-over");
       const tripElapsedSeconds = gpsTripStartedAt ? Math.max(0, (Date.now() - gpsTripStartedAt) / 1000) : 0;
